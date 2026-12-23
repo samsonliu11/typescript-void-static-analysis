@@ -1,0 +1,22 @@
+lines marked error: 32 35 40 43 48 
+== tsc6: Version 6.0.3
+probe.ts(32,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(35,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(40,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(43,3): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(48,1): error TS2554: Expected 2 arguments, but got 0.
+matches the marked lines
+== tsc: Version 7.1.0-dev.20261009.1
+probe.ts(32,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(35,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(40,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(43,3): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(48,1): error TS2554: Expected 2 arguments, but got 0.
+matches the marked lines
+== tsrs: Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)
+probe.ts(32,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(35,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(40,1): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(43,3): error TS2554: Expected 1 arguments, but got 0.
+probe.ts(48,1): error TS2554: Expected 2 arguments, but got 0.
+matches the marked lines

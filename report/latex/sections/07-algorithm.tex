@@ -1,0 +1,217 @@
+\section{The analysis}
+\label{sec:algorithm}
+
+This section states what the implementation computes, describes how, and
+bounds its cost. It refers to the code of \ms{v2.0.0}; the milestones that
+introduced each part are given in \autoref{sec:milestones}.
+
+\subsection{The type-parameter graph}
+\label{sec:graph}
+Fix a program and the rule's options. Let $V$ be the set of type parameter
+symbols of the program and $\bot$ a node that stands for a type parameter the
+analysis cannot resolve. For $t\in V$, $\mathit{uses}(t)$ is the record of
+\autoref{sec:arch-uses}. The \emph{type-parameter graph} is $G=(V\cup\{\bot\},E)$
+with an edge $(t,p)$ for each $p\in\mathit{uses}(t).\mathit{passedTo}$. A node
+$t\in V$ is \emph{accepting} if
+\begin{equation}
+\label{eq:accepting}
+\begin{split}
+&\mathit{uses}(t).\mathit{meaningful}
+\;\lor\; \bigl(\mathtt{allowAsThisParameter} \land \mathit{uses}(t).\mathit{thisParameter}\bigr)\\
+&\quad\lor\; \bot\in\mathit{uses}(t).\mathit{passedTo}
+\;\lor\; \mathit{owner}(t)\text{ matches }\mathtt{allow}.
+\end{split}
+\end{equation}
+The analysis decides that $t$ accepts \code{void} if and only if an accepting
+node is reachable from $t$ in $G$. A \code{void} type argument is reported if
+the type parameter receiving it does not accept \code{void} and its receiver
+does not match \code{allow}. This is the implementation's version of
+\autoref{def:acceptance}: reachability implements forwarding (R4), and the
+first two disjuncts of \autoref{eq:accepting} implement R1--R3 and R5.
+
+\autoref{fig:graph} shows $G$ for a small set of declarations, as
+\file{experiments/scripts/explain-uses.mts} reports it
+(\file{results/raw/correctness/explain-figure-examples.txt}). $R$ of
+\code{Result} is passed to $T$ of \code{Handler} and to $V$ of \code{Chain};
+$T$ is passed to $U$ of \code{Box}, which is used in the return type of
+\code{get} and is accepting. $V$ is passed only to itself. So $R$, $T$ and
+$U$ accept \code{void}, and \code{Chain<void>} is reported.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{\figdir/generated/fig04-dependency-graph.pdf}
+\caption{The type-parameter graph $G$ for the declarations shown, as
+\code{getTypeParameterUses} reports it at \ms{v2.0.0}. Shaded nodes are
+accepting; edges are \code{passedTo}.}
+\label{fig:graph}
+\end{figure}
+
+\subsection{Unresolved receivers and type parameters}
+\label{sec:unresolved}
+Two kinds of gaps are resolved towards acceptance. First, if the type
+parameter receiving a type argument cannot be found, the type argument is
+accepted (\autoref{sec:arch-checker}). This happens for a name that does not
+resolve, such as a type from a package that is not installed
+(\code{Observable} in \autoref{sec:realworld}), and for receivers that the
+helper does not handle. Second, a type parameter passed on to a type argument
+whose own receiver cannot be resolved gets the edge to $\bot$, which counts as
+accepting. Both choices trade recall for precision: a false report on code the
+analysis cannot see would contradict what the user's compiler accepts. The
+baseline made the same choice implicitly, by accepting every type argument of
+a type reference.
+
+\subsection{Uses in written types}
+\label{sec:uses-syntax}
+\code{getTypeParameterUses} visits the declarations of the owner of $t$ with
+a \emph{position}, one of \code{return}, \code{element}, \code{parameter},
+\code{other}, or ``passed on to $p$''. Finding $t$ itself in a position other
+than \code{other} makes the use meaningful and stops the walk. Finding it in a
+passed-on position adds the edge. The rules, in the order the code applies
+them, are:
+\begin{itemize}
+\item \emph{Transparent nodes.} Parentheses, union members, named, optional
+and rest tuple members keep the position. Intersection members keep it too,
+except that \code{parameter} becomes \code{other}: \code{T \& object} cannot be
+left out (case~B7).
+\item \emph{Conditional types.} If the check type is $t$ (also as
+\code{[T] extends [U]}) and the extends type depends on no type parameter,
+only the branch that \code{void} selects is visited, decided with
+\code{checker.isTypeAssignableTo(void, extends)}. Otherwise both branches
+are. The check and extends types are never uses.
+\item \emph{Type operators.} \code{readonly T[]} keeps the position;
+\code{keyof T} and \code{unique} are not uses.
+\item \emph{Arrays and tuples.} Element types are visited as \code{element}.
+\item \emph{Type arguments.} Inside a return type, type arguments stay in
+\code{return}: \code{() => Box<T>} is a return use whatever \code{Box} does.
+Elsewhere, the $i$-th type argument is passed on to the $i$-th type parameter
+of the receiving declaration, which is resolved lazily with
+\code{getTypeParametersForTypeArguments}, only when the argument contains $t$.
+\item \emph{Type parameter declarations.} A default passes on to the declared
+type parameter; a constraint is not a use (case~B10).
+\item \emph{Signatures.} The return type is visited as \code{return}. If it
+is not written and the function has a body, the signature is queued for
+inference (\autoref{sec:uses-inferred}). The last required parameter, the last
+one that is not optional, has no initializer, is not a rest parameter and is
+not \code{this}, is visited as \code{parameter}, and the others as
+\code{other}. A setter has none. A \code{this} parameter of type $t$ sets
+\code{thisParameter}.
+\item \emph{Properties and mapped types.} Only the written type is visited, as
+\code{return} inside a return type and \code{other} otherwise. Initializers
+and mapped type keys are not uses.
+\item \emph{JSDoc.} In JavaScript files, \code{@param}, \code{@returns},
+\code{@type}, \code{@typedef} and \code{@callback} supply the types, and
+\code{@template} declares the type parameters.
+\item Anything else is walked through its children, with \code{return} kept
+and every other position turned into \code{other}.
+\end{itemize}
+
+\subsection{Uses in inferred types}
+\label{sec:uses-inferred}
+For a function, method or getter without a written return type, the written
+types of the declarations may not settle the question. Only then, after the
+syntactic walk of all declarations found no meaningful use, does the analysis
+ask the checker for the signature's return type and walk the resulting
+\code{ts.Type} with \code{visitType}. That function mirrors the syntactic
+walk on types: unions and intersections, the arguments of a type alias
+instantiation (passed on to the alias's type parameters), arrays and tuples
+(\code{element}), type references (passed on to the target's type
+parameters), call and construct signatures (return type, last required
+parameter, the rest \code{other}) and properties. It keeps a set of visited
+type objects to stop on cycles. Inference makes the checker check the
+function's body, which is the most expensive step of the analysis
+(\autoref{sec:performance}). Deferring it until it is needed is one of the
+two changes of \ms{v1.3.0}.
+
+Two limitations of this walk matter later. The visited set is keyed by type
+identity alone, not by type and position, so a type seen first in an
+\code{other} position is not visited again in a \code{return} position
+(review finding RV4, \autoref{sec:review}). And a type identity does not have
+to repeat: a recursive type may produce a new type object at every level
+(review finding RV5).
+
+\subsection{The search}
+\label{sec:search}
+\autoref{lst:search} gives the search that \code{typeParameterAcceptsVoid}
+performs, in pseudocode. It is a breadth-first search over $G$ from the
+queried type parameter. $\mathit{cache}$ is the \code{acceptingVoid} map of the
+program and options; $\mathit{from}$ records, for each reached node, the node
+that passed $t$ on to it.
+
+\begin{lstlisting}[style=pseudo, caption={The search of \code{typeParameterAcceptsVoid} at \ms{v2.0.0} (\file{createTypeArgumentChecker.ts}), as pseudocode.}, label={lst:search}]
+function accepts($t$)
+  if $\mathit{cache}[t]$ is defined then return $\mathit{cache}[t]$
+  $\mathit{from} \gets \{t \mapsto \bot\}$; $Q \gets [t]$
+  for each $c$ in $Q$ do                         // Q grows while it is read
+    $u \gets \mathit{uses}(c)$                      // computed once per program
+    if $\mathit{cache}[c] = \mathit{true}$ or accepting($c$, $u$) then
+      for $a \gets c$; $a \neq \bot$; $a \gets \mathit{from}[a]$ do $\mathit{cache}[a] \gets \mathit{true}$
+      return true
+    for each $p$ in $u.\mathit{passedTo}$ do
+      if $p \neq \bot$ and $p \notin \mathit{from}$ and $\mathit{cache}[p] \neq \mathit{false}$ then
+        $\mathit{from}[p] \gets c$; append $p$ to $Q$
+  for each $c$ in keys($\mathit{from}$) do $\mathit{cache}[c] \gets \mathit{false}$
+  return false
+\end{lstlisting}
+
+The search is correct for the reachability question of
+\autoref{sec:graph}. A positive answer is cached only along the path from
+$t$ to the accepting node, because only those nodes are known to reach it. A
+negative answer is cached for every reached node: the search reached all
+nodes reachable from $t$ except those already cached as negative, whose own
+reachable sets contain no accepting node, so none of them reaches one.
+\autoref{fig:traversal} runs the search on the graph of \autoref{fig:graph}.
+After \code{Result<void>}, $R$, $T$ and $U$ are cached as accepting; $V$ was
+reached but is not cached. A later query for \code{Chain<void>} computes no
+uses again (one cache hit) and caches $V$ as not accepting
+(\file{results/raw/correctness/trace-figure5.txt}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{\figdir/generated/fig05-traversal.pdf}
+\caption{The search for $R$ on the graph of \autoref{fig:graph}, step by
+step, with what the program cache holds afterwards.}
+\label{fig:traversal}
+\end{figure}
+
+\subsection{Cost}
+\label{sec:complexity}
+Let $n=|V|$ and $m=|E|$ for the type parameters reached from the type
+arguments of a program, and $q$ the number of queries (type arguments and
+\code{void} defaults that reach the checker).
+\begin{itemize}
+\item \emph{Uses.} $\mathit{uses}(t)$ is computed at most once per program,
+at a cost linear in the size of the owner's declarations, plus one call of
+\code{getTypeParametersForTypeArguments} per passed-on type argument, plus
+the inference of return types that the syntax leaves open. The last term is
+checker work whose cost the rule does not control.
+\item \emph{One query} dequeues each reachable node at most once and follows
+each edge at most once: $O(n+m)$ map operations.
+\item \emph{All queries.} Negative answers are cached for the whole reached
+set, so a node can be part of at most one failing search. Positive answers
+are cached only along a path, so a node that a successful search reached but
+did not need can be reached again by the next one. The total is therefore
+$O(q\,(n+m))$, and the bound is attained: in the hub family of
+\autoref{sec:hub}, $n$ type parameters share a hub with $n$ dead ends, and
+the searches together dequeue exactly $n(n+5)$ nodes.
+\item \emph{Inferred types.} \code{visitType} visits each distinct type object
+at most once per walk. The number of type objects is finite for the types
+of a program, but the checker creates new ones on demand while the walk
+asks for property types. Review finding RV5 shows a recursive type for which every level is a
+new object, so the walk is not guaranteed to terminate before the stack is
+exhausted.
+\end{itemize}
+A search that computes the answer for every node of a strongly connected
+component at once, as Tarjan's algorithm does for components
+\cite{tarjan1972}, would make all queries together linear in $n+m$. The same
+kind of reachability formulation underlies interprocedural dataflow
+analysis \cite{reps1995}. This is future work (\autoref{sec:future}).
+
+\subsection{What the analysis approximates}
+The analysis abstracts each type parameter to a few facts about the
+positions it occurs in, in the spirit of abstract interpretation
+\cite{cousot1977}: it does not instantiate declarations, and it judges the
+declaration that receives a type argument rather than the instantiation at
+the place of use. This is the source of both its speed and its blind spots.
+It cannot see a use that only an instantiation creates, such as a rest
+parameter whose type is a type parameter (case~C8), and it applies the
+parameter exception where TypeScript does not (D3, \autoref{sec:d3}).

@@ -1,0 +1,100 @@
+before synthetic 2026-12-20T10:27:37Z load: { 4.01 5.51 5.76 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 31
+after synthetic 2026-12-20T11:42:34Z load: { 8.14 7.10 8.14 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 33
+before syntax 2026-12-20T11:42:34Z load: { 8.14 7.10 8.14 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 33
+after syntax 2026-12-20T11:57:13Z load: { 5.50 8.51 8.69 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 35
+before depth 2026-12-20T11:57:13Z load: { 5.50 8.51 8.69 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 35
+after depth 2026-12-20T12:09:13Z load: { 6.41 9.08 9.15 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 39
+before graph 2026-12-20T12:09:13Z load: { 6.41 9.08 9.15 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 39
+after graph 2026-12-20T12:59:05Z load: { 2.12 2.36 3.17 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 89
+before shared 2026-12-20T12:59:05Z load: { 2.12 2.36 3.17 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 89
+after shared 2026-12-20T13:04:20Z load: { 3.36 3.32 3.41 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 58
+before files 2026-12-20T13:04:20Z load: { 3.36 3.32 3.41 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 58
+after files 2026-12-20T13:07:27Z load: { 3.60 3.49 3.46 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 62
+before options 2026-12-20T13:07:27Z load: { 3.60 3.49 3.46 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 62
+after options 2026-12-20T13:08:44Z load: { 4.18 3.68 3.53 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 56
+before realistic 2026-12-20T13:08:44Z load: { 4.18 3.68 3.53 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 56
+after realistic 2026-12-20T13:13:06Z load: { 4.28 3.83 3.62 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 64
+before coldstart 2026-12-20T13:13:06Z load: { 4.28 3.83 3.62 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 64
+after coldstart 2026-12-20T13:17:29Z load: { 2.06 2.80 3.20 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 77
+before memory 2026-12-20T13:17:29Z load: { 2.06 2.80 3.20 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 77
+after memory 2026-12-20T13:18:19Z load: { 3.02 2.93 3.23 }
+  Note: No thermal warning level has been recorded
+  Note: No performance warning level has been recorded
+  	CPU_Scheduler_Limit 	= 100
+  	CPU_Speed_Limit 	= 58

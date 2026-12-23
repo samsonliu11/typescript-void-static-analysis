@@ -1,0 +1,202 @@
+{
+ "realworld": {
+  "baseline": {
+   "TP": 0,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 58,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": null,
+   "recall": 0.0,
+   "recallLowerBound": 0.0
+  },
+  "v1.0.0": {
+   "TP": 58,
+   "FP": 40,
+   "TN": 1276,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 0.5918367346938775,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v1.1.0": {
+   "TP": 58,
+   "FP": 40,
+   "TN": 1276,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 0.5918367346938775,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v1.2.0": {
+   "TP": 58,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v1.3.0": {
+   "TP": 58,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v2.0.0": {
+   "TP": 58,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v2.0.0-restfix": {
+   "TP": 58,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v2.0.0-ctorfix": {
+   "TP": 58,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v2.0.0-usesitefix": {
+   "TP": 58,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  },
+  "v2.0.0-allfixes": {
+   "TP": 58,
+   "FP": 0,
+   "TN": 1316,
+   "FN": 0,
+   "ambiguousReported": 0,
+   "ambiguousAccepted": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "recallLowerBound": 0.9508196721311475
+  }
+ },
+ "testsDifferences": {
+  "baseline->v2.0.0": {
+   "units": 467,
+   "changed": 124,
+   "added": 44,
+   "removed": 100
+  },
+  "baseline->v1.0.0": {
+   "units": 183,
+   "changed": 81,
+   "added": 72,
+   "removed": 37
+  },
+  "v1.0.0->v1.1.0": {
+   "units": 221,
+   "changed": 24,
+   "added": 6,
+   "removed": 18
+  },
+  "v1.1.0->v1.2.0": {
+   "units": 221,
+   "changed": 33,
+   "added": 1,
+   "removed": 36
+  },
+  "v1.2.0->v1.3.0": {
+   "units": 221,
+   "changed": 0,
+   "added": 0,
+   "removed": 0
+  },
+  "v1.3.0->v2.0.0": {
+   "units": 221,
+   "changed": 0,
+   "added": 0,
+   "removed": 0
+  },
+  "v2.0.0->v2.0.0-restfix": {
+   "units": 543,
+   "changed": 0,
+   "added": 0,
+   "removed": 0
+  },
+  "v2.0.0->v2.0.0-ctorfix": {
+   "units": 543,
+   "changed": 0,
+   "added": 0,
+   "removed": 0
+  },
+  "v2.0.0->v2.0.0-usesitefix": {
+   "units": 543,
+   "changed": 10,
+   "added": 10,
+   "removed": 0
+  },
+  "v2.0.0->v2.0.0-allfixes": {
+   "units": 543,
+   "changed": 10,
+   "added": 10,
+   "removed": 0
+  }
+ },
+ "testsFailures": {
+  "baseline": {
+   "config-error": 76
+  },
+  "v1.0.0": {
+   "config-error": 70,
+   "requires-type-information": 252
+  },
+  "v1.1.0": {
+   "config-error": 70,
+   "requires-type-information": 252
+  },
+  "v1.2.0": {
+   "config-error": 70,
+   "requires-type-information": 252
+  },
+  "v1.3.0": {
+   "config-error": 70,
+   "requires-type-information": 252
+  },
+  "v2.0.0": {},
+  "v2.0.0-restfix": {},
+  "v2.0.0-ctorfix": {},
+  "v2.0.0-usesitefix": {},
+  "v2.0.0-allfixes": {}
+ }
+}

@@ -1,0 +1,98 @@
+--- a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
++++ b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
+@@ -285,7 +285,7 @@
+       inferredReturnTypes.push(node);
+     }
+ 
+-    const lastRequiredParameter = getLastRequiredParameter(node);
++    const lastRequiredParameter = getLastRequiredParameter(node, checker);
+     for (const parameter of node.parameters) {
+       const type = parameter.type ?? getJSDocType(parameter);
+       if (!type) {
+@@ -399,7 +399,7 @@
+       const parameters = signature.getParameters();
+       const lastRequired = findLastIndex(
+         parameters,
+-        parameter => !isOptionalParameterSymbol(parameter),
++        parameter => !isOptionalParameterSymbol(parameter, checker),
+       );
+       if (
+         visitType(signature.getReturnType(), 'return', visited) ||
+@@ -495,6 +495,7 @@
+  */
+ function getLastRequiredParameter(
+   node: ts.SignatureDeclaration,
++  checker: ts.TypeChecker,
+ ): ts.ParameterDeclaration | undefined {
+   if (ts.isSetAccessorDeclaration(node)) {
+     return undefined;
+@@ -504,23 +505,52 @@
+     findLastIndex(
+       node.parameters,
+       parameter =>
+-        !isThisParameter(parameter) && !isOptionalParameter(parameter),
++        !isThisParameter(parameter) &&
++        !isOptionalParameter(parameter, () =>
++          checker.getTypeAtLocation(parameter),
++        ),
+     )
+   ];
+ }
+ 
+-/** Whether callers may leave out a parameter whatever its type is. */
+-function isOptionalParameter(node: ts.ParameterDeclaration): boolean {
++/**
++ * Whether callers may leave out a parameter whatever its type is. A rest
++ * parameter may be left out unless its type requires arguments, as
++ * `...args: [label: string]` does.
++ */
++function isOptionalParameter(
++  node: ts.ParameterDeclaration,
++  getType: () => ts.Type,
++): boolean {
++  if (node.dotDotDotToken != null) {
++    return !requiresArguments(getType());
++  }
++
+   return (
+     node.questionToken != null ||
+     node.initializer != null ||
+-    node.dotDotDotToken != null ||
+     (isInJavaScriptFile(node) &&
+       ts.getJSDocParameterTags(node).some(isOptionalJSDocParameterTag))
+   );
+ }
+ 
+-function isOptionalParameterSymbol(symbol: ts.Symbol): boolean {
++/**
++ * Whether a rest parameter's type requires at least one argument: a tuple
++ * with a required element, or a union of only such tuples. A type parameter
++ * might be instantiated either way, so it doesn't count.
++ */
++function requiresArguments(type: ts.Type): boolean {
++  if (tsutils.isUnionType(type)) {
++    return type.types.every(requiresArguments);
++  }
++
++  return tsutils.isTupleTypeReference(type) && type.target.minLength > 0;
++}
++
++function isOptionalParameterSymbol(
++  symbol: ts.Symbol,
++  checker: ts.TypeChecker,
++): boolean {
+   const declaration = symbol.valueDeclaration;
+ 
+   // The rest parameter TypeScript gives JavaScript functions that use
+@@ -531,7 +561,10 @@
+ 
+   // `@param` tags declare the parameters of JSDoc `@callback`s, which are
+   // visited as type aliases when they have type parameters.
+-  return ts.isParameter(declaration) && isOptionalParameter(declaration);
++  return (
++    ts.isParameter(declaration) &&
++    isOptionalParameter(declaration, () => checker.getTypeOfSymbol(symbol))
++  );
+ }
+ 
+ /**

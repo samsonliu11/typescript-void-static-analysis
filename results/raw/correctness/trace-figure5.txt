@@ -1,0 +1,2 @@
+"type Q = Result<void>;" => {"checkers":1,"defaults":0,"edges":4,"programs":1,"queries":1,"queryCacheHits":0,"typeArguments":1,"unresolved":0,"usesCacheHits":0,"usesComputed":4,"visited":4} reports []
+"type Q = Result<void>;\ntype Q2 = Chain<void>;" => {"checkers":1,"defaults":0,"edges":5,"programs":1,"queries":2,"queryCacheHits":0,"typeArguments":2,"unresolved":0,"usesCacheHits":1,"usesComputed":4,"visited":5} reports ["20:17"]

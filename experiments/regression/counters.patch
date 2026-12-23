@@ -1,0 +1,115 @@
+--- a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/createTypeArgumentChecker.ts
++++ b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/createTypeArgumentChecker.ts
+@@ -52,6 +52,23 @@
+  */
+ const cachesByProgram = new WeakMap<ts.Program, ProgramCaches>();
+ 
++// EXPERIMENT INSTRUMENTATION (not part of the rule): event counters read by
++// the research harness. They only count; no decision depends on them.
++const counters = ((globalThis as Record<string, unknown>)
++  .__noInvalidVoidTypeCounters ??= {
++  checkers: 0,
++  defaults: 0,
++  edges: 0,
++  programs: 0,
++  queries: 0,
++  queryCacheHits: 0,
++  typeArguments: 0,
++  unresolved: 0,
++  usesCacheHits: 0,
++  usesComputed: 0,
++  visited: 0,
++}) as Record<string, number>;
++
+ function getProgramCaches(
+   program: ts.Program,
+   optionsKey: string,
+@@ -59,10 +76,13 @@
+   acceptingVoid: Map<ts.Symbol, boolean>;
+   uses: Map<ts.Symbol, TypeParameterUses>;
+ } {
+-  const caches = getOrCreate(cachesByProgram, program, (): ProgramCaches => ({
+-    acceptingVoid: new Map(),
+-    uses: new Map(),
+-  }));
++  const caches = getOrCreate(cachesByProgram, program, (): ProgramCaches => {
++    counters.programs++;
++    return {
++      acceptingVoid: new Map(),
++      uses: new Map(),
++    };
++  });
+ 
+   return {
+     acceptingVoid: getOrCreate(
+@@ -94,6 +114,7 @@
+   services: ParserServicesWithTypeInformation,
+   { allow, allowAsThisParameter }: TypeArgumentCheckerOptions,
+ ): TypeArgumentChecker {
++  counters.checkers++;
+   const checker = services.program.getTypeChecker();
+   const {
+     acceptingVoid: typeParametersAcceptingVoid,
+@@ -118,8 +139,10 @@
+    * it is passed on to a type parameter that `void` may be passed to.
+    */
+   function typeParameterAcceptsVoid(typeParameter: ts.Symbol): boolean {
++    counters.queries++;
+     const cached = typeParametersAcceptingVoid.get(typeParameter);
+     if (cached != null) {
++      counters.queryCacheHits++;
+       return cached;
+     }
+ 
+@@ -133,6 +156,7 @@
+     const queue = [typeParameter];
+ 
+     for (const current of queue) {
++      counters.visited++;
+       const uses = getUses(current);
+ 
+       if (
+@@ -153,6 +177,7 @@
+       }
+ 
+       for (const passedTo of uses.passedTo) {
++        counters.edges++;
+         if (
+           passedTo &&
+           !passedFrom.has(passedTo) &&
+@@ -172,7 +197,10 @@
+ 
+   function getUses(typeParameter: ts.Symbol): TypeParameterUses {
+     let uses = typeParameterUses.get(typeParameter);
+-    if (!uses) {
++    if (uses) {
++      counters.usesCacheHits++;
++    } else {
++      counters.usesComputed++;
+       uses = getTypeParameterUses(typeParameter, checker);
+       typeParameterUses.set(typeParameter, uses);
+     }
+@@ -260,11 +288,15 @@
+ 
+   return {
+     acceptsTypeArgument(node, typeArguments) {
++      counters.typeArguments++;
+       const typeParameter = getTypeParametersForTypeArguments(
+         services.esTreeNodeToTSNodeMap.get(typeArguments),
+         checker,
+       )?.[typeArguments.params.indexOf(node)];
+ 
++      if (!typeParameter) {
++        counters.unresolved++;
++      }
+       return (
+         !typeParameter ||
+         typeParameterAcceptsVoid(getTypeParameterSymbol(typeParameter)) ||
+@@ -272,6 +304,7 @@
+       );
+     },
+     acceptsTypeParameterDefault(typeParameter) {
++      counters.defaults++;
+       return typeParameterAcceptsVoid(
+         getTypeParameterSymbol(
+           services.esTreeNodeToTSNodeMap.get(typeParameter),

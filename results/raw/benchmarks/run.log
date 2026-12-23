@@ -1,0 +1,101 @@
+== synthetic (2 warm-up + 15 measured iterations) 2026-12-20T10:27:37Z
+no-void                        empty 78.8/73.1ms r0 | baseline 75.2/74.9ms r0 | v1.0.0 76.3/73.8ms r0 | v1.1.0 79.4/75.6ms r0 | v1.2.0 77.6/72.6ms r0 | v1.3.0 79.7/76.8ms r0 | v2.0.0 74.8/71.6ms r0 | v2.0.0-allfixes 76.2/70.0ms r0
+return-voids                   empty 36.1/35.7ms r0 | baseline 38.4/37.2ms r0 | v1.0.0 40.5/38.5ms r0 | v1.1.0 38.0/38.5ms r0 | v1.2.0 39.1/40.6ms r0 | v1.3.0 46.8/40.8ms r0 | v2.0.0 37.1/38.4ms r0 | v2.0.0-allfixes 39.1/37.9ms r0
+repeated-instantiation         empty 39.5/42.0ms r0 | baseline 44.7/43.3ms r0 | v1.0.0 60.5/59.4ms r0 | v1.1.0 66.6/60.3ms r0 | v1.2.0 71.3/70.9ms r0 | v1.3.0 65.9/63.5ms r0 | v2.0.0 65.1/63.6ms r0 | v2.0.0-allfixes 67.7/66.6ms r0
+distinct-generics              empty 47.3/49.3ms r0 | baseline 46.4/47.0ms r0 | v1.0.0 72.9/72.9ms r300 | v1.1.0 81.0/81.2ms r300 | v1.2.0 85.8/84.9ms r300 | v1.3.0 78.8/54.7ms r300 | v2.0.0 78.8/58.6ms r300 | v2.0.0-allfixes 84.5/54.3ms r300
+deep-chain-positive            empty 27.1/28.1ms r0 | baseline 28.7/29.2ms r0 | v1.0.0 43.8/46.0ms r0 | v1.1.0 53.3/55.6ms r0 | v1.2.0 51.0/53.0ms r0 | v1.3.0 56.0/28.6ms r0 | v2.0.0 58.2/31.1ms r0 | v2.0.0-allfixes 53.9/28.8ms r0
+deep-chain-negative            empty 26.3/26.4ms r0 | baseline 26.1/26.7ms r0 | v1.0.0 42.9/42.7ms r50 | v1.1.0 46.8/50.2ms r50 | v1.2.0 50.2/49.7ms r50 | v1.3.0 46.9/27.1ms r50 | v2.0.0 50.2/26.9ms r50 | v2.0.0-allfixes 51.5/26.9ms r50
+mutual-recursion               empty 43.0/41.2ms r0 | baseline 39.1/43.2ms r0 | v1.0.0 68.1/73.7ms r600 | v1.1.0 81.1/86.1ms r600 | v1.2.0 79.6/80.9ms r600 | v1.3.0 78.7/50.7ms r600 | v2.0.0 78.9/50.9ms r600 | v2.0.0-allfixes 79.1/51.9ms r600
+large-merged-interface         empty 71.0/68.2ms r0 | baseline 70.4/69.2ms r0 | v1.0.0 98.5/96.4ms r200 | v1.1.0 121.1/120.1ms r200 | v1.2.0 122.6/124.1ms r200 | v1.3.0 125.2/82.0ms r200 | v2.0.0 117.0/80.8ms r200 | v2.0.0-allfixes 125.6/81.6ms r200
+calls                          empty 24.2/26.8ms r0 | baseline 32.4/30.5ms r1000 | v1.0.0 63.0/31.1ms r0 | v1.1.0 63.8/31.3ms r0 | v1.2.0 69.1/31.3ms r0 | v1.3.0 66.5/31.3ms r0 | v2.0.0 66.7/32.3ms r0 | v2.0.0-allfixes 63.7/31.6ms r0
+lib-types                      empty 33.0/33.0ms r0 | baseline 36.6/36.0ms r0 | v1.0.0 51.0/50.2ms r200 | v1.1.0 50.4/51.0ms r200 | v1.2.0 53.9/52.3ms r200 | v1.3.0 51.5/49.7ms r200 | v2.0.0 51.4/51.9ms r200 | v2.0.0-allfixes 53.3/54.7ms r200
+multi-file                     empty 43.3/44.6ms r0 | baseline 60.3/54.2ms r0 | v1.0.0 103.3/88.8ms r60 | v1.1.0 116.6/104.4ms r60 | v1.2.0 114.5/100.0ms r60 | v1.3.0 78.6/67.3ms r60 | v2.0.0 84.5/70.0ms r60 | v2.0.0-allfixes 77.1/70.2ms r60
+long-cycles                    empty 45.0/51.5ms r0 | baseline 50.1/50.8ms r0 | v1.0.0 128.9/128.7ms r0 | v1.1.0 139.3/136.2ms r0 | v1.2.0 139.9/148.0ms r0 | v1.3.0 139.5/59.5ms r0 | v2.0.0 142.8/62.7ms r0 | v2.0.0-allfixes 133.7/61.7ms r0
+deep-nesting                   empty 28.2/27.3ms r0 | baseline 29.0/27.4ms r0 | v1.0.0 40.9/39.6ms r200 | v1.1.0 48.8/48.6ms r200 | v1.2.0 47.5/49.3ms r200 | v1.3.0 50.3/30.1ms r200 | v2.0.0 46.3/31.8ms r200 | v2.0.0-allfixes 48.1/30.5ms r200
+cross-file-forwarding          empty 47.6/48.7ms r0 | baseline 62.1/63.1ms r0 | v1.0.0 333.6/334.0ms r160 | v1.1.0 496.6/490.6ms r160 | v1.2.0 439.5/435.0ms r160 | v1.3.0 86.1/74.0ms r160 | v2.0.0 83.1/73.2ms r160 | v2.0.0-allfixes 84.0/76.2ms r160
+inferred-returns               empty 40.6/39.1ms r0 | baseline 41.9/40.5ms r300 | v1.0.0 79.5/46.5ms r300 | v1.1.0 153.4/48.8ms r0 | v1.2.0 151.6/49.7ms r0 | v1.3.0 166.4/42.6ms r0 | v2.0.0 160.1/39.6ms r0 | v2.0.0-allfixes 160.9/40.3ms r0
+trailing-with-bodies           empty 56.0/55.6ms r0 | baseline 59.0/56.8ms r300 | v1.0.0 97.2/62.8ms r300 | v1.1.0 447.4/71.9ms r300 | v1.2.0 438.5/67.7ms r0 | v1.3.0 92.8/56.7ms r0 | v2.0.0 95.7/56.7ms r0 | v2.0.0-allfixes 449.2/60.0ms r300
+trailing-parameters            empty 26.2/26.2ms r0 | baseline 28.6/29.4ms r300 | v1.0.0 68.9/38.5ms r300 | v1.1.0 79.4/45.2ms r300 | v1.2.0 77.5/41.3ms r150 | v1.3.0 71.5/30.4ms r150 | v2.0.0 76.9/31.2ms r150 | v2.0.0-allfixes 79.7/31.4ms r300
+== syntax (2 warm-up + 15 measured iterations) 2026-12-20T11:42:34Z
+no-void                        empty 68.9/68.8ms r0 | baseline 65.9/69.2ms r0 | v2.0.0 69.2/67.3ms r0 | v2.0.0:untyped 70.2/67.7ms r0 | v2.0.0#deprecated-false 69.3/66.3ms r0
+return-voids                   empty 34.5/36.2ms r0 | baseline 38.7/35.8ms r0 | v2.0.0 38.8/37.0ms r0 | v2.0.0:untyped 37.4/36.7ms r0 | v2.0.0#deprecated-false 36.5/37.2ms r0
+repeated-instantiation         empty 35.6/37.4ms r0 | baseline 37.3/42.3ms r0 | v2.0.0 60.7/59.1ms r0 | v2.0.0:untyped 38.7/40.3ms r0 | v2.0.0#deprecated-false 41.2/45.7ms r2000
+distinct-generics              empty 41.9/42.2ms r0 | baseline 44.1/44.8ms r0 | v2.0.0 87.6/53.1ms r300 | v2.0.0:untyped 42.7/42.1ms r0 | v2.0.0#deprecated-false 43.9/45.9ms r600
+calls                          empty 25.7/24.2ms r0 | baseline 28.9/28.4ms r1000 | v2.0.0 66.0/29.0ms r0 | v2.0.0:untyped 26.4/27.2ms r0 | v2.0.0#deprecated-false 28.4/28.6ms r1000
+lib-types                      empty 33.6/34.3ms r0 | baseline 37.2/36.0ms r0 | v2.0.0 66.8/60.8ms r200 | v2.0.0:untyped 35.2/35.1ms r0 | v2.0.0#deprecated-false 39.7/39.2ms r1600
+multi-file                     empty 42.4/41.7ms r0 | baseline 53.6/50.5ms r0 | v2.0.0 80.7/66.5ms r60 | v2.0.0:untyped 54.3/52.3ms r0 | v2.0.0#deprecated-false 59.0/57.9ms r360
+== depth (2 warm-up + 15 measured iterations) 2026-12-20T11:57:13Z
+depth-1                        empty 7.4/7.6ms r0 | baseline 8.1/7.8ms r0 | v1.3.0 17.3/10.1ms r100 | v2.0.0 18.6/10.4ms r100 | v2.0.0:untyped 7.8/7.8ms r0
+depth-2                        empty 8.1/8.0ms r0 | baseline 8.8/8.6ms r0 | v1.3.0 17.3/10.8ms r100 | v2.0.0 17.4/10.8ms r100 | v2.0.0:untyped 8.8/8.6ms r0
+depth-4                        empty 10.7/10.2ms r0 | baseline 10.5/11.2ms r0 | v1.3.0 20.7/13.4ms r100 | v2.0.0 21.1/13.0ms r100 | v2.0.0:untyped 11.7/10.7ms r0
+depth-8                        empty 14.5/14.8ms r0 | baseline 14.5/15.2ms r0 | v1.3.0 30.8/17.4ms r100 | v2.0.0 29.7/17.6ms r100 | v2.0.0:untyped 15.0/17.0ms r0
+depth-16                       empty 21.0/20.8ms r0 | baseline 21.2/21.7ms r0 | v1.3.0 34.7/23.0ms r100 | v2.0.0 36.6/23.0ms r100 | v2.0.0:untyped 20.8/21.5ms r0
+depth-32                       empty 32.5/32.7ms r0 | baseline 32.1/32.3ms r0 | v1.3.0 52.1/34.2ms r100 | v2.0.0 51.6/34.5ms r100 | v2.0.0:untyped 30.5/31.8ms r0
+depth-64                       empty 57.7/56.7ms r0 | baseline 60.7/62.7ms r0 | v1.3.0 94.7/65.5ms r100 | v2.0.0 97.9/64.5ms r100 | v2.0.0:untyped 60.0/61.0ms r0
+== graph (1 warm-up + 7 measured iterations) 2026-12-20T12:09:13Z
+chain-negative-25              empty 3.7/3.9ms r0 | baseline 7.9/3.8ms r0 | v1.0.0 6.3/5.7ms r25 | v1.1.0 6.6/6.4ms r25 | v1.2.0 17.0/6.6ms r25 | v1.3.0 6.4/4.6ms r25 | v2.0.0 7.4/4.9ms r25
+chain-positive-25              empty 3.3/3.3ms r0 | baseline 3.2/3.2ms r0 | v1.0.0 4.8/4.8ms r0 | v1.1.0 5.5/5.1ms r0 | v1.2.0 5.3/5.2ms r0 | v1.3.0 5.1/3.6ms r0 | v2.0.0 5.5/3.6ms r0
+cycle-25                       empty 3.8/3.8ms r0 | baseline 4.1/4.2ms r0 | v1.0.0 5.7/5.8ms r25 | v1.1.0 6.5/6.3ms r25 | v1.2.0 7.8/6.5ms r25 | v1.3.0 6.9/4.6ms r25 | v2.0.0 7.2/5.1ms r25
+chain-negative-50              empty 4.6/5.0ms r0 | baseline 5.2/5.3ms r0 | v1.0.0 7.6/7.5ms r50 | v1.1.0 8.5/8.4ms r50 | v1.2.0 8.7/8.2ms r50 | v1.3.0 8.7/6.1ms r50 | v2.0.0 8.3/6.3ms r50
+chain-positive-50              empty 5.1/5.4ms r0 | baseline 6.0/5.5ms r0 | v1.0.0 10.1/7.8ms r0 | v1.1.0 10.4/8.9ms r0 | v1.2.0 9.0/8.7ms r0 | v1.3.0 9.6/6.4ms r0 | v2.0.0 10.3/6.1ms r0
+cycle-50                       empty 6.0/5.6ms r0 | baseline 5.7/5.9ms r0 | v1.0.0 8.7/8.6ms r50 | v1.1.0 9.8/9.4ms r50 | v1.2.0 9.7/9.4ms r50 | v1.3.0 9.8/7.2ms r50 | v2.0.0 9.8/7.3ms r50
+chain-negative-100             empty 8.8/8.7ms r0 | baseline 9.6/9.2ms r0 | v1.0.0 14.7/15.0ms r100 | v1.1.0 15.9/15.3ms r100 | v1.2.0 16.5/15.6ms r100 | v1.3.0 20.6/10.7ms r100 | v2.0.0 17.0/11.0ms r100
+chain-positive-100             empty 7.8/8.4ms r0 | baseline 8.8/8.8ms r0 | v1.0.0 13.1/12.4ms r0 | v1.1.0 14.4/13.4ms r0 | v1.2.0 13.9/13.3ms r0 | v1.3.0 14.1/9.6ms r0 | v2.0.0 13.9/9.5ms r0
+cycle-100                      empty 10.6/11.6ms r0 | baseline 11.2/12.9ms r0 | v1.0.0 17.6/16.4ms r100 | v1.1.0 18.1/18.3ms r100 | v1.2.0 19.0/18.3ms r100 | v1.3.0 23.6/12.4ms r100 | v2.0.0 20.9/15.9ms r100
+chain-negative-200             empty 14.6/15.0ms r0 | baseline 13.6/14.9ms r0 | v1.0.0 23.0/22.9ms r200 | v1.1.0 25.7/26.0ms r200 | v1.2.0 26.5/25.0ms r200 | v1.3.0 24.8/17.8ms r200 | v2.0.0 26.3/17.9ms r200
+chain-positive-200             empty 15.1/15.2ms r0 | baseline 15.7/15.1ms r0 | v1.0.0 21.9/24.1ms r0 | v1.1.0 27.3/26.4ms r0 | v1.2.0 25.2/24.8ms r0 | v1.3.0 25.9/16.5ms r0 | v2.0.0 28.7/17.9ms r0
+cycle-200                      empty 9.2/9.1ms r0 | baseline 9.8/9.8ms r0 | v1.0.0 15.1/14.9ms r200 | v1.1.0 16.2/16.6ms r200 | v1.2.0 16.2/16.7ms r200 | v1.3.0 16.0/11.2ms r200 | v2.0.0 16.8/10.8ms r200
+chain-negative-400             empty 14.3/15.3ms r0 | baseline 14.4/15.7ms r0 | v1.0.0 23.9/25.1ms r400 | v1.1.0 25.9/27.0ms r400 | v1.2.0 26.0/27.1ms r400 | v1.3.0 25.6/18.7ms r400 | v2.0.0 26.4/18.1ms r400
+chain-positive-400             empty 14.7/16.5ms r0 | baseline 16.5/16.9ms r0 | v1.0.0 23.7/26.3ms r0 | v1.1.0 29.3/28.2ms r0 | v1.2.0 29.0/29.6ms r0 | v1.3.0 28.4/18.5ms r0 | v2.0.0 28.8/19.3ms r0
+cycle-400                      empty 18.1/17.7ms r0 | baseline 17.7/19.6ms r0 | v1.0.0 29.4/28.9ms r400 | v1.1.0 34.1/32.0ms r400 | v1.2.0 32.2/31.2ms r400 | v1.3.0 33.2/20.9ms r400 | v2.0.0 32.9/21.0ms r400
+chain-negative-800             empty 24.3/25.4ms r0 | baseline 25.6/26.1ms r0 | v1.0.0 44.4/46.0ms r800 | v1.1.0 50.4/49.3ms r800 | v1.2.0 50.1/50.3ms r800 | v1.3.0 49.6/33.0ms r800 | v2.0.0 50.8/31.8ms r800
+chain-positive-800             empty 22.2/23.5ms r0 | baseline 25.5/24.8ms r0 | v1.0.0 39.0/42.0ms r0 | v1.1.0 44.5/47.6ms r0 | v1.2.0 45.0/45.8ms r0 | v1.3.0 45.9/29.8ms r0 | v2.0.0 44.6/28.5ms r0
+cycle-800                      empty 28.1/28.8ms r0 | baseline 28.0/27.6ms r0 | v1.0.0 46.5/48.4ms r800 | v1.1.0 53.6/54.4ms r800 | v1.2.0 54.1/55.1ms r800 | v1.3.0 52.3/33.7ms r800 | v2.0.0 50.8/33.7ms r800
+hub-50                         empty 8.1/7.8ms r0 | baseline 8.2/7.9ms r0 | v1.0.0 59.9/60.8ms r0 | v1.1.0 16.0/16.0ms r0 | v1.2.0 16.1/15.9ms r0 | v1.3.0 16.5/8.4ms r0 | v2.0.0 15.8/8.3ms r0
+hub-100                        empty 13.9/14.2ms r0 | baseline 14.2/14.2ms r0 | v1.0.0 186.6/187.0ms r0 | v1.1.0 30.2/29.5ms r0 | v1.2.0 31.0/30.3ms r0 | v1.3.0 31.7/14.1ms r0 | v2.0.0 29.8/14.0ms r0
+hub-200                        empty 22.0/21.1ms r0 | baseline 22.0/20.9ms r0 | v1.0.0 619.3/615.9ms r0 | v1.1.0 56.0/55.4ms r0 | v1.2.0 56.6/56.2ms r0 | v1.3.0 55.2/22.0ms r0 | v2.0.0 57.8/22.7ms r0
+hub-400                        empty 37.1/35.7ms r0 | baseline 36.0/35.6ms r0 | v1.0.0 2156.9/2032.3ms r0 | v1.1.0 115.9/110.6ms r0 | v1.2.0 114.9/111.7ms r0 | v1.3.0 111.4/37.1ms r0 | v2.0.0 109.0/36.6ms r0
+hub-800                        empty 64.2/62.1ms r0 | baseline 65.2/63.0ms r0 | v1.0.0 7675.6/7440.5ms r0 | v1.1.0 267.7/257.4ms r0 | v1.2.0 264.1/260.0ms r0 | v1.3.0 264.0/65.2ms r0 | v2.0.0 255.5/65.6ms r0
+hub-1600                       empty 130.3/123.5ms r0 | baseline 127.4/124.0ms r0 | v1.0.0 32251.5/29809.3ms r0 | v1.1.0 758.9/734.0ms r0 | v1.2.0 751.4/738.2ms r0 | v1.3.0 713.9/130.2ms r0 | v2.0.0 745.1/142.0ms r0
+== shared (2 warm-up + 15 measured iterations) 2026-12-20T12:59:05Z
+shared-1                       empty 4.7/4.7ms r0 | baseline 5.0/5.0ms r0 | v1.3.0 8.8/5.5ms r25 | v2.0.0 8.8/5.7ms r25
+shared-5                       empty 11.6/12.0ms r0 | baseline 13.0/13.0ms r0 | v1.3.0 22.6/15.2ms r125 | v2.0.0 21.7/15.5ms r125
+shared-10                      empty 14.4/14.1ms r0 | baseline 15.8/15.8ms r0 | v1.3.0 27.3/19.3ms r250 | v2.0.0 27.2/19.3ms r250
+shared-20                      empty 19.6/21.8ms r0 | baseline 22.4/23.8ms r0 | v1.3.0 36.6/30.6ms r500 | v2.0.0 37.4/30.9ms r500
+shared-40                      empty 34.4/34.1ms r0 | baseline 37.5/36.8ms r0 | v1.3.0 63.3/48.1ms r1000 | v2.0.0 64.5/48.2ms r1000
+shared-80                      empty 62.8/62.5ms r0 | baseline 70.8/69.7ms r0 | v1.3.0 121.9/92.3ms r2000 | v2.0.0 122.6/94.5ms r2000
+== files (2 warm-up + 15 measured iterations) 2026-12-20T13:04:20Z
+files-64-one-program           empty 58.5/58.5ms r0 | baseline 65.0/64.2ms r0 | v2.0.0 132.4/85.3ms r1600 | v2.0.0:untyped 63.5/63.2ms r0
+files-64-separate-programs     empty 55.8/55.2ms r0 | baseline 62.7/62.3ms r0 | v2.0.0 214.9/83.4ms r1600 | v2.0.0:untyped 61.7/61.6ms r0
+== options (2 warm-up + 15 measured iterations) 2026-12-20T13:07:27Z
+options                        empty 6.3/6.4ms r0 | baseline 6.5/6.7ms r0 | v2.0.0 11.8/8.2ms r80 | v2.0.0#allow-1-name 14.2/9.2ms r79 | v2.0.0#allow-40-names 15.1/10.1ms r40 | v2.0.0#allow-40-file 15.9/10.4ms r40 | v2.0.0#allow-lib-promise 13.9/9.0ms r80 | v2.0.0#this-parameter 11.9/8.0ms r40 | v2.0.0#deprecated-false 7.1/7.0ms r160 | v2.0.0#deprecated-list 7.3/7.3ms r120
+== realistic (1 warm-up + 7 measured iterations) 2026-12-20T13:08:44Z
+eslint-plugin-src-248-files    empty 301.1/317.2ms r0 | baseline 381.6/374.2ms r0 | v1.3.0 372.9/379.4ms r0 | v2.0.0 380.8/375.0ms r0 | v2.0.0:untyped 378.7/368.9ms r0 | v2.0.0-allfixes 359.8/364.2ms r0
+== coldstart 2026-12-20T13:13:06Z
+calls                    empty 10.9/9.8ms | baseline 56.9/12.7ms | v1.3.0 82.0/12.8ms | v2.0.0 83.6/12.8ms | v2.0.0-allfixes 84.2/13.1ms
+lib-types                empty 14.5/19.8ms | baseline 57.7/18.8ms | v1.3.0 77.8/28.0ms | v2.0.0 78.0/28.0ms | v2.0.0-allfixes 80.0/28.2ms
+multi-file               empty 17.8/19.9ms | baseline 64.4/20.7ms | v1.3.0 86.5/29.3ms | v2.0.0 86.4/29.7ms | v2.0.0-allfixes 86.1/29.7ms
+== memory multi-file 2026-12-20T13:17:29Z
+empty            collected 9/10 programs, 10/10 after the flush; heap with a program alive 24.1 24.2 24.5 24.7 24.8 25.0 25.2 25.2 25.9 25.9 MB; after release 19.3 MB, after the flush 16.4 MB
+baseline         collected 9/10 programs, 10/10 after the flush; heap with a program alive 10.5 10.5 10.6 10.6 10.7 10.7 10.8 10.8 10.8 10.8 MB; after release 4.2 MB, after the flush 1.6 MB
+v1.0.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 9.7 9.8 9.9 9.9 10.0 10.0 10.0 10.0 10.1 10.1 MB; after release 3.5 MB, after the flush 0.7 MB
+v1.1.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 9.2 9.3 9.4 9.4 9.5 9.5 9.5 9.5 9.5 9.6 MB; after release 2.9 MB, after the flush 0.3 MB
+v1.2.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 9.2 9.3 9.3 9.4 9.4 9.4 9.4 9.4 9.5 9.5 MB; after release 2.8 MB, after the flush 0.2 MB
+v1.3.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 9.2 9.2 9.2 9.2 9.3 9.3 9.3 9.3 9.4 9.4 MB; after release 2.7 MB, after the flush 0.2 MB
+v2.0.0           collected 9/10 programs, 9/10 after the flush; heap with a program alive 9.4 9.5 9.5 9.5 9.5 9.5 9.5 9.6 9.7 9.7 MB; after release 3.1 MB, after the flush 0.4 MB
+== memory lib-types 2026-12-20T13:17:43Z
+empty            collected 9/10 programs, 10/10 after the flush; heap with a program alive 30.6 30.9 31.0 31.1 31.2 31.2 31.3 31.4 31.9 32.0 MB; after release 32.0 MB, after the flush 15.6 MB
+baseline         collected 9/10 programs, 10/10 after the flush; heap with a program alive 17.6 17.7 17.8 17.8 17.8 17.8 17.8 17.9 17.9 17.9 MB; after release 17.9 MB, after the flush 1.6 MB
+v1.0.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 16.7 16.8 16.8 16.9 16.9 16.9 16.9 17.0 17.0 17.0 MB; after release 17.0 MB, after the flush 0.6 MB
+v1.1.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 16.4 16.4 16.6 16.5 16.6 16.6 16.6 16.7 16.6 16.6 MB; after release 16.6 MB, after the flush 0.2 MB
+v1.2.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 16.4 16.5 16.5 16.6 16.6 16.6 16.7 16.6 16.6 16.6 MB; after release 16.6 MB, after the flush 0.2 MB
+v1.3.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 16.4 16.4 16.5 16.5 16.5 16.5 16.6 16.6 16.6 16.6 MB; after release 16.6 MB, after the flush 0.1 MB
+v2.0.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 16.5 16.6 16.6 16.6 16.6 16.7 16.7 16.7 16.8 16.8 MB; after release 16.8 MB, after the flush 0.4 MB
+== memory deep-chain-negative 2026-12-20T13:18:03Z
+empty            collected 9/10 programs, 10/10 after the flush; heap with a program alive 26.4 26.7 26.9 26.9 27.0 27.1 27.2 27.2 27.8 27.8 MB; after release 27.8 MB, after the flush 15.6 MB
+baseline         collected 9/10 programs, 10/10 after the flush; heap with a program alive 13.4 13.5 13.5 13.5 13.6 13.6 13.7 13.7 13.7 13.7 MB; after release 13.7 MB, after the flush 1.6 MB
+v1.0.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 12.5 12.5 12.5 12.6 12.6 12.6 12.6 12.6 12.7 12.7 MB; after release 12.7 MB, after the flush 0.5 MB
+v1.1.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 12.3 12.3 12.4 12.4 12.4 12.4 12.5 12.5 12.5 12.5 MB; after release 12.5 MB, after the flush 0.2 MB
+v1.2.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 12.3 12.3 12.3 12.3 12.4 12.4 12.4 12.4 12.4 12.4 MB; after release 12.4 MB, after the flush 0.2 MB
+v1.3.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 12.4 12.4 12.4 12.4 12.4 12.5 12.5 12.5 12.5 12.5 MB; after release 12.5 MB, after the flush 0.2 MB
+v2.0.0           collected 9/10 programs, 10/10 after the flush; heap with a program alive 12.5 12.5 12.6 12.6 12.6 12.6 12.6 12.6 12.7 12.8 MB; after release 12.8 MB, after the flush 0.3 MB

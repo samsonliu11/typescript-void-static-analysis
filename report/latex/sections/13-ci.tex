@@ -1,0 +1,96 @@
+\section{Continuous integration and status of the pull request}
+\label{sec:ci}
+
+This section checks what the repository's own continuous integration reported
+for \pr{13433}, from the API responses and job logs saved on 2026-12-20 at
+09:21:13~UTC (\file{evidence/github/raw}, summarized by
+\file{experiments/scripts/summarize-ci.py} in \file{results/summaries/ci.md}).
+The head was still \sha{7e62194e0} when the review snapshot was taken at
+18:11:25~UTC, so the checks below are those of the reviewed head; they were
+not fetched again.
+
+\subsection{The pull request}
+The pull request has 5 commits and changes 19 files, with 4,768 additions and
+770 deletions. Its head is \sha{7e62194e0} (\ms{v2.0.0}) and its base on GitHub
+\sha{923f34778}. All 37 check runs on the head concluded \emph{success}: 35
+from GitHub Actions and two from Codecov (patch and project), among them the CI workflow run
+\href{\repoURL/actions/runs/50605453973}{50605453973} with 29 jobs. Logs of 20 of
+the 29 jobs were saved (\file{evidence/github/raw/ci-logs/job-ids.txt}).
+
+\subsection{Tests in CI}
+The job logs show the rule's tests running on several Node.js versions, on
+the oldest supported TypeScript version and on the native backends
+(\autoref{tab:ci-jobs}). Each job that ran the rule's test file ran all 311
+tests; the oldest-TypeScript job skipped 2 of them and the tsgo job 4. The tsrs job of the project service ran no test file of either
+rule, so CI did not test the rule with tsrs; experiment~J did
+(\autoref{sec:exp-backends}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Jobs of run 50605453973 that ran the test files of the two rules,
+from their logs.}
+\label{tab:ci-jobs}
+\begin{tabular}{@{}L{0.58}L{0.24}L{0.18}@{}}
+\toprule
+Job & Test file & Tests\\
+\midrule
+Unit Tests (ubuntu-latest, Node 24, eslint-plugin, shard 4/4) & no-invalid-void-type & 311\\
+Unit Tests (ubuntu-latest, Node 18, eslint-plugin, shard 4/4) & no-invalid-void-type & 311\\
+Unit Tests (eslint-plugin, oldest TypeScript, 2/2) & no-invalid-void-type & 311, 2 skipped\\
+Unit Tests with Project Service (eslint-plugin, tsgo, 4/4) & no-invalid-void-type & 311, 4 skipped\\
+Unit Tests (ubuntu-latest, Node 24 and 18, shard 3/4) & no-unnecessary-type-arguments & 73 each\\
+Unit Tests (eslint-plugin, oldest TypeScript, 2/2) & no-unnecessary-type-arguments & 73\\
+Unit Tests with Project Service (eslint-plugin, tsgo, 3/4) & no-unnecessary-type-arguments & 73\\
+Unit Tests with Project Service (tsrs, ubuntu-latest) & neither & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Coverage}
+\label{sec:coverage}
+Codecov reports two figures, which answer different questions.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[Patch coverage] is the share of the lines the pull request adds or
+modifies that tests execute. It is 100\,\% against a target of 90\,\%:
+``All modified and coverable lines are covered by tests.'' Of the seven
+source files Codecov lists, six are covered completely; \file{misc.ts}, whose
+changed lines contain nothing coverable, stays at 98.59\,\%.
+\item[Project coverage] is the share of all coverable lines of the repository
+that tests execute. It is 91.06\,\% at the head against 91.34\,\% at the base
+\sha{05c2123}, a change of $-0.29$ percentage points, with 470 more lines,
+372 more hits, 56 more misses and 42 more partially covered lines.
+\end{description}
+The two figures do not contradict each other, but the decline of the project
+figure is not explained by the data saved. Codecov lists every one of its 17
+flags as rising (by 0.01 to 8.42 percentage points), and notes that its report
+is 11 commits behind the head of \code{main}. Where the 56 additional missed
+lines are was not examined. In short, the pull request has 5 commits, 19
+files, 4,768 additions and 770 deletions, 37 successful checks, all modified and
+coverable lines covered, and 91.06\,\% overall coverage; the last figure is the
+project's, not the patch's.
+
+\subsection{Status}
+\label{sec:status}
+The status was recorded twice after the review. On 2026-12-20 at
+18:11:25~UTC, \pr{13433} was \textbf{open, under review and not merged}. It
+was not a draft. One review had been submitted, with state \emph{commented}
+and four unresolved comments (\autoref{sec:review}); GitHub listed the review
+decision as \emph{review required} and the branch as \emph{behind} its base.
+
+On 2026-12-23 at 02:10:53~UTC (\file{evidence/github/raw/status-recheck}) all
+of this still held: the same head \sha{7e62194e0}, the same single review, four
+unresolved threads and no reply from the author. One thing had changed. On
+2026-12-21 at 12:20:45~UTC StyleShit, whom GitHub lists as a member of the
+typescript-eslint organization, added two labels. \emph{Breaking change} is
+described in the repository as ``This change will require a new major version
+to be released'', and \emph{DO NOT MERGE} as ``PRs which should not be merged
+yet''. No comment explains them. The first agrees with \issue{8113}, which has
+carried the same label since it was opened and which
+proposes its changes for a major version, and with the project's maintenance
+guide, which counts enhancements that can cause new reports as breaking. The
+labels defer a merge; they neither approve nor reject the design.
+
+No maintainer had approved or commented on the pull request at either time.
+Passing CI shows that the change builds, is tested and is covered; it is not
+an acceptance of the design. The related open pull request \pr{13228} changes
+six of the same files (\autoref{sec:history-8113}) and was also still open.

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Builds each studied version of no-invalid-void-type into $VOID_WORK/variants.
+#
+# Every variant is read from the typescript-eslint checkout with `git archive`,
+# so the checkout, its branches and its tags are never modified. Only
+# packages/eslint-plugin/src is compiled; its dependencies (type-utils, utils,
+# typescript, eslint) resolve to the checkout's installed node_modules.
+#
+# Usage: TSESLINT_REPO=<checkout> VOID_WORK=<scratch dir> build-variants.sh [name...]
+set -euo pipefail
+: "${TSESLINT_REPO:?set TSESLINT_REPO to a typescript-eslint checkout with the void-analysis tags; see REPRODUCIBILITY.md}"
+: "${VOID_WORK:?set VOID_WORK to a scratch directory outside both repositories; see REPRODUCIBILITY.md}"
+HERE=$(cd "$(dirname "$0")" && pwd)
+PATCHES=$(cd "$HERE/../regression" && pwd)
+
+# name  ref  expected commit  patches applied on top, comma-separated (or -)
+VARIANTS='
+baseline 05c212380516fd1d20a0cbbbee95b5ae09e256f3 05c212380516fd1d20a0cbbbee95b5ae09e256f3 -
+v1.0.0 void-analysis-v1.0.0 6833de1cadeeb01c5723123a5e51220b8d9c52c6 -
+v1.1.0 void-analysis-v1.1.0 182411da300ec9b815768eb6622559944c190dae -
+v1.2.0 void-analysis-v1.2.0 68d76d56d15fd4e33b4b648e00bd79df7604b511 -
+v1.3.0 void-analysis-v1.3.0 686695f3fc89cc9631b081a4ee900c1151e3e9a5 -
+v2.0.0 void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 -
+v2.0.0-counters void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 counters.patch
+v2.0.0-restfix void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 tuple-rest/proposed-fix.patch
+v2.0.0-ctorfix void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 constructor-type-parameters/proposed-fix.patch
+v2.0.0-usesitefix void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 use-site-omission/proposed-fix.patch
+v2.0.0-allfixes void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 all-corrections/proposed-fix.patch
+'
+
+wanted=("$@")
+build() {
+  local name=$1 ref=$2 expected=$3 patch=$4
+  local actual
+  actual=$(git -C "$TSESLINT_REPO" rev-parse --verify "$ref^{commit}")
+  if [ "$actual" != "$expected" ]; then
+    echo "error: $ref is $actual, expected $expected" >&2
+    exit 1
+  fi
+  local dir=$VOID_WORK/variants/$name
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  git -C "$TSESLINT_REPO" archive "$expected" packages/eslint-plugin/src packages/eslint-plugin/package.json |
+    tar -x -C "$dir"
+  if [ "$patch" != - ]; then
+    local one
+    for one in ${patch//,/ }; do
+      patch -s -p1 -d "$dir" < "$PATCHES/$one"
+    done
+  fi
+  ln -s "$TSESLINT_REPO/packages/eslint-plugin/node_modules" "$dir/packages/eslint-plugin/node_modules"
+  node "$HERE/transpile.cjs" "$dir/packages/eslint-plugin/src" "$dir/packages/eslint-plugin/dist"
+  printf '%s %s %s\n' "$expected" "$ref" "$patch" > "$dir/VARIANT"
+  [ "$patch" = - ] && patch= || patch=" with $patch"
+  echo "built $name from $ref ($expected)$patch"
+}
+
+while read -r name ref expected patch; do
+  [ -n "$name" ] || continue
+  if [ ${#wanted[@]} -gt 0 ]; then
+    case " ${wanted[*]} " in *" $name "*) ;; *) continue ;; esac
+  fi
+  build "$name" "$ref" "$expected" "$patch"
+done <<< "$VARIANTS"

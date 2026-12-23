@@ -1,0 +1,78 @@
+\section{Baseline architecture}
+\label{sec:baseline}
+
+The baseline is upstream commit \cBaseline{}. The rule is the single file
+\file{packages/eslint-plugin/src/rules/no-invalid-void-type.ts} (286 lines).
+It does not request type information. Its \code{meta.docs.recommended} is
+\code{'strict'}, so it is part of the \code{strict} and
+\code{strict-type-checked} configurations.
+
+\subsection{Decision procedure}
+\label{sec:baseline-procedure}
+The rule registers one listener, for \code{TSVoidKeyword} nodes of the ESTree
+AST that \code{typescript-estree} produces. It decides from the node's parent
+and grandparent alone, by the tests of \autoref{fig:baseline}, in order:
+\begin{enumerate}
+\item In a type reference \code{Foo<void>}, the type argument is checked
+against the option \code{allowInGenericTypeArguments}. With \code{true} (the
+default) it is accepted. With a list of names it is accepted if the source
+text of \code{Foo} is listed. With \code{false} it is reported.
+\item A type parameter default \code{<T = void>} is accepted unless the
+option is \code{false}; a \code{void} constraint of the same type parameter
+is reported.
+\item A union whose members are all \code{void}, \code{never} or
+\code{Foo<\dots, void, \dots>} is accepted.
+\item A union in the return type of an overloaded implementation is accepted.
+\item \code{this: void} is accepted with \code{allowAsThisParameter}.
+\item Otherwise \code{void} is accepted if its parent is a type annotation,
+or a type-argument list when the option is \code{true}, and its grandparent
+is none of: a property signature, a call expression, a class property, an
+accessor property or an identifier. The last makes variable and parameter
+annotations invalid.
+\item Everything else is reported.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{\figdir/generated/fig01-baseline-architecture.pdf}
+\caption{Baseline decision procedure (\cBaseline{}). Each \code{void}
+keyword is judged by the tests in order, from its parent and grandparent
+nodes, without type information.}
+\label{fig:baseline}
+\end{figure}
+
+The rule thus treats type arguments of a type reference, of \code{new} and of
+a heritage clause as valid. Test~6 lists \code{CallExpression} as an invalid
+grandparent, so type arguments of a call are reported. G-Rath's original
+tests (\pr{1847}) contain this case. In \issue{7227}, bradzacher calls it
+``working as expected'' and recalls its reason: \code{foo<void>(undefined)}
+for \code{declare function foo<T>(arg: T): string} would otherwise pass.
+
+\subsection{Why a syntactic decision is insufficient}
+\label{sec:baseline-limits}
+The syntax shows where \code{void} is written, not what it is passed to. This
+causes errors in both directions, all observed in the correctness suite
+(\autoref{sec:correctness}, \file{results/summaries/correctness.md}):
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[False negatives.] \code{Container<void>}, \code{Record<string, void>}
+and \code{Box<void>} are accepted whatever the type does
+with its type parameter. With the default options the baseline misses 27 of
+the 40 cases in which the reference semantics requires a report (recall
+0.325). Among them are all ten data positions (category~B), the type
+parameter defaults \code{interface Box<T = void> \{ value: T \}} and the
+class and heritage forms.
+\item[False positives.] Calls are rejected whatever their signature:
+\code{mx<void>()} for \code{declare function mx<T>(): T} (\issue{7227}),
+\code{Promise.withResolvers<void>()} (\#9421) and \code{logAndReturn<void>(x)}.
+So are \code{void[]} and \code{[void, void]}, including inside
+\code{Promise<void[]>}. Of the 24 reports the baseline makes on cases that R
+decides, 11 are false (precision 0.542).
+\item[Options without a target.] The list form of
+\code{allowInGenericTypeArguments} compares source text. \code{Promise} and
+an import alias of \code{Promise} are different names to it. Calls are
+reported even when the callee's name is listed.
+\end{description}
+The proposal of \issue{8113} addresses these points. It replaces the syntactic
+test~1 and the call case of test~6 with a judgment about the type parameter
+receiving the argument. Tests~3 to~7 for positions other than type arguments
+stay as they are.

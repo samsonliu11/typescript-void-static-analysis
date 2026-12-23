@@ -1,0 +1,11 @@
+# Keep every file byte for byte, so that SHA256SUMS matches on every system.
+* -text
+*.pdf binary
+*.png binary
+*.gz binary
+# Generated or saved files: collapsed in diffs, not counted as source code
+evidence/** linguist-generated
+results/** linguist-generated
+report/technical-report.md linguist-generated
+report/latex/generated/** linguist-generated
+figures/source/plots/** linguist-generated

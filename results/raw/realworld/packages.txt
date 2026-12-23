@@ -1,0 +1,22 @@
+nx@23.3.0: 690 declaration files
+vitest@5.1.0: 34 declaration files
+typescript@6.0.3: 110 declaration files
+@jsonjoy.com/fs-node@4.68.1: 17 declaration files
+webpack@5.109.2: 42 declaration files
+monaco-editor@0.54.0: 157 declaration files
+lru-cache@11.5.2: 18 declaration files
+@rspack/core@1.7.12: 245 declaration files
+vite@7.3.6: 14 declaration files
+@rushstack/node-core-library@5.25.2: 45 declaration files
+path-scurry@1.11.1: 2 declaration files
+packages: 1374 units linted, 210 with void type arguments, defaults or reports, 1027 occurrences
+  baseline           {"failedUnits":0,"reports":309,"reportsOnVoidTypeArgumentsAndDefaults":0}
+  v1.0.0             {"failedUnits":0,"reports":407,"reportsOnVoidTypeArgumentsAndDefaults":98}
+  v1.1.0             {"failedUnits":0,"reports":407,"reportsOnVoidTypeArgumentsAndDefaults":98}
+  v1.2.0             {"failedUnits":0,"reports":367,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v1.3.0             {"failedUnits":0,"reports":367,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v2.0.0             {"failedUnits":0,"reports":367,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v2.0.0-restfix     {"failedUnits":0,"reports":367,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v2.0.0-ctorfix     {"failedUnits":0,"reports":367,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v2.0.0-usesitefix  {"failedUnits":0,"reports":367,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v2.0.0-allfixes    {"failedUnits":0,"reports":367,"reportsOnVoidTypeArgumentsAndDefaults":58}

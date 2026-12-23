@@ -1,0 +1,43 @@
+\section{Evidence manifest}
+\label{app:evidence}
+
+All claims of this report rest on files in the repository.
+\file{SHA256SUMS} lists the checksum of every file. GitHub data was fetched with
+the read-only API; nothing was posted. It is saved unchanged, except that e-mail
+addresses of other people and one unrelated session link are redacted in three
+timelines (\file{evidence/README.md}).
+
+{\small
+\begin{longtable}{@{}L{0.44}L{0.36}L{0.20}@{}}
+\caption{Where the evidence is, and which sections use it.}
+\label{tab:evidence}\\
+\toprule
+Path & Content & Used in\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:evidence}, continued}}\\
+\toprule
+Path & Content & Used in\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\file{evidence/github/raw} & issues, pull requests, comments, timelines, check runs; observed 2026-12-20T09:21:13Z & \autoref{sec:history}, \autoref{sec:ci}\\
+\file{evidence/github/raw/ci-logs} & logs of 20 of the 29 CI jobs & \autoref{sec:ci}\\
+\file{evidence/github/raw/review-snapshot-2026-12-20T18-11Z} & the review of \pr{13433}, its comments and threads & \autoref{sec:review}\\
+\file{evidence/github/raw/status-recheck} & state, labels, threads and timeline of \pr{13433}; 2026-12-23T02:10:53Z & \autoref{sec:status}\\
+\file{evidence/github/raw/typescript} & TypeScript issues, pull request 27522, releases & \autoref{sec:history-ts}\\
+\file{evidence/baseline} & commits that changed the rule upstream & \autoref{sec:history}\\
+\file{evidence/implementation} & the five milestones: commits, tags, diffs & \autoref{sec:milestones}\\
+\file{evidence/validation} & logs of the validation of this repository & \autoref{app:reproduction}\\
+\file{experiments/regression} & correctness cases, patches, defect descriptions & \autoref{sec:correctness}\\
+\file{experiments/datasets} & test files of the rule, ground truth and witnesses of the corpora, probe programs & \autoref{sec:correctness}, \autoref{sec:realworld}\\
+\file{results/raw/correctness} & outcomes per case and build; logs of the corrections & \autoref{sec:correctness}\\
+\file{results/raw/review} & reproduction of the review's findings & \autoref{sec:review}\\
+\file{results/raw/realworld} & occurrences and reports per corpus; witnesses & \autoref{sec:realworld}\\
+\file{results/raw/benchmarks} & every timed sample, machine state, memory runs & \autoref{sec:performance}, \autoref{sec:experiments}\\
+\file{results/raw/backends} & test results per parser backend & \autoref{sec:exp-backends}\\
+\file{results/processed}, \file{results/summaries} & tables derived from the raw results by scripts & all\\
+\file{references} & metadata of the cited articles; access log of the cited web pages & bibliography\\
+\end{longtable}
+}

@@ -1,0 +1,18 @@
+{
+  "title": "no-invalid-void-type with class constructors",
+  "valid": [
+    "class Box<T> {\n  constructor(label: string) {}\n  get(): T {\n    return undefined as T;\n  }\n}\nnew Box<void>('label');",
+    "class Emitter<T> {\n  constructor(label: string) {}\n  emit(value: T): void {}\n}\nnew Emitter<void>('label').emit();",
+    "declare class Store<T> {\n  constructor(label: string);\n  load(): Promise<T>;\n}\nnew Store<void>('label');"
+  ],
+  "invalid": [
+    {
+      "code": "class Box<T> {\n  value!: T;\n  constructor(label: string) {}\n}\nnew Box<void>('label');",
+      "line": 5
+    },
+    {
+      "code": "declare class Box<T> {\n  value: T;\n  constructor(label: string);\n}\nnew Box<void>('label');",
+      "line": 5
+    }
+  ]
+}

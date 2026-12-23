@@ -1,0 +1,24 @@
+% Figure 3. How a `void` type argument reaches a decision at v2.0.0, for
+% `type Result = Handler<void>` with `type Handler<T> = Box<T>` and
+% `interface Box<U> { get(): U }`.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  stage/.style={draw=black!70, rounded corners=1.5pt, align=left, inner sep=3pt, text width=5.1cm},
+  ex/.style={align=left, inner sep=2pt, text width=6.3cm, font=\scriptsize},
+  arrow/.style={-{Stealth[length=1.8mm]}, black!70, line width=0.5pt},
+  node distance=5mm,
+]
+\node[stage, fill=blue!6] (s1) {ESTree \texttt{TSVoidKeyword}, parent \texttt{TSTypeParameterInstantiation}};
+\node[stage, below=of s1] (s2) {\texttt{esTreeNodeToTSNodeMap}: the \texttt{ts.TypeReferenceNode} that receives the type arguments};
+\node[stage, below=of s2] (s3) {\texttt{getTypeParametersForTypeArguments}: declared type parameters of the receiver; the argument's index selects one};
+\node[stage, below=of s3] (s4) {\texttt{typeParameterAcceptsVoid}($T$): program cache, else breadth-first search};
+\node[stage, below=of s4] (s5) {\texttt{getTypeParameterUses}: syntactic visit of each declaration of the owner; inferred return types last};
+\node[stage, below=of s5] (s6) {a use makes \texttt{void} meaningful, or \texttt{allow} matches: accept; no reachable type parameter accepts: report};
+\foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6} \draw[arrow] (\a) -- (\b);
+\node[ex, right=6mm of s1] {\texttt{type Result = Handler<\textbf{void}>;}};
+\node[ex, right=6mm of s2] {\texttt{Handler<void>} (a type reference)};
+\node[ex, right=6mm of s3] {\texttt{type Handler<T> = Box<T>} $\Rightarrow$ $T$ of \texttt{Handler}};
+\node[ex, right=6mm of s4] {queue $[T]$; $T$ is not yet cached};
+\node[ex, right=6mm of s5] {$T$: only passed on, to $U$ of \texttt{Box}; then $U$: used in the return type of \texttt{get}};
+\node[ex, right=6mm of s6] {$U$ is meaningful, so $U$ and $T$ are cached as accepting; no report};
+\end{tikzpicture}

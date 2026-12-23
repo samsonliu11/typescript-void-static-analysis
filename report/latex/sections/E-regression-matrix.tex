@@ -1,0 +1,41 @@
+\section{Correctness cases and patches}
+\label{app:regression}
+
+\subsection{The 97 cases}
+\autoref{tab:cases} lists every case of the suite with the results of six
+builds; the code of the cases is in
+\file{experiments/regression/correctness-cases.mts} and all builds are in
+\file{results/processed/correctness-matrix.csv}. \ms{v1.3.0} gives the same
+results as \ms{v1.2.0}. The case identifiers D1 to D8 (category \emph{element})
+have nothing to do with the defects D1 to D3.
+
+\input{generated/cases}
+
+\subsection{Patches}
+\label{app:patches}
+Five patches apply to \sha{7e62194e0}. None of them has been proposed or applied
+to the pull request. \file{verify-correction.sh} tests a correction in a
+disposable copy: the existing tests must pass, the new tests must fail without
+the correction and pass with it, on all three backends, and the changed files
+must type-check and be formatted.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[\file{regression/counters.patch}] adds event counters to
+\code{createTypeArgumentChecker}: queries, cache hits, computed uses, dequeued
+nodes, followed edges and unresolved type parameters. They only count; no
+decision depends on them. The build supplies the counts of
+\autoref{sec:experiments} and is never timed.
+\item[\file{regression/tuple-rest/proposed-fix.patch} (D1)] treats a rest
+parameter as optional unless its type is a tuple with a required element, or a
+union of only such tuples.
+\item[\file{regression/constructor-type-parameters/proposed-fix.patch} (D2)]
+takes the type parameters of a constructor from its class
+(\autoref{lst:d2-fix}).
+\item[\file{regression/use-site-omission/proposed-fix.patch} (D3)] records the
+use as the last required parameter of a function's own signature separately and
+ignores it at direct calls and for its own defaults. 11 existing tests then
+fail; it documents the distinction and is not recommended.
+\item[\file{regression/all-corrections/proposed-fix.patch}] is the three
+together.
+\end{description}
+
+\lstinputlisting[style=diff, basicstyle=\ttfamily\scriptsize, caption={The prototype correction of D2.}, label={lst:d2-fix}]{../../experiments/regression/constructor-type-parameters/proposed-fix.patch}

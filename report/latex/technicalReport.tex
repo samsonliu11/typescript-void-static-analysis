@@ -1,0 +1,114 @@
+% technicalReport.tex
+%
+% Report TR-VOID-13433, built on the NorLab technical report template:
+% https://github.com/norlab-ulaval/template-technicalReport
+% (commit 44052b8b261759cbc19d536acdb0114f7a4c0a34; latexGoodPractices
+% submodule 181a47e2dc13813148453dd086fe345458ad3221).
+% Template: Copyright (c) 2018 Northern Robotics Laboratory, MIT License;
+% see LICENSE and latexGoodPractices/LICENSE.
+%
+% Build (see ../../BUILD.md):  latexmk technicalReport.tex
+\documentclass[11pt,letterpaper,oneside]{article}
+
+\input{./latexGoodPractices/preamble}
+
+%==============================================================
+% FILL THIS SECTION
+
+\newcommand{\reportTitle}{Type-Aware Static Analysis of Void Type Usage in TypeScript}
+\newcommand{\reportSubtitle}{Design, Implementation, and Empirical Evaluation}
+\newcommand{\reportAuthors}{Samson Liu}
+\newcommand{\reportGitHub}{\href{https://github.com/samsonliu11}{@samsonliu11}}
+\newcommand{\reportAffiliation}{Independent Open Source Contributor}
+\newcommand{\reportProject}{typescript-eslint}
+\newcommand{\reportID}{TR-VOID-13433}
+\newcommand{\reportDate}{December 23, 2026}
+
+\newcommand{\reportVersions}{
+1.0 & December 23, 2026 & First release: design, implementation and evaluation of pull request \#13433
+}
+
+\newcommand{\reportInformation}{
+Project & \reportProject{} (\href{\repoURL}{typescript-eslint/typescript-eslint}), rule \code{@typescript-eslint/no-invalid-void-type} \\
+Issue & \issue{8113} \textendash{} Rework \code{no-invalid-void-type}: enable type checking and correct docs and options (open) \\
+Pull request & \pr{13433} \textendash{} type-aware analysis for \code{no-invalid-void-type}; \textbf{open, under review, not merged}; labeled \emph{DO NOT MERGE} and \emph{breaking change} (one review with four unresolved comments; last observed 2026-12-23T02:10:53Z) \\
+Baseline & \cBaseline{} (\sha{\shaBaseline}), the upstream commit the implementation starts from \\
+Implementation & \forkcommit{\shaVE}{7e62194e0} (\code{void-analysis-v2.0.0}, the head of \pr{13433}) \\
+Evidence observed & GitHub: 2026-12-20T09:21:13Z; review: 2026-12-20T18:11:25Z; status: 2026-12-23T02:10:53Z. Experiments run on 2026-12-20 \\
+Report ID & \reportID{}
+}
+
+\newcommand{\reportDisclaimer}{%
+This is an independent technical report by an open source contributor about
+their own, unmerged pull request. It is not an official publication of, and is
+not endorsed by, the typescript-eslint project, Microsoft (TypeScript), the
+Northern Robotics Laboratory (NorLab), Universit\'e Laval or the University of
+Alberta. Only the MIT-licensed NorLab report template is reused, for its
+layout and typography.}
+
+% Change to your specific bibliography file
+\addbibresource{references.bib}
+%==============================================================
+
+% ---------------------------------------------------------------
+% Load style
+\input{technicalReportStyle.tex}
+% ---------------------------------------------------------------
+
+% Add your other packages here
+% make sure to check prembule.tex first!
+\input{reportSetup.tex}
+
+% Figures are kept outside the LaTeX directory, with their sources.
+\newcommand{\figdir}{../../figures}
+
+%================================================================
+\begin{document}
+\makeCustomTitle
+\thispagestyle{titlePage}
+
+% Chapter numbers follow the report outline: the abstract is Section 1.
+\input{sections/01-abstract}
+
+\clearpage
+{\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\listoffigures
+\listoftables
+\lstlistoflistings
+}
+\clearpage
+
+\input{sections/02-introduction}
+\input{sections/03-history}
+\input{sections/04-baseline}
+\input{sections/05-methodology}
+\input{sections/06-architecture}
+\input{sections/07-algorithm}
+\input{sections/08-milestones}
+\input{sections/09-performance-engineering}
+\input{sections/10-experiments}
+\input{sections/11-correctness}
+\input{sections/12-realworld}
+\input{sections/13-ci}
+\input{sections/14-limitations}
+\input{sections/15-conclusion}
+
+% ---------------------------------------------------------------
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\input{sections/A-reproduction}
+\input{sections/B-configuration}
+\input{sections/C-tables}
+\input{sections/D-source-excerpts}
+\input{sections/E-regression-matrix}
+\input{sections/F-git-history}
+\input{sections/G-evidence-manifest}
+\input{sections/H-dependencies}
+\input{sections/I-licenses}
+
+% ---------------------------------------------------------------
+\printbibliography[heading=bibnumbered,title={Bibliography}]
+
+\end{document}

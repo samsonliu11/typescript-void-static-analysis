@@ -1,0 +1,30 @@
+correction: tuple-rest
+TypeScript 6: Version 6.0.3; TypeScript 7: Version 7.1.0-dev.20261009.1
+== 1. unmodified v2.0.0 tests: exit 0
+ Test Files  2 passed (2)
+      Tests  384 passed (384)
+== 2. new tests without the correction (the new invalid cases should fail): exit 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with rest parameters > invalid > 
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 389 passed (397)
+== 3. with the correction, classic: exit 0
+ Test Files  2 passed (2)
+      Tests  397 passed (397)
+== 4. with the correction, tsgo: exit 0
+ Test Files  2 passed (2)
+      Tests  393 passed | 4 skipped (397)
+== 5. with the correction, tsrs: exit 0
+ Test Files  2 passed (2)
+      Tests  393 passed | 4 skipped (397)
+== 6a. typecheck with TypeScript 6 (src and the rule's tests): exit 0
+== 6b. typecheck with TypeScript 7 (src and the rule's tests): exit 0
+== 7. prettier: exit 0
+All matched files use Prettier code style!

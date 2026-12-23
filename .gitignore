@@ -1,0 +1,13 @@
+# LaTeX build directory; the finished PDF is report/technical-report.pdf
+report/latex/build/
+# Python and Node.js
+__pycache__/
+*.pyc
+node_modules/
+# Editors and operating systems
+.DS_Store
+*.swp
+.vscode/
+.idea/
+# Release archives
+/dist/

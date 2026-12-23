@@ -1,0 +1,12 @@
+baseline         class without a constructor          4:17 unnecessaryTypeParameter
+baseline         class with a constructor             (none)
+baseline         class with a constructor parameter   (none)
+baseline         function (control)                   2:13 unnecessaryTypeParameter
+v2.0.0           class without a constructor          4:17 unnecessaryTypeParameter
+v2.0.0           class with a constructor             (none)
+v2.0.0           class with a constructor parameter   (none)
+v2.0.0           function (control)                   2:13 unnecessaryTypeParameter
+v2.0.0-ctorfix   class without a constructor          4:17 unnecessaryTypeParameter
+v2.0.0-ctorfix   class with a constructor             5:17 unnecessaryTypeParameter
+v2.0.0-ctorfix   class with a constructor parameter   4:17 unnecessaryTypeParameter
+v2.0.0-ctorfix   function (control)                   2:13 unnecessaryTypeParameter

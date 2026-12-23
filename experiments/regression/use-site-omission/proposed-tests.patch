@@ -1,0 +1,97 @@
+--- a/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
++++ b/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
+@@ -3189,4 +3189,94 @@
+       false,
+     );
+   });
++});
++
++ruleTester.run('no-invalid-void-type with calls passing void', rule, {
++  valid: [
++    `
++declare function spread<T>(value: T, ...rest: string[]): void;
++const spreadVoid = spread<void>;
++spreadVoid();
++    `,
++    `
++declare function notify<T>(value: T): void;
++type Notify = typeof notify<void>;
++    `,
++    `
++declare class Emitter<T> {
++  emit(value: T): void;
++}
++new Emitter<void>().emit();
++    `,
++    `
++declare function make<T>(): (value: T) => void;
++make<void>()();
++    `,
++    `
++class Emitter<T = void> {
++  emit(value: T): void {}
++}
++    `,
++  ],
++  invalid: [
++    {
++      code: `
++declare function resolve<T>(value: T, options?: { delay: number }): void;
++resolve<void>();
++      `,
++      errors: [
++        {
++          column: 9,
++          endColumn: 13,
++          endLine: 3,
++          line: 3,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare function spread<T>(value: T, ...rest: string[]): void;
++spread<void>();
++      `,
++      errors: [
++        {
++          column: 8,
++          endColumn: 12,
++          endLine: 3,
++          line: 3,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++function retry<T>(value: T, attempts = 3) {}
++retry<void>(undefined);
++      `,
++      errors: [
++        {
++          column: 7,
++          endColumn: 11,
++          endLine: 3,
++          line: 3,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare function printLater<T = void>(value: T): void;
++      `,
++      errors: [
++        {
++          column: 33,
++          endColumn: 37,
++          endLine: 2,
++          line: 2,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++  ],
+ });

@@ -1,0 +1,29 @@
+{
+  "title": "no-invalid-void-type with calls passing void",
+  "valid": [
+    "declare function spread<T>(value: T, ...rest: string[]): void;\nconst spreadVoid = spread<void>;\nspreadVoid();",
+    "declare function notify<T>(value: T): void;\ntype Notify = typeof notify<void>;",
+    "declare class Emitter<T> {\n  emit(value: T): void;\n}\nnew Emitter<void>().emit();",
+    "declare function make<T>(): (value: T) => void;\nmake<void>()();",
+    "class Emitter<T = void> {\n  emit(value: T): void {}\n}"
+  ],
+  "invalid": [
+    {
+      "code": "declare function resolve<T>(value: T, options?: { delay: number }): void;\nresolve<void>();",
+      "line": 2
+    },
+    {
+      "code": "declare function spread<T>(value: T, ...rest: string[]): void;\nspread<void>();",
+      "line": 2
+    },
+    {
+      "code": "function retry<T>(value: T, attempts = 3) {}\nretry<void>(undefined);",
+      "line": 2
+    },
+    {
+      "code": "declare function printLater<T = void>(value: T): void;",
+      "line": 1,
+      "marker": "= void"
+    }
+  ]
+}

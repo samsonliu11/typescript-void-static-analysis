@@ -1,0 +1,198 @@
+S1   omittable=true  void:{"$()":"ok","$(undefined)":"ok","$('label')":"TS2345","$(undefined, 'label')":"TS2554"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S2   omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   2:14 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  2:14 invalidVoidForTypeParameter
+S3   omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           2:14 invalidVoidForTypeParameter
+       v1.3.0           2:14 invalidVoidForTypeParameter
+       v2.0.0           2:14 invalidVoidForTypeParameter
+       v2.0.0-restfix   2:14 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   2:14 invalidVoidForTypeParameter
+       v2.0.0-usesitefix 2:14 invalidVoidForTypeParameter
+       v2.0.0-allfixes  2:14 invalidVoidForTypeParameter
+S4   omittable=true  void:{"$()":"ok","$(undefined)":"ok","$('label')":"TS2345","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S5   omittable=true  void:{"$()":"ok","$(undefined)":"ok","$('label')":"TS2345","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S6   omittable=true  void:{"$()":"ok","$(undefined)":"ok","$('label')":"TS2345","$(undefined, 'label')":"TS2554"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S7   omittable=false void:{"$()":"TS2555","$(undefined)":"TS2555","$('label')":"TS2555","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   2:14 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  2:14 invalidVoidForTypeParameter
+S8   omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   2:14 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  2:14 invalidVoidForTypeParameter
+S9   omittable=true  void:{"$()":"ok","$(undefined)":"ok","$('label')":"TS2345","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S10  omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           3:14 invalidVoidForTypeParameter
+       v1.1.0           3:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   3:14 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  3:14 invalidVoidForTypeParameter
+S11  omittable=true  void:{"$()":"ok","$(undefined)":"ok","$('label')":"TS2345","$(undefined, 'label')":"TS2554"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           (none)
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S12  omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           (none)
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S13  omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   (none)
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  (none)
+S14  omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           5:14 invalidVoidForTypeParameter
+       v1.1.0           5:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   5:14 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  5:14 invalidVoidForTypeParameter
+S15  omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         4:6 invalidVoidNotReturnOrGeneric
+       v1.0.0           4:6 invalidVoidForTypeParameter
+       v1.1.0           3:35 invalidVoidForTypeParameter, 4:6 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   3:35 invalidVoidForTypeParameter, 4:6 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  3:35 invalidVoidForTypeParameter, 4:6 invalidVoidForTypeParameter
+S17  omittable=false void:{"$()":"TS2345","$(undefined)":"TS2345","$('label')":"TS2345","$(undefined, 'label')":"ok"}
+       baseline         (none)
+       v1.0.0           2:14 invalidVoidForTypeParameter
+       v1.1.0           2:14 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   2:14 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  2:14 invalidVoidForTypeParameter
+S18  omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         4:3 invalidVoidNotReturnOrGeneric
+       v1.0.0           4:3 invalidVoidForTypeParameter
+       v1.1.0           3:32 invalidVoidForTypeParameter, 4:3 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   3:32 invalidVoidForTypeParameter, 4:3 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix 4:3 invalidVoidForTypeParameter
+       v2.0.0-allfixes  3:32 invalidVoidForTypeParameter, 4:3 invalidVoidForTypeParameter
+S16  omittable=false void:{"$()":"TS2554","$(undefined)":"TS2554","$('label')":"TS2554","$(undefined, 'label')":"ok"}
+       baseline         6:6 invalidVoidNotReturnOrGeneric
+       v1.0.0           6:6 invalidVoidForTypeParameter
+       v1.1.0           5:35 invalidVoidForTypeParameter, 6:6 invalidVoidForTypeParameter
+       v1.2.0           (none)
+       v1.3.0           (none)
+       v2.0.0           (none)
+       v2.0.0-restfix   5:35 invalidVoidForTypeParameter, 6:6 invalidVoidForTypeParameter
+       v2.0.0-ctorfix   (none)
+       v2.0.0-usesitefix (none)
+       v2.0.0-allfixes  5:35 invalidVoidForTypeParameter, 6:6 invalidVoidForTypeParameter

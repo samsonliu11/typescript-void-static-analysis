@@ -1,0 +1,68 @@
+[
+  {
+    "id": "IEvent (module)",
+    "receiver": "monaco-editor/esm/vs/editor/editor.api.d.ts:64",
+    "package": ["monaco-editor@0.54.0", "monaco-editor"],
+    "expect": "void-only",
+    "code": "import type { IEvent } from './esm/vs/editor/editor.api';\n// An implementation of IEvent<$T> may call the listener without an argument.\nexport const onDidDispose: IEvent<$T> = listener => {\n  listener();\n  return { dispose() {} };\n};\n"
+  },
+  {
+    "id": "IEvent (namespace)",
+    "receiver": "monaco-editor/monaco.d.ts:64",
+    "package": ["monaco-editor@0.54.0", "monaco-editor"],
+    "expect": "void-only",
+    "code": "/// <reference path=\"./monaco.d.ts\" />\nexport const onDidDispose: monaco.IEvent<$T> = listener => {\n  listener();\n  return { dispose() {} };\n};\n"
+  },
+  {
+    "id": "PromiseLike",
+    "receiver": "typescript/lib/lib.es5.d.ts:1535",
+    "expect": "void-only",
+    "code": "// An implementation of PromiseLike<$T> may call onfulfilled without an argument.\nexport const done: PromiseLike<$T> = {\n  then(onfulfilled) {\n    onfulfilled?.();\n    return done as never;\n  },\n};\n"
+  },
+  {
+    "id": "Promise",
+    "receiver": "typescript/lib/lib.es5.d.ts:1548",
+    "expect": "void-only",
+    "code": "// The same for Promise<$T>, whose then has the same parameter.\nexport const done: Promise<$T> = {\n  then(onfulfilled) {\n    onfulfilled?.();\n    return done as never;\n  },\n  catch: () => done as never,\n  finally: () => done as never,\n  [Symbol.toStringTag]: 'done',\n};\n"
+  },
+  {
+    "id": "TCallback",
+    "receiver": "@jsonjoy.com/fs-node-utils/lib/types/misc.d.ts:17",
+    "package": ["@jsonjoy.com+fs-node-utils@4.68.1", "@jsonjoy.com/fs-node-utils"],
+    "expect": "same",
+    "code": "import type { TCallback } from './lib/types/misc';\n// data is optional: every call and implementation compiles alike.\ndeclare const callback: TCallback<$T>;\ncallback();\ncallback(null);\ncallback(null, undefined);\nexport const implementation: TCallback<$T> = (error, data) => {};\n"
+  },
+  {
+    "id": "Callback (lite-tapable)",
+    "receiver": "@rspack/lite-tapable/dist/index.d.ts:25",
+    "package": ["@rspack+lite-tapable@1.1.0", "@rspack/lite-tapable"],
+    "expect": "same",
+    "code": "import type { Callback } from './dist/index';\ndeclare const callback: Callback<Error, $T>;\ncallback(null);\ncallback(null, undefined);\nexport const implementation: Callback<Error, $T> = (error, result) => {};\n"
+  },
+  {
+    "id": "CallbackCache (rspack)",
+    "receiver": "@rspack/core/dist/lib/Cache.d.ts:15",
+    "package": ["@rspack+core@1.7.12", "@rspack/core"],
+    "expect": "same",
+    "code": "import type { CallbackCache } from './dist/lib/Cache';\ndeclare const callback: CallbackCache<$T>;\ncallback();\ncallback(null);\ncallback(null, undefined);\nexport const implementation: CallbackCache<$T> = (error, result) => {};\n"
+  },
+  {
+    "id": "CallbackCacheCache (webpack)",
+    "receiver": "webpack/types.d.ts:1527",
+    "expect": "same",
+    "code": "// webpack/types.d.ts declares this interface without exporting it, so its\n// call signature is repeated here (webpack 5.109.2, MIT License).\ninterface CallbackCacheCache<T> {\n  (err: null | Error, result?: T): void;\n}\ndeclare const callback: CallbackCacheCache<$T>;\ncallback(null);\ncallback(null, undefined);\nexport const implementation: CallbackCacheCache<$T> = (error, result) => {};\n"
+  },
+  {
+    "id": "CallbackCacheCacheFacade",
+    "receiver": "webpack/types.d.ts:1534",
+    "expect": "same",
+    "code": "// Repeated from webpack/types.d.ts (webpack 5.109.2, MIT License), which\n// doesn't export it.\ninterface CallbackCacheCacheFacade<T> {\n  (err?: null | Error, result?: null | T): void;\n}\ndeclare const callback: CallbackCacheCacheFacade<$T>;\ncallback();\ncallback(null, undefined);\nexport const implementation: CallbackCacheCacheFacade<$T> = (error, result) => {};\n"
+  },
+  {
+    "id": "AsyncSeriesHook options",
+    "receiver": "@rspack/lite-tapable/dist/index.d.ts:129",
+    "package": ["@rspack+lite-tapable@1.1.0", "@rspack/lite-tapable"],
+    "expect": "same",
+    "code": "import type { AsyncSeriesHook } from './dist/index';\n// $T is the AdditionalOptions type parameter here, as in rspack's\n// AsyncSeriesHook<[Iterable<Module>], void>.\ndeclare const hook: AsyncSeriesHook<[number], $T>;\nhook.tap('name', async () => {});\nhook.tapPromise('name', async () => {});\n// Options objects are rejected alike: Tap & IfSet<$T> is Tap & $T.\nhook.tap({ name: 'name' }, async () => {});\n"
+  }
+]

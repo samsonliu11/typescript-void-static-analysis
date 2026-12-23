@@ -1,0 +1,33 @@
+\section{Git history}
+\label{app:git}
+
+\autoref{tab:commits} lists the commits this report refers to. The five
+milestone commits carry the author's GitHub identity and form a
+linear history on the baseline (\file{evidence/implementation/milestones.json}).
+The rule's upstream history up to the baseline is in
+\file{evidence/baseline/rule-history.txt}.
+
+{\small
+\begin{longtable}{@{}L{0.17}L{0.27}L{0.56}@{}}
+\caption{Commits. Dates of the milestones are UTC$-$6.}
+\label{tab:commits}\\
+\toprule
+Commit & Name, date & Subject\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:commits}, continued}}\\
+\toprule
+Commit & Name, date & Subject\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\commitlink{\shaBaseline}{05c212380} & baseline (upstream), 2026-12-17 & fix(typescript-estree): wrap JSDoc nodes on native backends (\#13383)\\
+\commitlink{\shaPRBase}{923f34778} & base of \pr{13433} on GitHub & upstream \code{main} when the pull request was opened\\
+\forkcommit{\shaVA}{6833de1ca} & \ms{v1.0.0}, 2026-12-19 11:25 & feat(eslint-plugin): [no-invalid-void-type] check type arguments with type information\\
+\forkcommit{\shaVB}{182411da3} & \ms{v1.1.0}, 2026-12-19 11:50 & feat(eslint-plugin): [no-invalid-void-type] resolve inferred, conditional and JSDoc types\\
+\forkcommit{\shaVC}{68d76d56d} & \ms{v1.2.0}, 2026-12-19 12:30 & feat(eslint-plugin): [no-invalid-void-type] allow trailing parameters and propagate allow\\
+\forkcommit{\shaVD}{686695f3f} & \ms{v1.3.0}, 2026-12-19 13:48 & perf(eslint-plugin): [no-invalid-void-type] share analysis across a program's files\\
+\forkcommit{\shaVE}{7e62194e0} & \ms{v2.0.0}, 2026-12-19 13:58 & feat(eslint-plugin): [no-invalid-void-type] use type information when available\\
+\end{longtable}
+}

@@ -1,0 +1,73 @@
+--- a/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
++++ b/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
+@@ -3189,4 +3189,70 @@
+       false,
+     );
+   });
++});
++
++ruleTester.run('no-invalid-void-type with class constructors', rule, {
++  valid: [
++    `
++class Box<T> {
++  constructor(label: string) {}
++  get(): T {
++    return undefined as T;
++  }
++}
++new Box<void>('label');
++    `,
++    `
++class Emitter<T> {
++  constructor(label: string) {}
++  emit(value: T): void {}
++}
++new Emitter<void>('label').emit();
++    `,
++    `
++declare class Store<T> {
++  constructor(label: string);
++  load(): Promise<T>;
++}
++new Store<void>('label');
++    `,
++  ],
++  invalid: [
++    {
++      code: `
++class Box<T> {
++  value!: T;
++  constructor(label: string) {}
++}
++new Box<void>('label');
++      `,
++      errors: [
++        {
++          column: 9,
++          endColumn: 13,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare class Box<T> {
++  value: T;
++  constructor(label: string);
++}
++new Box<void>('label');
++      `,
++      errors: [
++        {
++          column: 9,
++          endColumn: 13,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++  ],
+ });

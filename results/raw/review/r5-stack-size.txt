@@ -1,0 +1,6 @@
+# 2026-12-20T22:53:47Z node v25.9.0; load: 115.03 98.51 58.24
+stack-size 400 KiB: stack overflow, 15.51 s
+stack-size 984 KiB: stack overflow, 4.27 s
+stack-size 2000 KiB: stack overflow, 3.08 s
+stack-size 3800 KiB: stack overflow, 2.73 s
+# 2026-12-20T22:54:14Z load: 81.93 92.15 57.12

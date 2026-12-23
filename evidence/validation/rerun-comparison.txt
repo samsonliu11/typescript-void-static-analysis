@@ -1,0 +1,20 @@
+# compare-results.py <recorded>/results/raw <rerun>/results/raw
+correctness/cases.json: 3157 values, identical
+correctness/tuple-rest.json: 577 values, identical
+realworld/libs.json: 3008 values, identical
+realworld/packages.json: 15852 values, identical
+realworld/sources.json: 1123 values, 3 differ
+  /files/types/4: 'packages/types/src/generated/ast-spec.ts' -> None
+  /files/types/length: 5 -> 4
+  /lintedUnits: 977 -> 976
+realworld/tests.json: 13125 values, identical
+realworld/witnesses.json: 97 values, identical
+review/review-symptoms.json: 797 values, identical
+benchmarks/synthetic.json: 17 of 17 scenarios, 51 counter sets and report counts, identical
+benchmarks/syntax.json: 7 of 7 scenarios, 35 counter sets and report counts, identical
+benchmarks/depth.json: 7 of 7 scenarios, 21 counter sets and report counts, identical
+benchmarks/graph.json: 24 of 24 scenarios, 72 counter sets and report counts, identical
+benchmarks/shared.json: 6 of 6 scenarios, 18 counter sets and report counts, identical
+benchmarks/files.json: 2 of 2 scenarios, 6 counter sets and report counts, identical
+benchmarks/options.json: 1 of 1 scenarios, 17 counter sets and report counts, identical
+benchmarks/realistic.json: 1 of 1 scenarios, 3 counter sets and report counts, identical

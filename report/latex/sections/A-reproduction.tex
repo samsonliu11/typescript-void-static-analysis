@@ -1,0 +1,53 @@
+\section{Reproduction}
+\label{app:reproduction}
+
+\file{REPRODUCIBILITY.md} gives the full procedure, with the time each step
+took. This appendix summarizes it.
+
+\subsection{Requirements}
+\begin{itemize}
+\item A typescript-eslint checkout that contains the commits of
+\autoref{tab:variants} and the five tags of the fork \cite{fork}, with its
+dependencies installed (\code{pnpm install}) and its packages built.
+\item Node.js able to run TypeScript with \code{--experimental-strip-types}
+(25.9.0 was used), Python~3 (3.12.9 was used; standard library only) and Git.
+\item TeX Live with the packages listed in \file{BUILD.md}, only to rebuild the
+figures and the PDF.
+\end{itemize}
+Two environment variables point the scripts to the checkout and to a scratch
+directory outside both repositories. The scripts read the checkout with
+\code{git archive} and \code{git show} at fixed commits and write nothing to it.
+
+\subsection{Steps}
+\begin{lstlisting}[style=shell, caption={Reproducing the results, from the root of the repository.}, label={lst:reproduce}]
+export TSESLINT_REPO=/path/to/typescript-eslint VOID_WORK=/path/to/scratch
+S=experiments/scripts
+RUN="node --no-warnings --experimental-strip-types"
+ALL=baseline,v1.0.0,v1.1.0,v1.2.0,v1.3.0,v2.0.0,v2.0.0-restfix,v2.0.0-ctorfix,v2.0.0-usesitefix,v2.0.0-allfixes
+
+$S/build-variants.sh                                       # the eleven builds
+$RUN $S/correctness.mts results/raw/correctness $ALL       # Section 11.2
+python3 $S/summarize-correctness.py results/raw/correctness/cases.json \
+  results/processed/correctness-matrix.csv results/summaries/correctness.md
+$S/void-omission.sh                                        # Section 11.5
+for d in tuple-rest constructor-type-parameters use-site-omission all-corrections; do
+  experiments/regression/verify-correction.sh experiments/regression/$d
+done                                                       # Sections 11.3 to 11.6
+for c in sources libs packages tests; do                   # Chapter 12
+  $RUN $S/realworld.mts $c $ALL results/raw/realworld/$c.json
+done
+$S/summarize-realworld.sh
+$S/run-benchmarks.sh                                       # Chapter 10 (hours)
+$S/backends.sh 3 05c212380516fd1d20a0cbbbee95b5ae09e256f3 void-analysis-v2.0.0
+python3 $S/summarize-benchmarks.py
+figures/source/build-figures.sh
+python3 scripts/make-report-tables.py
+(cd report/latex && latexmk)
+\end{lstlisting}
+
+\subsection{What is deterministic}
+The correctness suite, the real-world corpora, the counters, the compiler
+witnesses and the defect reproductions are deterministic for the same commits
+and dependency versions: a rerun must give the same outcomes. Times, memory and
+load averages are not. Reruns should be compared by the relations between builds
+measured together, not by absolute values.

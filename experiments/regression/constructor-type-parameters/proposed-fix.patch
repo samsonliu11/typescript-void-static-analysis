@@ -1,0 +1,14 @@
+--- a/packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts
++++ b/packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts
+@@ -109,7 +109,10 @@
+       : undefined;
+   }
+ 
+-  return getDeclaredTypeParameters(sigDecl);
++  // A constructor doesn't declare type parameters: its class does.
++  return getDeclaredTypeParameters(
++    ts.isConstructorDeclaration(sigDecl) ? sigDecl.parent : sigDecl,
++  );
+ }
+ 
+ // An instantiation expression, such as `make<string>`, has no resolved

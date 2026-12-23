@@ -1,0 +1,44 @@
+{
+  "title": "no-invalid-void-type with rest parameters",
+  "valid": [
+    "type Handler<T> = (value: T, ...args: [label?: string]) => void;\ntype Result = Handler<void>;",
+    "type Handler<T> = (value: T, ...args: []) => void;\ntype Result = Handler<void>;",
+    "type Handler<T> = (value: T, ...args: string[]) => void;\ntype Result = Handler<void>;",
+    "type Handler<T> = (value: T, ...args: [label: string] | []) => void;\ntype Result = Handler<void>;",
+    "type Handler<T> = (...args: [value: T]) => void;\ntype Result = Handler<void>;"
+  ],
+  "invalid": [
+    {
+      "code": "type Handler<T> = (value: T, ...args: [label: string]) => void;\ntype Result = Handler<void>;",
+      "line": 2
+    },
+    {
+      "code": "type Handler<T> = (value: T, ...args: [string, ...number[]]) => void;\ntype Result = Handler<void>;",
+      "line": 2
+    },
+    {
+      "code": "type Handler<T> = (value: T, ...args: readonly [label: string]) => void;\ntype Result = Handler<void>;",
+      "line": 2
+    },
+    {
+      "code": "type Args = [label: string];\ntype Handler<T> = (value: T, ...args: Args) => void;\ntype Result = Handler<void>;",
+      "line": 3
+    },
+    {
+      "code": "type Handler<T> = (\n  value: T,\n  ...args: [label: string] | [count: number]\n) => void;\ntype Result = Handler<void>;",
+      "line": 5
+    },
+    {
+      "code": "interface Emitter<T> {\n  emit(value: T, ...args: [label: string]): void;\n}\ntype Result = Emitter<void>;",
+      "line": 4
+    },
+    {
+      "code": "declare function emitWith<T>(value: T, ...args: [label: string]): void;\nemitWith<void>(undefined, 'label');",
+      "line": 2
+    },
+    {
+      "code": "function make<T>() {\n  return (value: T, ...args: [label: string]) => {};\n}\nmake<void>();",
+      "line": 4
+    }
+  ]
+}

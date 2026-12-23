@@ -1,0 +1,12 @@
+level 1: new type object, getTypeOfSymbol 1.26 ms, 91 chars as text
+level 2: new type object, getTypeOfSymbol 0.01 ms, 91 chars as text
+level 5: new type object, getTypeOfSymbol 0.01 ms, 91 chars as text
+level 10: new type object, getTypeOfSymbol 0.00 ms, 91 chars as text
+level 20: new type object, getTypeOfSymbol 0.00 ms, 91 chars as text
+level 50: new type object, getTypeOfSymbol 0.05 ms, 91 chars as text
+level 100: new type object, getTypeOfSymbol 0.06 ms, 91 chars as text
+level 200: new type object, getTypeOfSymbol 0.04 ms, 91 chars as text
+level 500: new type object, getTypeOfSymbol 0.07 ms, 91 chars as text
+level 1000: new type object, getTypeOfSymbol 0.02 ms, 91 chars as text
+level 2000: new type object, getTypeOfSymbol 0.01 ms, 91 chars as text
+completed 3000 levels without an error; 3001 distinct type objects

@@ -1,0 +1,196 @@
+--- a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/createTypeArgumentChecker.ts
++++ b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/createTypeArgumentChecker.ts
+@@ -179,9 +179,31 @@
+     return uses;
+   }
+ 
++  /**
++   * Whether `void` may be passed to a type parameter by the type arguments of
++   * a call, or as its default: as for {@link typeParameterAcceptsVoid}, but
++   * `void` doesn't let callers leave out the argument for a parameter of the
++   * called signature itself. The type parameters it is passed on to are
++   * checked as usual.
++   */
++  function typeParameterAcceptsVoidInCall(typeParameter: ts.Symbol): boolean {
++    const uses = getUses(typeParameter);
++    return (
++      isVoidMeaningful({ ...uses, ownParameter: false }) ||
++      isAllowedTypeParameter(typeParameter) ||
++      [...uses.passedTo].some(
++        passedTo =>
++          passedTo != null &&
++          passedTo !== typeParameter &&
++          typeParameterAcceptsVoid(passedTo),
++      )
++    );
++  }
++
+   function isVoidMeaningful(uses: TypeParameterUses): boolean {
+     return (
+       uses.meaningful ||
++      uses.ownParameter ||
+       (allowAsThisParameter && uses.thisParameter) ||
+       // Without the type parameter it is passed to, there's no telling
+       // whether `void` is meaningful for it.
+@@ -265,20 +287,37 @@
+         checker,
+       )?.[typeArguments.params.indexOf(node)];
+ 
++      const accepts = isCall(typeArguments.parent)
++        ? typeParameterAcceptsVoidInCall
++        : typeParameterAcceptsVoid;
+       return (
+         !typeParameter ||
+-        typeParameterAcceptsVoid(getTypeParameterSymbol(typeParameter)) ||
++        accepts(getTypeParameterSymbol(typeParameter)) ||
+         isAllowedReceiver(typeArguments.parent)
+       );
+     },
+     acceptsTypeParameterDefault(typeParameter) {
+-      return typeParameterAcceptsVoid(
++      // A default applies where a call or a type leaves the type argument
++      // out; a call's arity is checked before the default applies.
++      return typeParameterAcceptsVoidInCall(
+         getTypeParameterSymbol(
+           services.esTreeNodeToTSNodeMap.get(typeParameter),
+         ),
+       );
+     },
+   };
++}
++
++/**
++ * Whether type arguments are those of a call, whose arity TypeScript checks
++ * before it instantiates the signature.
++ */
++function isCall(node: TSESTree.Node): boolean {
++  return (
++    node.type === AST_NODE_TYPES.CallExpression ||
++    node.type === AST_NODE_TYPES.NewExpression ||
++    node.type === AST_NODE_TYPES.TaggedTemplateExpression
++  );
+ }
+ 
+ /**
+--- a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
++++ b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
+@@ -22,6 +22,14 @@
+    */
+   readonly meaningful: boolean;
+   /**
++   * Whether it is the type of the last required parameter of the signature
++   * that declares it, or of its class's constructor. Callers may leave that
++   * argument out once the signature is instantiated, as in `typeof f<void>`,
++   * but not in a call with explicit type arguments such as `f<void>()`,
++   * where TypeScript checks the arity of the generic signature.
++   */
++  readonly ownParameter: boolean;
++  /**
+    * The type parameters it is passed on to, as a type argument or a type
+    * parameter default. `undefined` stands for one that can't be resolved.
+    */
+@@ -38,7 +46,8 @@
+  * such as `Generator<T, TReturn>` only use some of their type parameters in
+  * properties of their methods' return types.
+  */
+-type Position = 'element' | 'other' | 'parameter' | 'return' | PassedOn;
++type Position =
++  'element' | 'other' | 'ownParameter' | 'parameter' | 'return' | PassedOn;
+ 
+ interface PassedOn {
+   /** Gets the type parameter the type is passed on to. */
+@@ -51,6 +60,7 @@
+  */
+ const meaningfulUses: TypeParameterUses = {
+   meaningful: true,
++  ownParameter: false,
+   passedTo: new Set(),
+   thisParameter: false,
+ };
+@@ -65,6 +75,7 @@
+   checker: ts.TypeChecker,
+ ): TypeParameterUses {
+   let meaningful = false;
++  let ownParameter = false;
+   let thisParameter = false;
+   const passedTo = new Set<ts.Symbol | undefined>();
+   const typeParameterType = checker.getDeclaredTypeOfSymbol(typeParameter);
+@@ -76,6 +87,8 @@
+   function use(position: Position): boolean {
+     if (typeof position === 'object') {
+       passedTo.add(position.getTypeParameter());
++    } else if (position === 'ownParameter') {
++      ownParameter = true;
+     } else if (position !== 'other') {
+       meaningful = true;
+     }
+@@ -286,6 +299,9 @@
+     }
+ 
+     const lastRequiredParameter = getLastRequiredParameter(node);
++    const lastRequiredPosition = isOwnSignature(node)
++      ? 'ownParameter'
++      : 'parameter';
+     for (const parameter of node.parameters) {
+       const type = parameter.type ?? getJSDocType(parameter);
+       if (!type) {
+@@ -298,7 +314,10 @@
+       }
+ 
+       if (
+-        visit(type, parameter === lastRequiredParameter ? 'parameter' : 'other')
++        visit(
++          type,
++          parameter === lastRequiredParameter ? lastRequiredPosition : 'other',
++        )
+       ) {
+         return true;
+       }
+@@ -445,14 +464,31 @@
+     );
+   }
+ 
++  const declarations = nullThrows(
++    typeParameter.getDeclarations(),
++    'Expected a type parameter symbol to have declarations.',
++  );
++  const owners = declarations.map(getTypeParameterOwner);
++
++  /**
++   * Whether a signature is instantiated by the type arguments of a call to
++   * it: the signature declaring the type parameter, or a constructor of the
++   * class declaring it.
++   */
++  function isOwnSignature(node: ts.SignatureDeclaration): boolean {
++    return (
++      owners.includes(node) ||
++      (ts.isConstructorDeclaration(node) && owners.includes(node.parent))
++    );
++  }
++
+   const found =
+-    nullThrows(
+-      typeParameter.getDeclarations(),
+-      'Expected a type parameter symbol to have declarations.',
+-    ).some(declaration => visit(getTypeParameterOwner(declaration), 'other')) ||
++    owners.some(owner => visit(owner, 'other')) ||
+     inferredReturnTypes.some(visitInferredReturnType);
+ 
+-  return found ? meaningfulUses : { meaningful, passedTo, thisParameter };
++  return found
++    ? meaningfulUses
++    : { meaningful, ownParameter, passedTo, thisParameter };
+ }
+ 
+ /**
+@@ -482,7 +518,9 @@
+  * intersection of `void` and another type.
+  */
+ function inIntersection(position: Position): Position {
+-  return position === 'parameter' ? 'other' : position;
++  return position === 'parameter' || position === 'ownParameter'
++    ? 'other'
++    : position;
+ }
+ 
+ function isThisParameter(node: ts.ParameterDeclaration): boolean {

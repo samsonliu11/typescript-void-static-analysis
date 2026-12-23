@@ -1,0 +1,72 @@
+correction: all-corrections
+TypeScript 6: Version 6.0.3; TypeScript 7: Version 7.1.0-dev.20261009.1
+== 1. unmodified v2.0.0 tests: exit 0
+ Test Files  2 passed (2)
+      Tests  384 passed (384)
+== 2. new tests without the correction (the new invalid cases should fail): exit 1
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with all three corrections > invalid > 
+ Test Files  1 failed | 1 passed (2)
+      Tests  14 failed | 397 passed (411)
+== 3. with the correction, classic: exit 1
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > const arrowGeneric1 = <T = void,>(arg: T) => {};
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > declare function functionDeclaration1<T = void>(arg: T): void;
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > const arrowGeneric2 = <T extends void = void>(arg: T) => {};
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > function functionGeneric2<T extends void = void>(arg: T) {}
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > declare function functionDeclaration2<T extends void = void>(arg: T): void;
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with JSDoc type parameters > valid > 
+ Test Files  1 failed | 1 passed (2)
+      Tests  11 failed | 400 passed (411)
+== 4. with the correction, tsgo: exit 1
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > const arrowGeneric1 = <T = void,>(arg: T) => {};
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > declare function functionDeclaration1<T = void>(arg: T): void;
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > const arrowGeneric2 = <T extends void = void>(arg: T) => {};
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > function functionGeneric2<T extends void = void>(arg: T) {}
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > declare function functionDeclaration2<T extends void = void>(arg: T): void;
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with JSDoc type parameters > valid > 
+ Test Files  1 failed | 1 passed (2)
+      Tests  11 failed | 396 passed | 4 skipped (411)
+== 5. with the correction, tsrs: exit 1
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > const arrowGeneric1 = <T = void,>(arg: T) => {};
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > declare function functionDeclaration1<T = void>(arg: T): void;
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > valid > 
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > const arrowGeneric2 = <T extends void = void>(arg: T) => {};
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > function functionGeneric2<T extends void = void>(arg: T) {}
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type > invalid > declare function functionDeclaration2<T extends void = void>(arg: T): void;
+ FAIL  |eslint-plugin| tests/rules/no-invalid-void-type.test.ts > no-invalid-void-type with JSDoc type parameters > valid > 
+ Test Files  1 failed | 1 passed (2)
+      Tests  11 failed | 396 passed | 4 skipped (411)
+== 6a. typecheck with TypeScript 6 (src and the rule's tests): exit 0
+== 6b. typecheck with TypeScript 7 (src and the rule's tests): exit 0
+== 7. prettier: exit 0
+All matched files use Prettier code style!

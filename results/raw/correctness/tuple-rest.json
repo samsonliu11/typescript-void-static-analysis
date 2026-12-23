@@ -1,0 +1,861 @@
+{
+  "environment": {
+    "eslint": "10.16.0",
+    "node": "v25.9.0",
+    "parser": "8.76.0",
+    "platform": "darwin x64",
+    "typescript": "6.0.3"
+  },
+  "results": [
+    {
+      "id": "S1",
+      "declaration": "type H<T> = (value: T) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "control: last required parameter",
+      "code": "type H<T> = (value: T) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "TS2554"
+        },
+        "void": {
+          "$()": "ok",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "TS2554"
+        }
+      },
+      "voidMakesValueOmittable": true,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S2",
+      "declaration": "type H<T> = (value: T, ...args: [label: string]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "the case under investigation",
+      "code": "type H<T> = (value: T, ...args: [label: string]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "2:14 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "declaration": "type H<T> = (value: T, label: string) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "control: the same arity without a rest parameter",
+      "code": "type H<T> = (value: T, label: string) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.3.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-restfix": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-usesitefix": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-allfixes": [
+          "2:14 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "declaration": "type H<T> = (value: T, ...args: [label?: string]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "code": "type H<T> = (value: T, ...args: [label?: string]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "ok",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": true,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S5",
+      "declaration": "type H<T> = (value: T, ...args: string[]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "code": "type H<T> = (value: T, ...args: string[]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2555",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "ok",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": true,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S6",
+      "declaration": "type H<T> = (value: T, ...args: []) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "code": "type H<T> = (value: T, ...args: []) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "TS2554"
+        },
+        "void": {
+          "$()": "ok",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "TS2554"
+        }
+      },
+      "voidMakesValueOmittable": true,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S7",
+      "declaration": "type H<T> = (value: T, ...args: [string, ...number[]]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "code": "type H<T> = (value: T, ...args: [string, ...number[]]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2555",
+          "$(undefined)": "TS2555",
+          "$('label')": "TS2555",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2555",
+          "$(undefined)": "TS2555",
+          "$('label')": "TS2555",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "2:14 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S8",
+      "declaration": "type H<T> = (value: T, ...args: readonly [label: string]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "code": "type H<T> = (value: T, ...args: readonly [label: string]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "2:14 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S9",
+      "declaration": "type H<T> = (value: T, ...args: [label: string] | []) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "union of tuples",
+      "code": "type H<T> = (value: T, ...args: [label: string] | []) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2555",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "ok",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": true,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S10",
+      "declaration": "type Args = [label: string];\ntype H<T> = (value: T, ...args: Args) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "tuple through an alias",
+      "code": "type Args = [label: string];\ntype H<T> = (value: T, ...args: Args) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "3:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "3:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "3:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "3:14 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S11",
+      "declaration": "type H<T> = (...args: [value: T]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "T as a rest tuple element",
+      "code": "type H<T> = (...args: [value: T]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "TS2554"
+        },
+        "void": {
+          "$()": "ok",
+          "$(undefined)": "ok",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "TS2554"
+        }
+      },
+      "voidMakesValueOmittable": true,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S12",
+      "declaration": "type H<T> = (...args: [value: T, label: string]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "T as a non-final rest tuple element",
+      "code": "type H<T> = (...args: [value: T, label: string]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S13",
+      "declaration": "type H<T, A extends unknown[] = [label: string]> = (value: T, ...args: A) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "generic rest parameter",
+      "code": "type H<T, A extends unknown[] = [label: string]> = (value: T, ...args: A) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": []
+      }
+    },
+    {
+      "id": "S14",
+      "declaration": "interface I<T> {\n  m(value: T, ...args: [label: string]): void;\n}\ntype H<T> = I<T>[\"m\"];",
+      "use": "I<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "method signature",
+      "code": "interface I<T> {\n  m(value: T, ...args: [label: string]): void;\n}\ntype H<T> = I<T>[\"m\"];\ntype Use = I<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "5:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "5:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "5:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "5:14 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S15",
+      "declaration": "declare function make<T>(): (value: T, ...args: [label: string]) => void;\ntype H<T> = (value: T, ...args: [label: string]) => void;",
+      "use": "make<void>()",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "call expression, declared return type",
+      "code": "declare function make<T>(): (value: T, ...args: [label: string]) => void;\ntype H<T> = (value: T, ...args: [label: string]) => void;\ntype Use = ReturnType<typeof make<void>>;\nmake<void>();\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [
+          "4:6 invalidVoidNotReturnOrGeneric"
+        ],
+        "v1.0.0": [
+          "4:6 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "3:35 invalidVoidForTypeParameter",
+          "4:6 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "3:35 invalidVoidForTypeParameter",
+          "4:6 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "3:35 invalidVoidForTypeParameter",
+          "4:6 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S17",
+      "declaration": "type H<T> = (value: T, ...args: [label: string] | [count: number]) => void;",
+      "use": "H<void>",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "union of tuples that all require an argument",
+      "code": "type H<T> = (value: T, ...args: [label: string] | [count: number]) => void;\ntype Use = H<void>;\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2555",
+          "$(undefined)": "TS2345",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2345",
+          "$(undefined)": "TS2345",
+          "$('label')": "TS2345",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [],
+        "v1.0.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "2:14 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "2:14 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S18",
+      "declaration": "declare function f<T>(value: T, ...args: [label: string]): void;\ntype H<T> = typeof f<T>;",
+      "use": "f<void>()",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "call expression of a declared function",
+      "code": "declare function f<T>(value: T, ...args: [label: string]): void;\ntype H<T> = typeof f<T>;\ntype Use = ReturnType<typeof f<void>>;\nf<void>();\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [
+          "4:3 invalidVoidNotReturnOrGeneric"
+        ],
+        "v1.0.0": [
+          "4:3 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "3:32 invalidVoidForTypeParameter",
+          "4:3 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "3:32 invalidVoidForTypeParameter",
+          "4:3 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [
+          "4:3 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-allfixes": [
+          "3:32 invalidVoidForTypeParameter",
+          "4:3 invalidVoidForTypeParameter"
+        ]
+      }
+    },
+    {
+      "id": "S16",
+      "declaration": "function make<T>() {\n  return (value: T, ...args: [label: string]) => {};\n}\ntype H<T> = ReturnType<typeof make<T>>;",
+      "use": "make<void>()",
+      "calls": [
+        "$()",
+        "$(undefined)",
+        "$('label')",
+        "$(undefined, 'label')"
+      ],
+      "note": "call expression, inferred return type",
+      "code": "function make<T>() {\n  return (value: T, ...args: [label: string]) => {};\n}\ntype H<T> = ReturnType<typeof make<T>>;\ntype Use = ReturnType<typeof make<void>>;\nmake<void>();\n",
+      "compiler": {
+        "undefined": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        },
+        "void": {
+          "$()": "TS2554",
+          "$(undefined)": "TS2554",
+          "$('label')": "TS2554",
+          "$(undefined, 'label')": "ok"
+        }
+      },
+      "voidMakesValueOmittable": false,
+      "reports": {
+        "baseline": [
+          "6:6 invalidVoidNotReturnOrGeneric"
+        ],
+        "v1.0.0": [
+          "6:6 invalidVoidForTypeParameter"
+        ],
+        "v1.1.0": [
+          "5:35 invalidVoidForTypeParameter",
+          "6:6 invalidVoidForTypeParameter"
+        ],
+        "v1.2.0": [],
+        "v1.3.0": [],
+        "v2.0.0": [],
+        "v2.0.0-restfix": [
+          "5:35 invalidVoidForTypeParameter",
+          "6:6 invalidVoidForTypeParameter"
+        ],
+        "v2.0.0-ctorfix": [],
+        "v2.0.0-usesitefix": [],
+        "v2.0.0-allfixes": [
+          "5:35 invalidVoidForTypeParameter",
+          "6:6 invalidVoidForTypeParameter"
+        ]
+      }
+    }
+  ]
+}

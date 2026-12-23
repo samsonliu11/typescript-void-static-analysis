@@ -1,0 +1,197 @@
+\section{Methodology and threats to validity}
+\label{sec:methodology}
+
+\subsection{Subjects}
+\label{sec:subjects}
+The study compares eleven builds of the rule (\autoref{tab:variants}). Each
+build is extracted with \code{git archive} from the typescript-eslint checkout
+at a verified commit, so the checkout, its branches and its tags are never
+modified (\file{experiments/scripts/build-variants.sh}). Only
+\file{packages/eslint-plugin/src} is compiled, file by file with
+\code{ts.transpileModule}, which matches the package's
+\code{isolatedModules} build. Its dependencies (\code{@typescript-eslint/type-utils},
+\code{utils}, \code{typescript}, \code{eslint}) resolve to the checkout's
+installed packages, which are those of \ms{v2.0.0}. The milestones only
+\emph{add} the function \code{symbolMatchesSpecifier} to \code{type-utils}, so
+earlier builds call unchanged code (\autoref{sec:threats}). The four
+correction builds apply the prototype patches of \autoref{sec:correctness}
+to \ms{v2.0.0}. The counter build adds event counters to \ms{v2.0.0}. It
+supplies the cache statistics of \autoref{sec:experiments} and is never
+timed.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Builds of the rule studied. All milestone commits are in the
+author's fork; \ms{v2.0.0} is the head of \pr{13433}.}
+\label{tab:variants}
+\begin{tabular}{@{}L{0.20}L{0.17}L{0.63}@{}}
+\toprule
+Build & Commit & Content\\
+\midrule
+baseline & \sha{05c212380} & upstream rule, syntax only\\
+\ms{v1.0.0} & \sha{6833de1ca} & type-aware type arguments and defaults; \code{allow}; type checking required\\
+\ms{v1.1.0} & \sha{182411da3} & inferred returns, conditional types, elements, JSDoc\\
+\ms{v1.2.0} & \sha{68d76d56d} & last required parameter, \code{void[]}, \code{allow} propagation\\
+\ms{v1.3.0} & \sha{686695f3f} & program-scoped caches, deferred inference\\
+\ms{v2.0.0} & \sha{7e62194e0} & type information optional; deprecated option kept\\
+v2.0.0-counters & \sha{7e62194e0} + patch & \ms{v2.0.0} with cache event counters (\file{regression/counters.patch})\\
+v2.0.0-restfix & \sha{7e62194e0} + patch & correction for D1 (\autoref{sec:d1})\\
+v2.0.0-ctorfix & \sha{7e62194e0} + patch & correction for D2 (\autoref{sec:d2})\\
+v2.0.0-usesitefix & \sha{7e62194e0} + patch & correction for D3 (\autoref{sec:d3})\\
+v2.0.0-allfixes & \sha{7e62194e0} + patch & the three corrections combined\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reference semantics}
+\label{sec:reference}
+Precision and recall need a ground truth: for each \code{void} type argument,
+whether the rule \emph{should} report it. Neither the issue nor the
+documentation defines this completely. The report therefore fixes a
+reference semantics~R and judges every build against it, including the
+implementation. R is written from \issue{8113} and its discussion
+(\autoref{sec:history-8113}) and from the TypeScript behavior of
+\autoref{sec:history-ts}. It is a model of the proposal, not a statement of
+what the maintainers want.
+
+\begin{definition}[Meaningful use]
+\label{def:meaningful}
+Let $T$ be a type parameter of a declaration $D$. \code{void} is
+\emph{meaningful} for $T$ if a declaration of $D$ uses $T$:
+\begin{description}[leftmargin=2.6em, labelwidth=2.2em, font=\normalfont]
+\item[R1] within a return type of a signature, at any depth (\code{() => T},
+\code{() => Promise<T>}, a method of a returned object), including a return
+type inferred from a body and the branch of a conditional type that
+\code{void} selects;
+\item[R2] as the element type of an array or tuple (\code{T[]}, \code{[T]});
+\item[R3] as the type of a parameter that callers may omit because its type
+is \code{void}: the last required parameter of a signature, through an
+instantiated type (\code{Handler<void>}) whose signature TypeScript checks
+after instantiation;
+\item[R5] as the type of a \code{this} parameter, when \code{allowAsThisParameter} is set.
+\end{description}
+\end{definition}
+
+\begin{definition}[Acceptance]
+\label{def:acceptance}
+\code{void} may be passed to $T$ if it is meaningful for $T$, or if \code{allow}
+matches $D$ or the value or type that receives the type arguments (R5), or if
+$T$ is passed on, as a type argument outside a return type, to a type
+parameter that accepts \code{void} (R4, forwarding). A \code{void} type
+argument or default is \emph{correctly reported} if and only if it is passed
+to a type parameter that does not accept \code{void} (R6). Positions other
+than type arguments keep the baseline's syntactic checks (R7). The deprecated
+\code{allowInGenericTypeArguments: false} and name lists keep their baseline
+reports (R8).
+\end{definition}
+
+Two choices in R need justification. First, R3 holds only where TypeScript
+actually allows the omission. TypeScript decides it before instantiating a
+generic signature with explicit type arguments (\tsissue{29131}). So
+\code{f<void>()} for \code{f<T>(value: T)} does not compile, and the
+parameter use does not make \code{void} meaningful at such a call. It does
+through an instantiated type such as \code{Handler<void>}. Second, R judges
+the declaration that receives the argument, not the place where the
+instantiation is used. \code{Id<void>} in \code{() => Id<void>} is therefore
+left \emph{ambiguous}. Four cases where R does not decide are reported
+separately (\autoref{sec:correctness}).
+
+For R1--R3, the suite contains \emph{compiler witnesses}
+(\file{experiments/scripts/witnesses.mts}). A probe program is compiled twice,
+once with \code{void} and once with \code{undefined}. A meaningful use must
+change what TypeScript accepts: \code{h()} compiles for
+\code{Handler<void>} and fails with TS2554 for \code{Handler<undefined>}.
+
+\subsection{Correctness measurements}
+The correctness suite (\file{experiments/regression/correctness-cases.mts})
+has 97 cases in 11 categories. Each case gives the number of reports R
+prescribes with type information, and the mode that applies without it
+(\autoref{app:regression}). Every build lints every case twice: with a
+program (typed), and without one (untyped), where the type-aware rule is
+documented to leave type arguments unchecked. Outcomes are counted as true
+or false positives and negatives. A case is \emph{not run} when the build
+rejects its options (for example \ms{v1.x} with the deprecated option).
+Precision is $\TP/(\TP+\FP)$ and recall is $\TP/(\TP+\FN)$
+(\autoref{eq:precision}, \autoref{eq:recall}). They describe agreement with R on
+this curated suite only, not a population.
+\begin{align}
+\mathrm{precision} &= \frac{\TP}{\TP+\FP}, \label{eq:precision}\\
+\mathrm{recall} &= \frac{\TP}{\TP+\FN}. \label{eq:recall}
+\end{align}
+
+\subsection{Real-world measurements}
+\label{sec:method-realworld}
+Real code gives the population that the suite cannot. Four corpora are linted
+(\autoref{sec:realworld}): the snippets of the rule's own tests, the
+repository's source files, TypeScript's library declarations, and the declaration files of 11
+installed packages. Each \code{void} type argument is located, and the
+declaration that receives it is resolved through the type checker. Each of
+the 27 receiving declarations was classified by hand against R
+(\file{experiments/datasets/realworld-classification.json}). Classifying
+declarations rather than occurrences keeps the judgment consistent: all 1,377
+occurrences outside the tests come from these 27 declarations. Where R3 is the reason,
+a compiler witness backs the classification. Declarations that R cannot
+classify are counted as ambiguous, and recall is also given with all
+ambiguous occurrences counted as misses, as a lower bound.
+
+\subsection{Performance measurements}
+\label{sec:method-performance}
+Time is measured in one Node.js process per suite
+(\file{experiments/scripts/bench.mts}). For each scenario and build, an
+iteration creates a fresh \code{ts.Program} and its checker. It lints the
+files once with the rule turned off, so that the parse, the scope analysis
+and ESLint's own setup do not count. It then lints once with the rule on
+(\emph{cold}: the rule's caches start empty) and three more times
+(\emph{warm}: the median of the three). The same files are parsed once per
+iteration and reused. The cold measurement therefore includes the checker
+work that the rule triggers, which is the cost a user sees. A build ``empty'',
+with no rule enabled, measures the floor. Builds are visited in a
+deterministic shuffled order in every iteration (seed 12345), and a full
+garbage collection precedes every measured lint. Each suite runs warm-up
+iterations, which are discarded, before 15 (7 for the largest) measured
+iterations. The report gives the median and the quartiles, the 90th and 95th
+percentiles (linear interpolation), and the mean and standard deviation.
+Memory is measured as bytes allocated during the cold lint and as heap
+retained after it (\code{v8.getHeapStatistics} after a full collection).
+Release of the program caches is tested separately with a
+\code{FinalizationRegistry} (\autoref{sec:gc}). A ``cold'' lint in this
+procedure starts with a new program in a process whose code is already
+JIT-compiled. Experiment~D measures the first lint of a new process
+separately.
+
+\subsection{Threats to validity}
+\label{sec:threats}
+\paragraph{Construct validity.} R is the author's reading of \issue{8113}.
+Where the maintainers decide differently, for example on R3 (\autoref{sec:d3})
+or on identity aliases, the counts change. The ambiguous cases are reported
+separately for this reason. The real-world classification was made by one
+annotator, without a second rater. Compiler witnesses back the 10
+classifications that depend on R3 or on the absence of a meaningful use, and
+the rationale of every classification is recorded.
+
+\paragraph{Internal validity.} All builds share the dependencies of
+\ms{v2.0.0}, including \code{type-utils}. The milestones only add
+\code{symbolMatchesSpecifier} to it (30 added lines, none changed), so this is
+unlikely to affect earlier builds. Timing noise was controlled by
+interleaving builds, by garbage collection before each measurement and by
+recording the machine state. The machine was thermally throttled
+(\code{pmset} reported a \code{CPU\_Speed\_Limit} as low as 31), and light work (editing and
+compiling this report) ran on it during the runs. Comparisons are therefore made between builds
+measured in the same iterations, and absolute times should be read as
+indicative. \file{results/raw/benchmarks/machine-state.log} records the state
+before and after every suite (\autoref{tab:machine-state}). Three later runs
+shared the machine with other CPU-heavy tests and benchmarks:
+experiment~J (load average 3.58 rising to 13.25), the repeated memory runs of
+\autoref{sec:gc}, and the reproduction of the review's findings (load average
+147.6 at the start). Only their outcomes are used, never their durations. No
+timed result in this report comes from them.
+
+\paragraph{External validity.} The corpora come from one repository and the
+packages it installs. They are TypeScript declaration files and tests, not
+application code. One machine and one Node.js version were used. The
+classic TypeScript backend was used for all experiments except the backend
+comparison (\autoref{sec:exp-backends}).
+
+\paragraph{Reliability.} All scripts, inputs, raw outputs and the commits
+measured are in the repository (\autoref{app:reproduction}). The figures and
+tables are generated from the raw outputs.

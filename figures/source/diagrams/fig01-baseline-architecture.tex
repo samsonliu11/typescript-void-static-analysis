@@ -1,0 +1,32 @@
+% Figure 1. The baseline rule (typescript-eslint 05c212380516, file
+% packages/eslint-plugin/src/rules/no-invalid-void-type.ts): a syntactic
+% decision on each `void` keyword, from its parent and grandparent nodes.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=4mm and 6mm,
+  box/.style={draw=black!70, rounded corners=1.5pt, align=left, inner sep=3pt, text width=#1},
+  box/.default=6.2cm,
+  test/.style={box=6.2cm, fill=black!4},
+  accept/.style={draw=black!70, fill=green!12, rounded corners=1.5pt, inner sep=3pt, align=left, text width=4.8cm},
+  report/.style={draw=black!70, fill=red!12, rounded corners=1.5pt, inner sep=3pt, align=center, text width=2.3cm},
+  arrow/.style={-{Stealth[length=1.8mm]}, black!70, line width=0.5pt},
+]
+\node[box=6.2cm, fill=blue!6] (in) {ESLint visits \texttt{TSVoidKeyword} in the ESTree AST produced by \texttt{typescript-estree}; no type information is used};
+\node[test, below=of in] (t1) {1.\ parent \texttt{TSTypeParameterInstantiation} and grandparent \texttt{TSTypeReference} (\texttt{Foo<void>})};
+\node[test, below=of t1] (t2) {2.\ default \texttt{<T = void>} and \texttt{allowInGenericTypeArguments} not \texttt{false}};
+\node[test, below=of t2] (t3) {3.\ union whose members are all \texttt{void}, \texttt{never} or \texttt{Foo<void>}};
+\node[test, below=of t3] (t4) {4.\ union in the return type of an overloaded implementation};
+\node[test, below=of t4] (t5) {5.\ \texttt{this: void} with \texttt{allowAsThisParameter}};
+\node[test, below=of t5] (t6) {6.\ parent \texttt{TSTypeAnnotation} (or \texttt{TSTypeParameterInstantiation} if the option is \texttt{true}) and grandparent not a property, call expression or identifier};
+\node[report, below=of t6] (rep) {report};
+\node[box=4.8cm, right=of rep, draw=none, font=\scriptsize] {for example \texttt{f<void>()} (\#7227), a property \texttt{x: void}, \texttt{string | void}};
+\node[box=4.8cm, right=of t1] (o1) {option \texttt{true}: accept; a list: accept if \texttt{Foo} is listed; \texttt{false}: report};
+\node[accept, right=of t2] (a2) {accept the default (a \texttt{void} constraint is reported)};
+\node[accept, right=of t3] (a3) {accept};
+\node[accept, right=of t4] (a4) {accept};
+\node[accept, right=of t5] (a5) {accept};
+\node[accept, right=of t6] (a6) {accept: return types, and annotations of parameters and variables};
+\draw[arrow] (in) -- (t1);
+\foreach \a/\b in {t1/t2, t2/t3, t3/t4, t4/t5, t5/t6, t6/rep} \draw[arrow] (\a) -- node[right, font=\scriptsize] {no} (\b);
+\foreach \a/\b in {t1/o1, t2/a2, t3/a3, t4/a4, t5/a5, t6/a6} \draw[arrow] (\a) -- node[above, font=\scriptsize] {yes} (\b);
+\end{tikzpicture}

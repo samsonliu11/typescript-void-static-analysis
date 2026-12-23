@@ -1,0 +1,43 @@
+% Figure 2. Modules of PR #13433 at void-analysis-v2.0.0 (7e62194e0f5b) and
+% what each provides to the others. Shaded: new in the PR; outlined: moved
+% or extended upstream code; dashed: the TypeScript compiler API.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  module/.style={draw=black!70, rounded corners=1.5pt, align=left, inner sep=4pt, text width=#1, fill=blue!6},
+  module/.default=5.6cm,
+  upstream/.style={draw=black!70, rounded corners=1.5pt, align=left, inner sep=4pt, text width=#1},
+  api/.style={draw=black!60, dashed, rounded corners=1.5pt, align=left, inner sep=4pt, text width=#1},
+  arrow/.style={-{Stealth[length=1.8mm]}, black!70, line width=0.5pt},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center},
+]
+\node[upstream=5.6cm] (rule) {\textbf{no-invalid-void-type.ts} (rule)\\[1pt]
+syntactic checks as in the baseline, plus array and tuple elements;
+type arguments and defaults go to the checker, or are checked by syntax
+with \texttt{allowInGenericTypeArguments: false} or a list};
+\node[module, below=9mm of rule] (cta) {\textbf{createTypeArgumentChecker.ts} (new)\\[1pt]
+\texttt{acceptsTypeArgument}, \texttt{acceptsTypeParameterDefault};
+breadth-first search over passed-on type parameters;
+\texttt{WeakMap<Program, caches>}};
+\node[module, below left=9mm and -17mm of cta, text width=4.4cm] (uses) {\textbf{getTypeParameterUses.ts} (new)\\[1pt]
+visits the declarations of a type parameter: return, element, last
+required parameter, \texttt{this}, passed on};
+\node[upstream=4.4cm, below right=9mm and -17mm of cta] (tps) {\textbf{getTypeParametersFor\allowbreak TypeArguments.ts}\\[1pt]
+moved from no-unnecessary-type-arguments into \texttt{util}; resolves
+receivers of type arguments (references, calls, \texttt{new}, JSX,
+heritage clauses, \texttt{typeof})};
+\node[upstream=4.4cm, right=12mm of rule, yshift=-2mm] (spec) {\textbf{TypeOrValueSpecifier.ts} (extended)\\[1pt]
+\texttt{symbolMatchesSpecifier}, used by the \texttt{allow} option};
+\node[upstream=4.4cm, right=12mm of cta, yshift=10mm] (nuta) {\textbf{no-unnecessary-type-arguments.ts}\\[1pt]
+now uses the shared helper};
+\node[api=10.4cm, below=44mm of cta] (ts) {\textbf{TypeScript compiler API} (public): \texttt{getResolvedSignature},
+\texttt{getSymbolAtLocation}, \texttt{getDeclaredTypeOfSymbol}, \texttt{getTypeAtLocation},
+\texttt{getReturnTypeOfSignature}, \texttt{isTypeAssignableTo}, \texttt{getTypeArguments}};
+\draw[arrow] (rule) -- node[lbl] {\texttt{void} type argument or default} (cta);
+\draw[arrow] (cta.south west) ++(1.2,0) -- node[lbl, pos=0.45] {uses of a\\type parameter} (uses.north);
+\draw[arrow] (cta.south east) ++(-1.2,0) -- node[lbl, pos=0.45] {receiving type\\parameters} (tps.north);
+\draw[arrow] (uses.east) -- node[lbl] {passed on} (tps.west);
+\draw[arrow] (cta.east) -- ++(0.6,0) |- node[lbl, pos=0.75] {\texttt{allow}} (spec.west);
+\draw[arrow] (nuta.south) -- (tps.north east);
+\draw[arrow, dashed] (uses.south) -- (uses.south |- ts.north);
+\draw[arrow, dashed] (tps.south) -- (tps.south |- ts.north);
+\end{tikzpicture}

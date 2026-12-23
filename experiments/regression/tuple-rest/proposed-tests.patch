@@ -1,0 +1,161 @@
+--- a/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
++++ b/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
+@@ -3190,3 +3190,158 @@
+     );
+   });
+ });
++
++ruleTester.run('no-invalid-void-type with rest parameters', rule, {
++  valid: [
++    `
++type Handler<T> = (value: T, ...args: [label?: string]) => void;
++type Result = Handler<void>;
++    `,
++    `
++type Handler<T> = (value: T, ...args: []) => void;
++type Result = Handler<void>;
++    `,
++    `
++type Handler<T> = (value: T, ...args: string[]) => void;
++type Result = Handler<void>;
++    `,
++    `
++type Handler<T> = (value: T, ...args: [label: string] | []) => void;
++type Result = Handler<void>;
++    `,
++    `
++type Handler<T> = (...args: [value: T]) => void;
++type Result = Handler<void>;
++    `,
++  ],
++  invalid: [
++    {
++      code: `
++type Handler<T> = (value: T, ...args: [label: string]) => void;
++type Result = Handler<void>;
++      `,
++      errors: [
++        {
++          column: 23,
++          endColumn: 27,
++          endLine: 3,
++          line: 3,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++type Handler<T> = (value: T, ...args: [string, ...number[]]) => void;
++type Result = Handler<void>;
++      `,
++      errors: [
++        {
++          column: 23,
++          endColumn: 27,
++          endLine: 3,
++          line: 3,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++type Handler<T> = (value: T, ...args: readonly [label: string]) => void;
++type Result = Handler<void>;
++      `,
++      errors: [
++        {
++          column: 23,
++          endColumn: 27,
++          endLine: 3,
++          line: 3,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++type Args = [label: string];
++type Handler<T> = (value: T, ...args: Args) => void;
++type Result = Handler<void>;
++      `,
++      errors: [
++        {
++          column: 23,
++          endColumn: 27,
++          endLine: 4,
++          line: 4,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++type Handler<T> = (
++  value: T,
++  ...args: [label: string] | [count: number]
++) => void;
++type Result = Handler<void>;
++      `,
++      errors: [
++        {
++          column: 23,
++          endColumn: 27,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++interface Emitter<T> {
++  emit(value: T, ...args: [label: string]): void;
++}
++type Result = Emitter<void>;
++      `,
++      errors: [
++        {
++          column: 23,
++          endColumn: 27,
++          endLine: 5,
++          line: 5,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare function emitWith<T>(value: T, ...args: [label: string]): void;
++emitWith<void>(undefined, 'label');
++      `,
++      errors: [
++        {
++          column: 10,
++          endColumn: 14,
++          endLine: 3,
++          line: 3,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++function make<T>() {
++  return (value: T, ...args: [label: string]) => {};
++}
++make<void>();
++      `,
++      errors: [
++        {
++          column: 6,
++          endColumn: 10,
++          endLine: 5,
++          line: 5,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++  ],
++});

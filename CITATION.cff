@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: If you use this report, its data or its scripts, please cite it as below.
+type: dataset
+title: "Type-Aware Static Analysis of Void Type Usage in TypeScript: Design, Implementation, and Empirical Evaluation"
+version: 1.0.0
+date-released: "2026-12-23"
+license: MIT
+authors:
+  - family-names: Liu
+    given-names: Samson
+    alias: samsonliu11
+repository-code: "https://github.com/samsonliu11/typescript-void-static-analysis"
+keywords:
+  - static analysis
+  - TypeScript
+  - lint rules
+  - generic types
+  - typescript-eslint
+  - empirical evaluation
+preferred-citation:
+  type: report
+  title: "Type-Aware Static Analysis of Void Type Usage in TypeScript: Design, Implementation, and Empirical Evaluation"
+  authors:
+    - family-names: Liu
+      given-names: Samson
+      alias: samsonliu11
+  number: TR-VOID-13433
+  version: 1.0.0
+  year: 2026
+  month: 12
+  url: "https://github.com/samsonliu11/typescript-void-static-analysis"

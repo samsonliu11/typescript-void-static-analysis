@@ -1,0 +1,29 @@
+\section{Software versions}
+\label{app:dependencies}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Versions used for the experiments and the report. None of these
+packages is part of the repository.}
+\label{tab:versions}
+\begin{tabular}{@{}L{0.36}L{0.34}L{0.30}@{}}
+\toprule
+Software & Version & License\\
+\midrule
+macOS on Intel Core i9-9880H, 16~GB & 14.2.1 & --\\
+Node.js & 25.9.0 & MIT\\
+TypeScript (\code{@typescript/typescript6} 6.0.2) & 6.0.3, as the compiler reports & Apache-2.0\\
+tsgo (TypeScript native preview) & 7.1.0-dev.20261009.1 & Apache-2.0\\
+tsrs & 7.1.0-rc.1 & Apache-2.0\\
+ESLint & 10.16.0 & MIT\\
+\code{@typescript-eslint/parser} & 8.76.0 & MIT\\
+vitest & 5.1.0 & MIT\\
+Python & 3.12.9 & PSF\\
+TeX Live (pdfTeX 1.40.29) & 2026 & various\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The experiments use the packages installed in the typescript-eslint checkout
+according to its lock file at \sha{7e62194e0}. The Python scripts use the
+standard library only.

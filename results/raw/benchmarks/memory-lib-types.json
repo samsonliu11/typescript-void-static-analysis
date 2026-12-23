@@ -1,0 +1,147 @@
+{
+ "count": 10,
+ "node": "v25.9.0",
+ "results": {
+  "empty": {
+   "collectedPrograms": 10,
+   "collectedProgramsBeforeFlush": 9,
+   "createdPrograms": 10,
+   "heapAfterFlushMB": 15.56341552734375,
+   "heapAfterReleaseMB": 31.985328674316406,
+   "heapWithProgramMB": [
+    30.625686645507812,
+    30.858436584472656,
+    31.021255493164062,
+    31.08704376220703,
+    31.178741455078125,
+    31.240005493164062,
+    31.3353271484375,
+    31.378570556640625,
+    31.936058044433594,
+    31.98426055908203
+   ],
+   "uncollected": []
+  },
+  "baseline": {
+   "collectedPrograms": 10,
+   "collectedProgramsBeforeFlush": 9,
+   "createdPrograms": 10,
+   "heapAfterFlushMB": 1.5585250854492188,
+   "heapAfterReleaseMB": 17.90692901611328,
+   "heapWithProgramMB": [
+    17.61919403076172,
+    17.69793701171875,
+    17.791778564453125,
+    17.775306701660156,
+    17.82666015625,
+    17.831634521484375,
+    17.84832763671875,
+    17.85491943359375,
+    17.929244995117188,
+    17.90703582763672
+   ],
+   "uncollected": []
+  },
+  "v1.0.0": {
+   "collectedPrograms": 10,
+   "collectedProgramsBeforeFlush": 9,
+   "createdPrograms": 10,
+   "heapAfterFlushMB": 0.5859146118164062,
+   "heapAfterReleaseMB": 17.033660888671875,
+   "heapWithProgramMB": [
+    16.70928955078125,
+    16.777450561523438,
+    16.840194702148438,
+    16.85955810546875,
+    16.89116668701172,
+    16.901710510253906,
+    16.9129638671875,
+    16.969497680664062,
+    17.028945922851562,
+    17.033767700195312
+   ],
+   "uncollected": []
+  },
+  "v1.1.0": {
+   "collectedPrograms": 10,
+   "collectedProgramsBeforeFlush": 9,
+   "createdPrograms": 10,
+   "heapAfterFlushMB": 0.17963409423828125,
+   "heapAfterReleaseMB": 16.625991821289062,
+   "heapWithProgramMB": [
+    16.395591735839844,
+    16.44524383544922,
+    16.58147430419922,
+    16.538856506347656,
+    16.55847930908203,
+    16.578392028808594,
+    16.59850311279297,
+    16.65416717529297,
+    16.620094299316406,
+    16.6260986328125
+   ],
+   "uncollected": []
+  },
+  "v1.2.0": {
+   "collectedPrograms": 10,
+   "collectedProgramsBeforeFlush": 9,
+   "createdPrograms": 10,
+   "heapAfterFlushMB": 0.16852569580078125,
+   "heapAfterReleaseMB": 16.62689208984375,
+   "heapWithProgramMB": [
+    16.40648651123047,
+    16.475486755371094,
+    16.534690856933594,
+    16.557037353515625,
+    16.573486328125,
+    16.586517333984375,
+    16.65888214111328,
+    16.604164123535156,
+    16.611282348632812,
+    16.626998901367188
+   ],
+   "uncollected": []
+  },
+  "v1.3.0": {
+   "collectedPrograms": 10,
+   "collectedProgramsBeforeFlush": 9,
+   "createdPrograms": 10,
+   "heapAfterFlushMB": 0.149932861328125,
+   "heapAfterReleaseMB": 16.583847045898438,
+   "heapWithProgramMB": [
+    16.37712860107422,
+    16.441360473632812,
+    16.50432586669922,
+    16.501251220703125,
+    16.51026153564453,
+    16.538726806640625,
+    16.554107666015625,
+    16.555511474609375,
+    16.568946838378906,
+    16.583953857421875
+   ],
+   "uncollected": []
+  },
+  "v2.0.0": {
+   "collectedPrograms": 10,
+   "collectedProgramsBeforeFlush": 9,
+   "createdPrograms": 10,
+   "heapAfterFlushMB": 0.360931396484375,
+   "heapAfterReleaseMB": 16.797218322753906,
+   "heapWithProgramMB": [
+    16.515357971191406,
+    16.55316162109375,
+    16.60755157470703,
+    16.627098083496094,
+    16.636199951171875,
+    16.656661987304688,
+    16.663436889648438,
+    16.665550231933594,
+    16.789520263671875,
+    16.797325134277344
+   ],
+   "uncollected": []
+  }
+ },
+ "scenario": "lib-types"
+}

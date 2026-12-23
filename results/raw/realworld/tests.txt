@@ -1,0 +1,11 @@
+tests: 574 units linted, 543 with void type arguments, defaults or reports, 444 occurrences
+  baseline           {"failedUnits":76,"reports":206,"reportsOnVoidTypeArgumentsAndDefaults":98}
+  v1.0.0             {"failedUnits":322,"reports":139,"reportsOnVoidTypeArgumentsAndDefaults":92}
+  v1.1.0             {"failedUnits":322,"reports":127,"reportsOnVoidTypeArgumentsAndDefaults":80}
+  v1.2.0             {"failedUnits":322,"reports":92,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v1.3.0             {"failedUnits":322,"reports":92,"reportsOnVoidTypeArgumentsAndDefaults":58}
+  v2.0.0             {"failedUnits":0,"reports":165,"reportsOnVoidTypeArgumentsAndDefaults":83}
+  v2.0.0-restfix     {"failedUnits":0,"reports":165,"reportsOnVoidTypeArgumentsAndDefaults":83}
+  v2.0.0-ctorfix     {"failedUnits":0,"reports":165,"reportsOnVoidTypeArgumentsAndDefaults":83}
+  v2.0.0-usesitefix  {"failedUnits":0,"reports":175,"reportsOnVoidTypeArgumentsAndDefaults":93}
+  v2.0.0-allfixes    {"failedUnits":0,"reports":175,"reportsOnVoidTypeArgumentsAndDefaults":93}

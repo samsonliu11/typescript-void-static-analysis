@@ -1,0 +1,19 @@
+commit,backend,repetition,passed,failed,skipped,total,success,seconds no-invalid-void-type.test.ts,seconds no-unnecessary-type-arguments.test.ts
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,classic,1,167,0,0,167,True,0.28,1.87
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,classic,2,167,0,0,167,True,0.42,2.5
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,classic,3,167,0,0,167,True,0.47,2.6
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,tsgo,1,167,0,0,167,True,0.48,1.64
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,tsgo,2,167,0,0,167,True,0.81,2.0
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,tsgo,3,167,0,0,167,True,0.72,2.22
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,tsrs,1,167,0,0,167,True,1.07,3.79
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,tsrs,2,167,0,0,167,True,2.21,7.41
+05c212380516fd1d20a0cbbbee95b5ae09e256f3,tsrs,3,167,0,0,167,True,2.3,7.24
+void-analysis-v2.0.0,classic,1,384,0,0,384,True,9.74,6.07
+void-analysis-v2.0.0,classic,2,384,0,0,384,True,7.76,4.63
+void-analysis-v2.0.0,classic,3,384,0,0,384,True,6.63,3.85
+void-analysis-v2.0.0,tsgo,1,380,0,4,384,True,4.1,2.14
+void-analysis-v2.0.0,tsgo,2,380,0,4,384,True,4.0,1.87
+void-analysis-v2.0.0,tsgo,3,380,0,4,384,True,3.8,1.72
+void-analysis-v2.0.0,tsrs,1,380,0,4,384,True,4.14,2.09
+void-analysis-v2.0.0,tsrs,2,380,0,4,384,True,4.21,1.93
+void-analysis-v2.0.0,tsrs,3,380,0,4,384,True,4.42,2.01

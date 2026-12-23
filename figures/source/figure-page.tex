@@ -1,0 +1,27 @@
+% figure-page.tex: typesets one TikZ figure on a page of its own size, with
+% the report's fonts, so that it can be included as a vector PDF.
+% Usage (from figures/source):
+%   pdflatex "\def\figurefile{diagrams/fig01-baseline-architecture}\input{figure-page}"
+% build-figures.sh runs this for every figure. The standalone and preview
+% packages are not needed: the figure is put in a box, the page is set to
+% the size of the box, and the box is shipped out as the only page.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[varqu,varl,scaled=0.93]{zi4}
+\DeclareEncodingSubset{TS1}{zi4}{0}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,fit,backgrounds,plotmarks}
+\pagestyle{empty}
+\newsavebox{\figurebox}
+\begin{document}
+\sbox{\figurebox}{\input{\figurefile}}
+\pdfpagewidth=\dimexpr\wd\figurebox+2pt\relax
+\pdfpageheight=\dimexpr\ht\figurebox+\dp\figurebox+2pt\relax
+\pdfhorigin=1pt
+\pdfvorigin=1pt
+\shipout\hbox{\usebox{\figurebox}}
+\end{document}
