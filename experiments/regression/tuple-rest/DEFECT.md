@@ -74,7 +74,7 @@ behave like S2. Two shapes stay unreported after the correction:
   (correctness case C10), so it is not counted as a defect.
 - S13, `<T, A extends unknown[] = [label: string]>(value: T, ...args: A)`:
   the rest type is a type parameter, whose instantiation the declaration-level
-  analysis does not see. A limitation of the design (report Section 14.2).
+  analysis does not see. A limitation of the design (report Section 15.2).
 
 ## Proposed correction
 

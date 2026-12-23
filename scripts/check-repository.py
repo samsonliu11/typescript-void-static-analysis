@@ -121,12 +121,114 @@ runs = load('evidence/github/raw/pr-13433-check-runs.json')
 runs = runs['check_runs'] if isinstance(runs, dict) else runs
 good = sum(r['conclusion'] == 'success' for r in runs)
 check('numbers', good == len(runs), f'{len(runs) - good} check runs did not succeed')
-says('13', f"has {pr['commits']} commits and changes {pr['changed_files']} files, with {pr['additions']:,} additions and {pr['deletions']} deletions")
+says('13', f"had {pr['commits']} commits and changed {pr['changed_files']} files, with {pr['additions']:,} additions and {pr['deletions']} deletions")
 says('13', f"{pr['commits']} commits, {pr['changed_files']} files, {pr['additions']:,} additions and {pr['deletions']} deletions, {good} successful checks")
 for state in (pr, recheck):
     check('history', state['state'] == 'open' and not state['merged'] and state['head']['sha'].startswith('7e62194e0'), 'the pull request state differs from the text')
 for label in ('DO NOT MERGE', 'breaking change'):
     check('history', label in {x['name'] for x in recheck['labels']}, f'label {label!r} is not in the last status')
+
+# Numbers: after the review (Section 14), recounted from the raw results.
+POST, late, newest = 'bd0fe74d3', raw / 'post-review-2026-12-23', raw / 'new-head-2026-12-23'
+post = load('results/raw/post-review/correctness/cases.json')['results']
+macro = lambda name: {'v2.0.0': r'\ms{v2.0.0}', POST: rf'\sha{{{POST}}}', 'v2.0.0-allfixes': r'\code{v2.0.0-allfixes}'}.get(name, name)
+for variant in post[0]['results']:
+    found = {c['id']: outcome(c['expect'] > 0, len(c['results'][variant]['typed']) > 0) for c in post
+             if c['expect'] != 'ambiguous' and not isinstance(c['results'][variant]['typed'], str)}
+    n = collections.Counter(found.values())
+    p, r = n['TP'] / (n['TP'] + n['FP']), n['TP'] / (n['TP'] + n['FN'])
+    missed = [k for k, v in found.items() if v == 'FN']
+    says('14', f"{macro(variant)} & {n['TP']} & {n['FP']} & {n['TN']} & {n['FN']} & {p:.3f} & {r:.3f} & {' '.join(missed) if variant != 'baseline' else f'{len(missed)} cases'}")
+    if variant == POST:
+        rp, pp = r, p
+says('README', f'precision | {p0:.3f} | {p2:.3f} | {pp:.3f} |')
+says('README', f'recall | {r0:.3f} | {r2:.3f} | {rp:.3f} |')
+for where in ('01', 'ABSTRACT'):
+    says(where, f'Recall on the suite rises from {r2:.3f} to {rp:.3f} with precision still at {pp:.3f}')
+for where in ('14', '16'):
+    says(where, f'{rp:.3f}')
+
+review = [x for x in load('results/raw/post-review/review/review-symptoms.json')['results'] if x['variant'] != 'tsc']
+old = {(x['id'], x['variant']): x['outcome'] for x in load('results/raw/review/review-symptoms.json')['results']}
+bad = collections.defaultdict(list)
+for x in review:
+    if (x['outcome'] == 'stack overflow') if x['expect'] == 'terminates' else (x['outcome'] != x['expect']):
+        bad[x['variant']].append(x['id'])
+    check('numbers', x['variant'] == POST or old[x['id'], x['variant']] == x['outcome'], f"{x['id']}, {x['variant']}: differs from release 1.0.0")
+overflows = [x['id'] for x in review if x['outcome'] == 'stack overflow']
+check('numbers', (len({x['id'] for x in review}), bad['baseline'], bad['v2.0.0'], bad[POST], overflows)
+      == (15, ['R1c', 'R2a', 'R2b', 'R3e'], ['R1a', 'R1b', 'R2a', 'R3a', 'R3c', 'R4a', 'R5a'], [], ['R5a']), 'review cases differ from the text of Section 14.5')
+says('README', f"not as expected | {len(bad['baseline'])} | {len(bad['v2.0.0'])} | {len(bad[POST])} |")
+says('14', r'\textbf{seven} cases do not have the expected result. Six are wrong decisions (R1a, R1b, R2a, R3a, R3c and R4a). The seventh, R5a,')
+
+units, reported, uses = 0, 0, 0
+for corpus in ('sources', 'libs', 'packages', 'tests'):
+    data = load(f'results/raw/post-review/realworld/{corpus}.json')
+    for unit in data['units']:
+        check('numbers', unit['results'][POST] == unit['results']['v2.0.0'], f"{corpus}, {unit['name']}: {POST} differs from v2.0.0")
+    if corpus != 'tests':
+        reported += data['summary'][POST]['reportsOnVoidTypeArgumentsAndDefaults']
+        uses += data['occurrences']
+check('numbers', (reported, uses) == (must, total), f'{POST} reports {reported} of {uses} uses')
+says('README', f'must be reported | {real["baseline"]["TP"]} found | {must} found | {reported} found |')
+usage = load('results/raw/post-review/budget/usage.json')
+for name, label in (('suite', 'suite, 97 cases'), ('sources', r'corpus \code{sources}'), ('libs', r'corpus \code{libs}'), ('packages', r'corpus \code{packages}'),
+                    ('tests', "the rule's own tests"), ('probes', r'probes (\autoref{sec:pr-remaining})')):
+    u = usage[name]
+    says('14', f"{label} & {u['analyses']} & {u['functionFields']} & {u['inferredReturnTypes']} & {u['expandedTypes']} & {u['mostPerDeclaration']}")
+
+wrong = [p['id'] for p in load('results/raw/post-review/review/probes.json')['results'] if p['outcomes'][POST] != p['expect']]
+check('numbers', wrong == ['P3', 'P6', 'P7', 'P8', 'P9', 'P12'], f'wrong probes: {wrong}')
+says('14', r'\sha{bd0fe74d3} decides six of the 12 wrongly')
+for run in load('results/raw/post-review/budget/boundary.json')['runs']:
+    for x in run['results']:
+        budget = run['budget']
+        expected = ('stack overflow' if budget is None else 'accept') if x['shape'] == 'endless' else 'accept' if budget and x['n'] > budget else 'report'
+        check('numbers', x['outcome'] == expected, f"budget {budget}, {x['shape']}, {x['n']}: {x['outcome']}")
+        if x['shape'] == 'endless' and budget:
+            check('numbers', x['counters']['expandedTypes'] == budget * x['n'], f"budget {budget}, {x['n']} declarations: {x['counters']['expandedTypes']} types")
+designs = load('results/raw/post-review/budget/designs.json')['results']
+check('numbers', len(designs) == 14 and all(d['outcomes'][POST] == 'report' if d['expect'] == 'report' else d['outcomes'][POST] != 'stack overflow' for d in designs), 'designs')
+
+matrix = list(csv.DictReader((root / 'evidence/implementation/author-checks/regression-matrix.csv').open()))
+for i, letter in enumerate('ABCDE', 1):
+    rows = [r for r in matrix if r['finding'] == letter]
+    fail = sum(r['published 7e62194'] != 'passed' for r in rows)
+    says('14', f"RV{i} & {len(rows)} & {fail} & {4 if letter == 'E' else 0} & {sum(r['classic 6.0.3'] != 'passed' for r in rows)}")
+says('14', f"Total & {len(matrix)} & {sum(r['published 7e62194'] != 'passed' for r in matrix)} & 4 & 0")
+
+# Numbers: the checks of the pull request at each observation.
+for observed, sha, path in (('2026-12-20 09:21:13', '7e62194e0', raw / 'pr-13433-check-runs.json'), ('2026-12-23 05:18:53', '7e62194e0', late / 'check-runs-7e62194e0.json'),
+                            ('2026-12-23 05:18:53', POST, late / f'check-runs-{POST}.json'), ('2026-12-23 07:33:04', 'e7d9df92c', newest / 'check-runs-e7d9df92c.json')):
+    c = json.loads(path.read_text())
+    n = collections.Counter(x['conclusion'] for x in c['check_runs'])
+    check('numbers', c['total_count'] == len(c['check_runs']) and all(x['head_sha'].startswith(sha) for x in c['check_runs']), f'{path.name}: incomplete or another commit')
+    says('13', f"{observed} & \\sha{{{sha}}} & {len(c['check_runs'])} & " + ', '.join(f'{n[k]} {k}' for k in ('success', 'failure', 'skipped') if n[k]))
+failed = [x['name'] for x in json.loads((late / f'check-runs-{POST}.json').read_text())['check_runs'] if x['conclusion'] != 'success']
+check('numbers', failed == ['Validate Breaking Change PR'], f'failed checks: {failed}')
+for path in (late / 'run-51253326205-jobs.json', newest / 'run-51275532839-jobs.json'):
+    jobs = json.loads(path.read_text())['jobs']
+    check('numbers', len(jobs) == 29 and all(x['conclusion'] == 'success' for x in jobs), f'{path.name}: not 29 successful jobs')
+says('13', 'all 29 of its jobs succeeded')
+updated, last = json.loads((late / 'pull.json').read_text()), json.loads((newest / 'pull.json').read_text())
+says('13', f"had {updated['commits']} commits and changed {updated['changed_files']} files, with {updated['additions']:,} additions and {updated['deletions']} deletions")
+says('13', f"with {last['commits']} commits")
+totals = load('results/summaries/post-review-ci.json')['test_totals']
+for part, says_passed, count in (('ubuntu-latest, 24, eslint-plugin', 'passed {} tests of the plugin and skipped {}', 4), ('eslint-plugin, tsgo', 'passed {} and skipped {}', 4),
+                                 ('oldest TypeScript', 'passed {} and skipped {}', 2)):
+    x = [y for k, v in totals.items() if part in k for y in v]
+    check('numbers', len(x) == count and not any(y['failed'] for y in x), f'{part}: {len(x)} jobs or failures')
+    says('13', says_passed.format(f"{sum(y['passed'] for y in x):,}", sum(y['skipped'] for y in x)))
+for path, sha in ((late, POST), (newest, 'e7d9df92c')):
+    state, t = json.loads((path / 'pull.json').read_text()), json.loads((path / 'threads.json').read_text())['data']['repository']['pullRequest']
+    check('history', state['state'] == 'open' and not state['merged'] and state['head']['sha'].startswith(sha), f'{path.name}: state differs from the text')
+    check('history', t['reviewDecision'] == 'REVIEW_REQUIRED' and [x['isResolved'] for x in t['reviewThreads']['nodes']] == [False] * 4, f'{path.name}: review state')
+    check('history', {'DO NOT MERGE', 'breaking change'} <= {x['name'] for x in state['labels']}, f'{path.name}: labels')
+for where in ('README', '13'):
+    says(where, {'README': (newest / 'observed-at.txt').read_text().strip(), '13': 'at 07:33:04 UTC'}[where])
+later = load('evidence/implementation/later-commits.json')
+check('history', all(o['identical'] == (o['bd0fe74d3'] == o['e7d9df92c']) for o in later['objects'])
+      and all(o['identical'] for o in later['objects'] if 'eslint-plugin/src' in o['path'] or '/tests/' in o['path']), 'the rule changed after bd0fe74d3')
 
 # History: milestones and the timeline of the report.
 milestones = load('evidence/implementation/milestones.json')
@@ -146,11 +248,14 @@ EVENTS = {
     '2026-12-17': milestones['baseline']['commitDate'], '2026-12-19': milestones['milestones'][-1]['commitDate'],
 }
 timeline = next(v for k, v in sections.items() if k.startswith('03'))
+EVENTS['2026-12-21'] = next(e['created_at'] for e in item('status-recheck/pr-13433-timeline') if e.get('event') == 'labeled' and e['label']['name'] == 'breaking change')
+EVENTS['2026-12-23'] = load('evidence/implementation/post-review-commits.json')['pushed']['at']
 for date, evidence in EVENTS.items():
     check('history', evidence.startswith(date) and f'{date} &' in timeline, f'timeline date {date}, evidence {evidence}')
 
 # Commits named in the text.
 known = ' '.join(p.read_text(errors='replace') for p in [root / 'evidence/baseline/rule-history.txt', root / 'evidence/implementation/milestones.json',
+                                                         root / 'evidence/implementation/post-review-commits.json', newest / 'commits.json',
                                                          raw / 'pr-13433.json', raw / 'pr-13433-commits.json', *raw.glob('typescript/*.json')])
 known += (root / 'report/latex/technicalReport.tex').read_text()[:600]
 for path in [p for p in files if p.suffix in ('.md', '.tex', '.sh') and 'evidence' not in p.parts]:

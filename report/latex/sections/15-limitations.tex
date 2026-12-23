@@ -56,27 +56,30 @@ turns the check off for its types.
 occurs anywhere in a return type, even where \code{void} has the same effect as
 \code{undefined}. \code{AsyncSeriesHook} in \autoref{sec:rw-truth} is an
 example.
-\item \emph{Recursive inferred types.} The walk of inferred types has no bound
+\item \emph{Recursive inferred types.} At \ms{v2.0.0} the walk of inferred types has no bound
 other than its set of visited type objects, so a recursive type can exhaust the
 stack (RV5, \autoref{sec:review}). The error then propagates out of ESLint, so
-the file gets no lint results at all.
+the file gets no lint results at all. At \sha{bd0fe74d3} the walk ends, and a
+type parameter whose uses lie beyond 50 types of one declaration is
+accepted unchecked (\autoref{sec:pr-tradeoff}).
+\item \emph{Fields initialized with functions.} Since \sha{bd0fe74d3} they are read
+like methods if the initializer is written as a function. In parentheses, behind
+a type assertion, in a call or in an object, the function is not seen and
+\code{void} is reported wrongly (\autoref{sec:pr-remaining}).
 \end{itemize}
 
 \subsection{Future work}
 \label{sec:future}
-None of the following is part of \pr{13433} at the head studied here.
+None of the following is part of \pr{13433} at \sha{bd0fe74d3}.
 \begin{enumerate}
-\item \emph{Corrections in response to the review.} RV1 to RV5 need root-cause
-analysis, corrections and tests. That is the pull request author's work and
-separate from this report. If it leads to a further milestone, possibly
-\code{void-analysis-v2.1.0}, every result of
-Sections~\ref{sec:experiments} to~\ref{sec:realworld} has to be measured again
-for it. A visited set keyed by type and position, and a bound on the walk of
-inferred types, are the obvious candidates for RV4 and RV5; neither was built or
-measured here.
-\item \emph{The defects D1 to D3.} The prototypes for D1 and D2 pass all
-existing tests and could be proposed as they are. For D3 the report recommends
-the smaller step: correct the documentation examples and tests that do not
+\item \emph{What the corrections leave open.} The type of a field could be
+taken from the checker instead of the syntax of its initializer, and the type
+parameters of a class expression from the class that a variable holds
+(\autoref{tab:pr-remaining}). The performance experiments of
+\autoref{sec:experiments} have not been repeated for the corrected commit.
+\item \emph{The defects D1 and D3.} D2 is corrected at \sha{bd0fe74d3}. The
+prototype for D1 passes all existing tests and could be proposed as it is. For D3 the report recommends
+the smaller step: correct the documentation examples (done in \sha{e7d9df92c}) and tests that do not
 compile, and leave the distinction between a direct call and an instantiated
 type to the maintainers. If \tsissue{29131} is fixed, D3 disappears.
 \item \emph{Search cost.} Caching the answer of every settled node, or
@@ -86,8 +89,9 @@ such hubs occur in real code, which was not measured.
 \item \emph{A stronger ground truth.} A second rater for the 27 receivers,
 corpora of application code, and suite cases for the patterns of the review
 would address the main threats of \autoref{sec:threats} and
-\autoref{sec:rw-threats}. The corpora should also be searched for the
-patterns of RV1 to RV5.
+\autoref{sec:rw-threats}. Application code matters most: only code with
+function bodies can exercise the corrections of the review
+(\autoref{sec:pr-real}).
 \item \emph{Developers' judgment.} Static analysis is useful only if its
 reports are acted on: unclear messages and false reports are known reasons for
 developers to ignore a tool \cite{johnson2013}, and experience with large

@@ -1,0 +1,15 @@
+build-baseline exit=0 seconds=46 load=53.85
+build-v2.0.0-allfixes exit=0 seconds=47 load=53.85
+build-bd0fe74d3-budget exit=0 seconds=60 load=48.80
+sources exit=0 seconds=98 load=27.97
+packages exit=0 seconds=112 load=23.82
+libs exit=0 seconds=27 load=20.64
+correctness exit=0 seconds=13 load=20.64
+designs exit=0 seconds=10 load=19.47
+tuple-rest exit=0 seconds=12 load=19.12
+probes exit=0 seconds=12 load=20.60
+boundary exit=0 seconds=40 load=20.56
+review exit=0 seconds=246 load=14.49
+tests exit=0 seconds=269 load=12.48
+usage exit=0 seconds=309 load=16.81
+done 2026-12-23T07:41:54Z

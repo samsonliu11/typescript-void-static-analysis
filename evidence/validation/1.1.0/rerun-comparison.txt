@@ -1,0 +1,19 @@
+post-review/correctness/cases.json: 1732 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3'}
+post-review/correctness/tuple-rest.json: 415 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3'}
+post-review/realworld/libs.json: 2810 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.76.0'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.77.0'}
+post-review/realworld/packages.json: 11858 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.76.0'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.77.0'}
+post-review/realworld/sources.json: 1074 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.76.0'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.76.0'}
+post-review/realworld/tests.json: 8267 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.76.0'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.77.0'}
+post-review/review/review-symptoms.json: 782 values, identical
+post-review/review/probes.json: 121 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3'}
+post-review/budget/boundary.json: 698 values, identical
+post-review/budget/designs.json: 127 values, identical
+post-review/budget/usage.json: 42 values, identical
+exit 0

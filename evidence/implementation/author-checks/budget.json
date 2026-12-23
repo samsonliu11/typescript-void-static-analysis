@@ -1,0 +1,285 @@
+{
+ "variant": "final",
+ "results": [
+  {
+   "check": "side by side, 1",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "check": "nested, 1",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "check": "side by side, 1: reports",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "check": "side by side, 49",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "check": "nested, 49",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "check": "side by side, 49: reports",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "check": "side by side, 50",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "check": "nested, 50",
+   "expected": "invalid",
+   "got": "invalid",
+   "ok": true
+  },
+  {
+   "check": "side by side, 50: reports",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "check": "side by side, 51",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "nested, 51",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "side by side, 51: reports",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "check": "side by side, 60",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "nested, 60",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "side by side, 60: reports",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "check": "endless: unknown, not valid",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "endless: 50 property lookups",
+   "expected": 50,
+   "got": 50,
+   "ok": true
+  },
+  {
+   "check": "endless ring of 2: unknown",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "endless ring of 2: at most 50 lookups per declaration",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "check": "endless ring of 10: unknown",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "endless ring of 10: at most 50 lookups per declaration",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "check": "endless ring of 40: unknown",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "endless ring of 40: at most 50 lookups per declaration",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "check": "use beyond a cut-off is found",
+   "expected": "valid",
+   "got": "valid",
+   "ok": true
+  },
+  {
+   "check": "the same without the use is unknown",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "a passed-on type parameter beyond a cut-off",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "check": "T of <T, U> is past the budget",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "U of <T, U> is unknown too: the 60 types have to be searched for it",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "check": "one program, Wide first: only Narrow is reported",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "check": "one program, Narrow first: only Narrow is reported",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "check": "programs alternating past and within the budget",
+   "expected": [
+    0,
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "got": [
+    0,
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "check": "files of one program, all orders",
+   "expected": [
+    "0,0,1",
+    "0,0,1",
+    "0,0,1",
+    "0,0,1",
+    "0,0,1",
+    "0,0,1"
+   ],
+   "got": [
+    "0,0,1",
+    "0,0,1",
+    "0,0,1",
+    "0,0,1",
+    "0,0,1",
+    "0,0,1"
+   ],
+   "ok": true
+  },
+  {
+   "check": "25 orders: 50 types, no use",
+   "expected": [
+    1
+   ],
+   "got": [
+    1
+   ],
+   "ok": true
+  },
+  {
+   "check": "25 orders: 51 types, no use",
+   "expected": [
+    0
+   ],
+   "got": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "check": "25 orders: 60 types and a use",
+   "expected": [
+    0
+   ],
+   "got": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "check": "25 orders: 40 types, T | null in both positions",
+   "expected": [
+    0
+   ],
+   "got": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "check": "25 orders: 40 types, T | null as a parameter only",
+   "expected": [
+    1
+   ],
+   "got": [
+    1
+   ],
+   "ok": true
+  },
+  {
+   "check": "25 orders: endless type and 45 types, no use",
+   "expected": [
+    0
+   ],
+   "got": [
+    0
+   ],
+   "ok": true
+  }
+ ]
+}

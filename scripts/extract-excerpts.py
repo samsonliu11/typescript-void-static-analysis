@@ -15,17 +15,20 @@ import subprocess
 repo = os.environ['TSESLINT_REPO']
 out = pathlib.Path(__file__).resolve().parents[1] / 'report/latex/generated'
 FINAL = '7e62194e0f5b3c62c510092b26286acbb96424b5'
+POST = 'bd0fe74d384b0e442db65960668aa57712aaf880'
 UTILS = 'packages/eslint-plugin/src/rules/no-invalid-void-type-utils/'
 EXCERPTS = [
-    # name, file, first line, last line, start of the first and last line
+    # name, file, first line, last line, start of the first and last line, commit
     ('caches', UTILS + 'createTypeArgumentChecker.ts', 41, 75, 'interface ProgramCaches', '}'),
     ('search', UTILS + 'createTypeArgumentChecker.ts', 115, 171, '  /**', '  }'),
     ('signature', UTILS + 'getTypeParameterUses.ts', 278, 308, '  function visitSignature', '  }'),
     ('visit-type', UTILS + 'getTypeParameterUses.ts', 326, 350, '  function visitType', '    }'),
     ('optional-parameter', UTILS + 'getTypeParameterUses.ts', 492, 521, '/**', '}'),
+    ('queue', UTILS + 'getTypeParameterUses.ts', 335, 371, '  /**', '  }', POST),
+    ('budget', UTILS + 'getTypeParameterUses.ts', 449, 466, '    // Instantiating', '    types.add(type);', POST),
 ]
-for name, file, first, last, start, end in EXCERPTS:
-    text = subprocess.run(['git', '-C', repo, 'show', f'{FINAL}:{file}'], check=True, capture_output=True, text=True).stdout
+for name, file, first, last, start, end, *commit in EXCERPTS:
+    text = subprocess.run(['git', '-C', repo, 'show', f'{(commit or [FINAL])[0]}:{file}'], check=True, capture_output=True, text=True).stdout
     lines = text.split('\n')[first - 1:last]
     if not (lines[0].startswith(start) and lines[-1] == end):
         raise SystemExit(f'{name}: {file}:{first}-{last} starts with {lines[0]!r} and ends with {lines[-1]!r}')

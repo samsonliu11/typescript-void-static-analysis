@@ -1,0 +1,1025 @@
+{
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3"
+ },
+ "diagnostics": [
+  {
+   "shape": "side by side",
+   "n": 1,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 10,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 11,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 49,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 50,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 51,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 100,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 200,
+   "diagnostics": []
+  },
+  {
+   "shape": "side by side",
+   "n": 201,
+   "diagnostics": []
+  },
+  {
+   "shape": "nested",
+   "n": 1,
+   "diagnostics": []
+  },
+  {
+   "shape": "nested",
+   "n": 10,
+   "diagnostics": []
+  },
+  {
+   "shape": "nested",
+   "n": 11,
+   "diagnostics": []
+  },
+  {
+   "shape": "nested",
+   "n": 49,
+   "diagnostics": []
+  },
+  {
+   "shape": "nested",
+   "n": 50,
+   "diagnostics": []
+  },
+  {
+   "shape": "nested",
+   "n": 51,
+   "diagnostics": []
+  },
+  {
+   "shape": "endless",
+   "n": 1,
+   "diagnostics": []
+  },
+  {
+   "shape": "endless",
+   "n": 2,
+   "diagnostics": []
+  },
+  {
+   "shape": "endless",
+   "n": 10,
+   "diagnostics": []
+  },
+  {
+   "shape": "endless",
+   "n": 40,
+   "diagnostics": []
+  }
+ ],
+ "runs": [
+  {
+   "build": "v2.0.0",
+   "budget": null,
+   "results": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "report"
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "stack overflow"
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "stack overflow"
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "stack overflow"
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "stack overflow"
+    }
+   ]
+  },
+  {
+   "build": "bd0fe74d3-budget",
+   "budget": 10,
+   "results": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 3,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 1,
+      "visitedPairs": 6
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 33
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 34
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 39,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 72
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 40,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 73
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 41,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 74
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 90,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 123
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 190,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 223
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 191,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 224
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 3,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 1,
+      "visitedPairs": 6
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 12,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 15
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 10,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 11
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 10,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 11
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 10,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 11
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 10,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 11
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 10,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 11
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 20,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 21
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 100,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 101
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 400,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 401
+     }
+    }
+   ]
+  },
+  {
+   "build": "bd0fe74d3-budget",
+   "budget": 50,
+   "results": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 3,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 1,
+      "visitedPairs": 6
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 33
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 23,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 11,
+      "visitedPairs": 36
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 99,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 49,
+      "visitedPairs": 150
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 101,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 153
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 101,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 154
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 50,
+      "expandedTypes": 101,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 203
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 150,
+      "expandedTypes": 101,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 303
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 151,
+      "expandedTypes": 101,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 304
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 3,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 1,
+      "visitedPairs": 6
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 12,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 15
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 13,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 11,
+      "visitedPairs": 16
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 51,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 49,
+      "visitedPairs": 54
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 52,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 55
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 50,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 51
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 50,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 51
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 100,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 101
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 500,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 501
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 2000,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 2001
+     }
+    }
+   ]
+  },
+  {
+   "build": "bd0fe74d3-budget",
+   "budget": 200,
+   "results": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 3,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 1,
+      "visitedPairs": 6
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 21,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 33
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 23,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 11,
+      "visitedPairs": 36
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 99,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 49,
+      "visitedPairs": 150
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 101,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 153
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 103,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 51,
+      "visitedPairs": 156
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 201,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 100,
+      "visitedPairs": 303
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 401,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 200,
+      "visitedPairs": 603
+     }
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 401,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 200,
+      "visitedPairs": 604
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 3,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 1,
+      "visitedPairs": 6
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 12,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 10,
+      "visitedPairs": 15
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 13,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 11,
+      "visitedPairs": 16
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 51,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 49,
+      "visitedPairs": 54
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 52,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 50,
+      "visitedPairs": 55
+     }
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "report",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 0,
+      "expandedTypes": 53,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 51,
+      "visitedPairs": 56
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 200,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 200,
+      "visitedPairs": 201
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 400,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 200,
+      "visitedPairs": 401
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 2000,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 200,
+      "visitedPairs": 2001
+     }
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "accept",
+     "counters": {
+      "analyses": 1,
+      "cutOffs": 1,
+      "expandedTypes": 8000,
+      "functionFields": 0,
+      "inferredReturnTypes": 1,
+      "mostPerDeclaration": 200,
+      "visitedPairs": 8001
+     }
+    }
+   ]
+  }
+ ]
+}

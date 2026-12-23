@@ -1,0 +1,52 @@
+% Figure 13. The search of an inferred return type at v2.0.0 (recursive, one
+% visit per type) and at bd0fe74d3 (queue, one visit per type and position).
+% The program was run on both builds: v2.0.0 reports, bd0fe74d3 accepts, and
+% the counting build queues 11 pairs. `T | null` is one type object in both
+% places, with its parts in the order null, T.
+\begin{tikzpicture}[font=\footnotesize]
+\node[anchor=north west, align=left, font=\scriptsize\ttfamily, draw=black!25, fill=black!3, inner sep=4pt] (code) at (0,0) {%
+function make<T>(v: T | null, label: string) \{\\
+\ \ return \{ set: (x: T | null, label: string) => \{\}, read: () => v \};\\
+\}\\
+make<void>(null, \textquotesingle a\textquotesingle);\ \ // void is meaningful: read returns T};
+\node[anchor=north west, inner sep=0pt] at (0,-2.25) {%
+\begin{tabular}{@{}r l l@{}}
+\multicolumn{3}{@{}l}{\textbf{(a) \texttt{7e62194e0}: recursion, \texttt{visited} holds types}}\\
+\toprule
+Step & Type, position & Effect\\
+\midrule
+1 & $R$, return & visit \texttt{set}\\
+2 & \texttt{set}, return & visit its return type\\
+3 & \texttt{void}, return & --\\
+4 & \texttt{T | null}, other & visit its parts\\
+5 & \texttt{null}, other & --\\
+6 & \texttt{T}, other & records a use as data\\
+7 & \texttt{string}, parameter & --\\
+8 & \texttt{read}, return & visit its return type\\
+9 & \textbf{\texttt{T | null}, return} & \textbf{already visited: skipped}\\
+\midrule
+\multicolumn{3}{@{}l}{no meaningful use found: \texttt{void} is reported (wrong)}\\
+\bottomrule
+\end{tabular}};
+\node[anchor=north west, inner sep=0pt] at (8.3,-2.25) {%
+\begin{tabular}{@{}r l l@{}}
+\multicolumn{3}{@{}l}{\textbf{(b) \texttt{bd0fe74d3}: queue, \texttt{visited} holds pairs}}\\
+\toprule
+Step & Dequeued pair & Enqueued\\
+\midrule
+1 & $R$, return & \texttt{set}, \texttt{read} (return)\\
+2 & \texttt{set}, return & \texttt{void}; \texttt{T | null} (other); \texttt{string}\\
+3 & \texttt{read}, return & \textbf{\texttt{T | null} (return): a new pair}\\
+4 & \texttt{void}, return & --\\
+5 & \texttt{T | null}, other & \texttt{null}, \texttt{T} (other)\\
+6 & \texttt{string}, parameter & --\\
+7 & \texttt{T | null}, return & \texttt{null}, \texttt{T} (return)\\
+8 & \texttt{null}, other & --\\
+9 & \texttt{T}, other & -- (records a use as data)\\
+10 & \texttt{null}, return & --\\
+11 & \textbf{\texttt{T}, return} & \textbf{meaningful: the search stops}\\
+\midrule
+\multicolumn{3}{@{}l}{\texttt{void} is accepted (right)}\\
+\bottomrule
+\end{tabular}};
+\end{tikzpicture}

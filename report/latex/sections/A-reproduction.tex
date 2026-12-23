@@ -25,7 +25,7 @@ S=experiments/scripts
 RUN="node --no-warnings --experimental-strip-types"
 ALL=baseline,v1.0.0,v1.1.0,v1.2.0,v1.3.0,v2.0.0,v2.0.0-restfix,v2.0.0-ctorfix,v2.0.0-usesitefix,v2.0.0-allfixes
 
-$S/build-variants.sh                                       # the eleven builds
+$S/build-variants.sh                                       # all builds
 $RUN $S/correctness.mts results/raw/correctness $ALL       # Section 11.2
 python3 $S/summarize-correctness.py results/raw/correctness/cases.json \
   results/processed/correctness-matrix.csv results/summaries/correctness.md
@@ -37,6 +37,18 @@ for c in sources libs packages tests; do                   # Chapter 12
   $RUN $S/realworld.mts $c $ALL results/raw/realworld/$c.json
 done
 $S/summarize-realworld.sh
+POST=baseline,v2.0.0,v2.0.0-allfixes,bd0fe74d3 P=results/raw/post-review
+$RUN $S/correctness.mts $P/correctness $POST                # Chapter 14
+$RUN $S/tuple-rest.mts $P/correctness/tuple-rest.json $POST
+$RUN $S/review-symptoms.mts tsc,baseline,v2.0.0,bd0fe74d3 $P/review/review-symptoms.json
+$RUN $S/post-review-probes.mts baseline,v2.0.0,bd0fe74d3 $P/review/probes.json
+for c in sources libs packages tests; do
+  $RUN $S/realworld.mts $c $POST $P/realworld/$c.json
+done
+$RUN $S/bound-designs.mts $P/budget/designs.json            # Section 14.4
+$RUN $S/budget-boundary.mts $P/budget/boundary.json
+$S/budget-usage.sh $P/budget/usage.json                     # Section 14.7
+python3 $S/summarize-post-review.py && python3 $S/summarize-post-review-ci.py
 $S/run-benchmarks.sh                                       # Chapter 10 (hours)
 $S/backends.sh 3 05c212380516fd1d20a0cbbbee95b5ae09e256f3 void-analysis-v2.0.0
 python3 $S/summarize-benchmarks.py

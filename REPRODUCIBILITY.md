@@ -18,7 +18,8 @@ produce goes to this repository or to a scratch directory.
 ## Setup
 
 The five milestones are tags of the author's fork, which also contains the
-baseline commit:
+baseline commit and, on the branch `feat/advanced-void-analysis`, the commits made
+after the review:
 
 ```bash
 git clone https://github.com/samsonliu11/typescript-eslint.git
@@ -54,7 +55,7 @@ idle one.
 
 | Step | Command | Report | Duration |
 | --- | --- | --- | ---: |
-| Build the eleven variants | `$S/build-variants.sh` | 5.1 | 2 min 27 s |
+| Build the eleven variants of release 1.0.0 | `$S/build-variants.sh baseline v1.0.0 v1.1.0 v1.2.0 v1.3.0 v2.0.0 v2.0.0-restfix v2.0.0-ctorfix v2.0.0-usesitefix v2.0.0-allfixes v2.0.0-counters` | 5.1 | 2 min 27 s |
 | Correctness suite | `$RUN $S/correctness.mts results/raw/correctness $ALL` | 11.2 | 1 min 27 s |
 | Tuple rest shapes (D1) | `$RUN $S/tuple-rest.mts results/raw/correctness/tuple-rest.json $ALL` | 11.3 | 48 s |
 | Omission of `void` arguments, three compilers | `$S/void-omission.sh` | 11.5 | 14 s |
@@ -70,6 +71,31 @@ idle one.
 The crash of review case R5a depends on the size of the stack.
 `$S/r5-stack-size.sh` runs it with four sizes, and
 `$RUN $S/r5-iterative-probe.mts 3000` walks the same type without recursion.
+
+### After the review (Section 14)
+
+These steps evaluate `bd0fe74d3` and write to `results/raw/post-review`, beside the
+results of release 1.0.0. The durations are those of the validation rerun for
+release 1.1.0, with four steps at a time and load averages between 12 and 54.
+
+```bash
+export P=results/raw/post-review POST=baseline,v2.0.0,v2.0.0-allfixes,bd0fe74d3
+```
+
+| Step | Command | Report | Duration |
+| --- | --- | --- | ---: |
+| Build the variants | `$S/build-variants.sh baseline v2.0.0 v2.0.0-allfixes 83ae94a0b 502bc0524 bd0fe74d3 bd0fe74d3-budget` | 5.1 | 1 min 0 s |
+| Correctness suite | `$RUN $S/correctness.mts $P/correctness $POST` | 14.6 | 13 s |
+| Tuple rest shapes | `$RUN $S/tuple-rest.mts $P/correctness/tuple-rest.json $POST` | 14.6 | 12 s |
+| The 15 cases of the review | `$RUN $S/review-symptoms.mts tsc,baseline,v2.0.0,bd0fe74d3 $P/review/review-symptoms.json` | 14.5 | 4 min 6 s |
+| Probes | `$RUN $S/post-review-probes.mts baseline,v2.0.0,bd0fe74d3 $P/review/probes.json` | 14.8 | 12 s |
+| Real code | `$RUN $S/realworld.mts <corpus> $POST $P/realworld/<corpus>.json` for `libs`, `packages`, `sources` and `tests` | 14.7 | 27 s, 1 min 52 s, 1 min 38 s, 4 min 29 s |
+| Three designs for RV5 | `$RUN $S/bound-designs.mts $P/budget/designs.json` | 14.4 | 10 s |
+| Boundary of the budget | `$RUN $S/budget-boundary.mts $P/budget/boundary.json` | 14.4 | 40 s |
+| Reach of the corrected code | `$S/budget-usage.sh $P/budget/usage.json` | 14.7 | 5 min 9 s |
+
+`83ae94a0b`, `502bc0524` and `v2.0.0` overflow the stack on some of these programs;
+that is a result, not an error of the scripts.
 
 ### Search counters
 
@@ -111,7 +137,7 @@ $S/backends.sh 3 05c212380516fd1d20a0cbbbee95b5ae09e256f3 void-analysis-v2.0.0
 ```
 
 Absolute times depend on the machine and its thermal state. Compare the
-relations between builds measured in one suite. Table 23 of the report lists
+relations between builds measured in one suite. Table 32 of the report lists
 the load averages of the recorded run; experiment J ran while the load average
 rose from 3.6 to 13.3 (Section 5.6).
 
@@ -129,6 +155,13 @@ $S/summarize-realworld.sh
 python3 $S/summarize-benchmarks.py && python3 $S/summarize-ci.py
 ```
 
+```bash
+python3 $S/summarize-post-review.py && python3 $S/summarize-post-review-ci.py
+```
+
+`summarize-post-review.py` stops if the baseline, v2.0.0 or v2.0.0-allfixes give
+another result than in release 1.0.0.
+
 [BUILD.md](BUILD.md) continues with the figures, tables and the report.
 
 ## Comparing a rerun
@@ -140,9 +173,14 @@ python3 scripts/compare-results.py <recorded>/results/raw <rerun>/results/raw
 This compares every outcome, and of the benchmarks the counters and the numbers
 of reports. It ignores durations and stack traces.
 
-## The validation rerun
+## The validation reruns
 
-Before the release, the deterministic experiments were repeated from new builds
+For release 1.1.0, the steps of Section 14 were repeated from new builds in an
+empty directory on 2026-12-23. Every outcome was the same, although the checkout had
+newer versions of ESLint and the parser by then.
+[evidence/validation/1.1.0](evidence/validation/1.1.0/README.md) has the details.
+
+Before release 1.0.0, the deterministic experiments were repeated from new builds
 in an empty directory on 2026-12-23. Every outcome was the same.
 [evidence/validation](evidence/validation/README.md) has the durations, the
 comparison and the list of what was not repeated, above all the timings and a

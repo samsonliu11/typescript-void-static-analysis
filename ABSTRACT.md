@@ -26,8 +26,18 @@ program cuts the cold time of a multi-file scenario from 440 to 86 ms.
 
 The evaluation also found three defects in the implementation, and an
 independent review of the pull request reported five, one of which is the same.
-All are documented with minimal reproductions. The data, scripts and raw
-results are in this repository.
+All are documented with minimal reproductions.
+
+After the review, the author corrected the five reported defects. The walk of
+inferred types now uses a queue, distinguishes the positions a type is used in,
+and expands at most 50 types per declaration. On 15 cases made from the review,
+the reviewed version fails seven, six with a wrong decision and one with a stack
+overflow, and the corrected version none. Recall on the suite rises from 0.805
+to 0.829 with precision still at 1.000. The results on real code are identical,
+but none of the 1,377 uses reaches the corrected code, so they show no regression
+rather than a success. Two of the study's three defects, some false reports on
+class fields, and missed reports beyond the 50-type budget remain. The data,
+scripts and raw results are in this repository.
 
 **Keywords.** static analysis, lint rules, TypeScript, generic types, type-aware
 linting, empirical evaluation, software quality

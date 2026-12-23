@@ -86,7 +86,9 @@ allfixes & typed & 39 & 0 & 52 & 2 & 0 & 1.000 & 0.951 & C8 H7\\
 \includegraphics[width=\linewidth]{\figdir/generated/fig08-diagnostic-behavior.pdf}
 \caption{Typed results per build. (a) Cases of the correctness suite;
 (b) occurrences of \code{void} type arguments in the real-world corpora
-(\TN{} omitted: 1,276 to 1,316 per build).}
+(\TN{} omitted: 1,276 to 1,316 per build). The build below and right of the
+dashed line, \sha{bd0fe74d3}, was made after the review
+(\autoref{sec:postreview}).}
 \label{fig:diagnostics}
 \end{figure}
 
@@ -94,7 +96,8 @@ allfixes & typed & 39 & 0 & 52 & 2 & 0 & 1.000 & 0.951 & C8 H7\\
 \centering
 \includegraphics[width=\linewidth]{\figdir/generated/fig12-regression-coverage.pdf}
 \caption{Cases of each category that agree with R (\TP{} or \TN) out of the
-cases run, with type information; ambiguous cases excluded.}
+cases run, with type information; ambiguous cases excluded. The last column is
+the build made after the review (\autoref{sec:postreview}).}
 \label{fig:coverage}
 \end{figure}
 
@@ -335,9 +338,6 @@ suite has no case for them, which is a gap in the suite. RV1 concerns
 \code{no-unnecessary-type-arguments}, whose type-argument lookup the pull
 request extends to \code{typeof} and \code{import()} types.
 
-\paragraph{What follows.} The root causes and corrections of RV1 to RV5 are the
-pull request author's work in response to the review. They are not part of
-this report, which describes \ms{v2.0.0} as reviewed. A later correction
-milestone, possibly \code{void-analysis-v2.1.0}, is future work
-(\autoref{sec:future}); the results of this report would then need to be
-repeated for it.
+\paragraph{What followed.} This section describes \ms{v2.0.0} as it was reviewed.
+\autoref{sec:postreview} describes the root causes of RV1 to RV5 and the author's
+corrections, and repeats the experiments on the corrected commit.

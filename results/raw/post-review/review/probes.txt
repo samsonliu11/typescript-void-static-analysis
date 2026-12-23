@@ -1,0 +1,12 @@
+P1   correction RV2 expected report baseline accept (wrong), v2.0.0 accept (wrong), bd0fe74d3 report  tsc []  new of a class that inherits its constructor
+P2   correction RV2 expected accept baseline accept, v2.0.0 accept, bd0fe74d3 accept  tsc []  new of a class with a constructor and a method returning T
+P3   limit      RV2 expected report baseline accept (wrong), v2.0.0 accept (wrong), bd0fe74d3 accept (wrong)  tsc []  new of a class expression held by a variable
+P4   correction RV3 expected accept baseline accept, v2.0.0 report (wrong), bd0fe74d3 accept  tsc []  field initialized with a function expression
+P5   correction RV3 expected accept baseline accept, v2.0.0 report (wrong), bd0fe74d3 accept  tsc []  field initialized with an arrow function, inferred return type
+P6   limit      RV3 expected accept baseline accept, v2.0.0 report (wrong), bd0fe74d3 report (wrong)  tsc []  field initialized with an arrow function in parentheses
+P7   limit      RV3 expected accept baseline accept, v2.0.0 report (wrong), bd0fe74d3 report (wrong)  tsc []  field initialized with an arrow function passed through a call
+P8   limit      RV3 expected accept baseline accept, v2.0.0 report (wrong), bd0fe74d3 report (wrong)  tsc []  field initialized with an object holding an arrow function
+P9   limit      RV3 expected accept baseline accept, v2.0.0 report (wrong), bd0fe74d3 report (wrong)  tsc []  field initialized with an arrow function and a type assertion
+P10  correction RV4 expected accept baseline report (wrong), v2.0.0 report (wrong), bd0fe74d3 accept  tsc []  same type first as an element, then as a return type
+P11  correction RV5 expected report baseline report, v2.0.0 report, bd0fe74d3 report  tsc []  50 inferred types from one declaration, T only in a required parameter
+P12  limit      RV5 expected report baseline report, v2.0.0 report, bd0fe74d3 accept (wrong)  tsc []  51 inferred types from one declaration, T only in a required parameter

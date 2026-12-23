@@ -1,0 +1,73 @@
+{
+ "comment": "Commits on the pull request branch after bd0fe74d3, and the Git object ids of the files of both rules at both commits (git rev-parse <commit>:<path>). Equal ids mean identical content.",
+ "commits": [
+  {
+   "sha": "9fc768dfea897a879c68ec79ceac899f223a8229",
+   "parents": [
+    "bd0fe74d384b0e442db65960668aa57712aaf880",
+    "6a7b0eaaadc98efa44f277f72b64b8263ec93d63"
+   ],
+   "date": "2026-12-23T00:03:22-06:00",
+   "subject": "Merge branch 'main' into feat/advanced-void-analysis"
+  },
+  {
+   "sha": "e7d9df92c961ae09c3cbf8f09a8924d3d64a7701",
+   "parents": [
+    "9fc768dfea897a879c68ec79ceac899f223a8229"
+   ],
+   "date": "2026-12-23T01:12:54-06:00",
+   "subject": "docs(eslint-plugin): [no-invalid-void-type] fix examples that don't compile"
+  }
+ ],
+ "objects": [
+  {
+   "path": "packages/eslint-plugin/src/rules/no-invalid-void-type.ts",
+   "bd0fe74d3": "382ad0a2c51ee91d05e10415511a66c9b0e5672b",
+   "e7d9df92c": "382ad0a2c51ee91d05e10415511a66c9b0e5672b",
+   "identical": true
+  },
+  {
+   "path": "packages/eslint-plugin/src/rules/no-invalid-void-type-utils",
+   "bd0fe74d3": "31907730dba57e4a85138c0ee5b9fc9fdac5b8f5",
+   "e7d9df92c": "31907730dba57e4a85138c0ee5b9fc9fdac5b8f5",
+   "identical": true
+  },
+  {
+   "path": "packages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts",
+   "bd0fe74d3": "b0aaa70a644953f5c6ad9beeb2b99f5519398e77",
+   "e7d9df92c": "b0aaa70a644953f5c6ad9beeb2b99f5519398e77",
+   "identical": true
+  },
+  {
+   "path": "packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts",
+   "bd0fe74d3": "6b391a45f52043dd783395c16a89ba905670cd65",
+   "e7d9df92c": "6b391a45f52043dd783395c16a89ba905670cd65",
+   "identical": true
+  },
+  {
+   "path": "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts",
+   "bd0fe74d3": "75a1a5401360379897386ad9edb20644583607e4",
+   "e7d9df92c": "75a1a5401360379897386ad9edb20644583607e4",
+   "identical": true
+  },
+  {
+   "path": "packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts",
+   "bd0fe74d3": "fe87d41f1372295f5df2f6a866769a11dd7d5106",
+   "e7d9df92c": "fe87d41f1372295f5df2f6a866769a11dd7d5106",
+   "identical": true
+  },
+  {
+   "path": "packages/eslint-plugin/docs/rules/no-invalid-void-type.mdx",
+   "bd0fe74d3": "aeabf10d6f56dd3c5b71fb39aae4375309dbbd4c",
+   "e7d9df92c": "f4e8f76da57cef7e5a3848e4a5006687aff51d2b",
+   "identical": false
+  },
+  {
+   "path": "packages/type-utils/src",
+   "bd0fe74d3": "155974f4f77e12cb528fde89f9efaa22a611657c",
+   "e7d9df92c": "1434157cc3aae93991b0bf532a19afa964751030",
+   "identical": false
+  }
+ ],
+ "documentation_diff": "2 files changed, 6 insertions(+), 6 deletions(-)"
+}

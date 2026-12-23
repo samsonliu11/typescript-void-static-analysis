@@ -1,0 +1,495 @@
+\section{Post-Review Algorithmic Refinement and Empirical Evaluation}
+\label{sec:postreview}
+
+The sections before this one describe \ms{v2.0.0}, the commit that was
+reviewed. This section describes what the review led to: seven commits that
+correct the five reported defects, and an evaluation of the result with the
+same cases, corpora and reference semantics. The results of \ms{v2.0.0} are not
+replaced. Every comparison below repeats them, measured again in the same run.
+
+\subsection{Versions, sources and roles}
+\label{sec:pr-versions}
+Three kinds of version numbers must not be confused.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[Implementation tags.] \ms{v1.0.0} to \ms{v2.0.0} are tags in the author's
+fork of typescript-eslint (\autoref{sec:milestones}).
+\item[The state after the review.] It is commit \forkcommit{\shaPost}{bd0fe74d3}
+on the pull request's branch. The author's notes call it the milestone
+``v2.1.0'', but no such tag exists, so this report cites the commit. Two later
+commits do not change the code of the rule (\autoref{sec:ci-newest}).
+\item[Releases of this report.] Release 1.0.0 (tag \code{v1.0.0} of the report's
+repository) evaluates \sha{7e62194e0} only. Release 1.1.0 adds this section and
+updates the others. The numbers are unrelated to those of the implementation.
+\end{description}
+
+The five defects were found by the reviewer, hoanle0126. The corrections are
+the author's (\autoref{tab:pr-commits}). They were pushed on 2026-12-23 at
+05:08:18~UTC as a fast-forward, so the reviewed commit is still in the history.
+Between \sha{7e62194e0} and \sha{bd0fe74d3}, six files change, with 917
+additions and 72 deletions; 753 of the added lines are tests. No reviewer had
+responded to the corrections when the pull request was last observed
+(\autoref{sec:status}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{The seven correction commits. Times are UTC$-$6
+(\file{evidence/implementation/post-review-commits.json}; the whole change is in
+\file{post-review.patch} beside it).}
+\label{tab:pr-commits}
+\begin{tabular}{@{}L{0.13}L{0.14}L{0.09}L{0.64}@{}}
+\toprule
+Commit & Date, time & Finding & Change\\
+\midrule
+\forkcommit{070a1c070462b47cf4b994e3442068d208214fa2}{070a1c070} & 12-20 12:29 & RV1 & keep the type arguments of \code{typeof import()} queries\\
+\forkcommit{8df967bbfa70f92b02dba4f83b06714b7bf55592}{8df967bbf} & 12-20 12:29 & RV2 & check the type arguments of \code{new} for classes with constructors\\
+\forkcommit{a792b998b675534f6b74e614ccd2857541653658}{a792b998b} & 12-20 12:29 & RV3 & treat fields initialized with functions as methods\\
+\forkcommit{0b556e09979ae60a12e73883a2581c182a7d1900}{0b556e099} & 12-20 12:30 & RV4 & visit inferred types in every position they are used in\\
+\forkcommit{83ae94a0b2eb8d5b4ece062a0e502606aa52e63f}{83ae94a0b} & 12-20 12:30 & RV5 & first attempt: a cap on the nesting depth\\
+\forkcommit{502bc05242d1c28b81391f14f55620294b7dbb06}{502bc0524} & 12-20 17:10 & RV5 & second attempt: a limit on the number of types, still recursive\\
+\forkcommit{\shaPost}{bd0fe74d3} & 12-22 22:48 & RV5 & the same limit, with a queue instead of recursion\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two sources of evidence are used and kept apart. The \emph{study's} results come
+from this repository's scripts, run on \sha{bd0fe74d3} and, as controls, on the
+baseline, \ms{v2.0.0} and \code{v2.0.0-allfixes}
+(\file{results/raw/post-review}). The results of the controls equal the record
+of release 1.0.0; the summary script stops if one differs. The \emph{author's}
+checks were made while the corrections were written
+(\file{evidence/implementation/author-checks}). Both are the work of the same
+person, so neither is an independent review.
+
+\subsection{Root causes and corrections}
+\label{sec:pr-causes}
+\autoref{tab:pr-causes} summarizes the five defects. File names are relative to
+\file{packages/eslint-plugin/src}, and line numbers are those of
+\sha{bd0fe74d3}.
+
+{\small
+\begin{longtable}{@{}L{0.06}L{0.20}L{0.37}L{0.37}@{}}
+\caption{The five defects reported by the reviewer: root cause and correction.}
+\label{tab:pr-causes}\\
+\toprule
+& Symptom at \ms{v2.0.0} & Root cause & Correction\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\emph{\autoref{tab:pr-causes}, continued}}\\
+\toprule
+& Symptom at \ms{v2.0.0} & Root cause & Correction\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RV1 & \code{no-unnecessary-type-arguments} removes \code{<string>} from \code{typeof import('./mod').make<string>} and changes the type & The guard for type queries looks at the direct parent of the type arguments. With \code{import()}, a \code{TSImportType} node lies between them and the \code{TSTypeQuery}. & The guard also covers a \code{TSImportType} directly inside a \code{TSTypeQuery}. \code{import('./mod').Box<string>} without \code{typeof} is still reported (\file{rules/no-unnecessary-type-arguments.ts}, from line 122).\\
+RV2 & \code{new Box<void>(undefined, 'a')} is not reported if \code{Box} declares a constructor & The declaration of the resolved signature is the constructor, which has no type parameters. The fallback to the class only ran without a declaration. & A constructor is treated like a missing declaration, so the class that \code{new} names is used, also for inherited constructors (\file{util/getTypeParametersForTypeArguments.ts}, line 108).\\
+RV3 & \code{Getter<void>} is reported for a class with the field \code{get = (): T => this.value} & Fields were read through their type annotation only; initializers were skipped. & A field without annotation whose initializer is an arrow function or function expression is read as a method (\file{getTypeParameterUses.ts}, lines 184 to 206).\\
+RV4 & Whether \code{void} is reported depends on the order of members & The visited set held types. The checker uses one object for \code{T | null} wherever it occurs, so the type was skipped in its second position. & The visited set holds pairs of a type and a position (\file{getTypeParameterUses.ts}, lines 340 to 370).\\
+RV5 & \code{Maximum call stack size exceeded}; the file gets no lint result & A recursive type yields a new type object at every level, so a visited set never repeats, and the walk is recursive. & A queue replaces recursion, and at most 50 types per declaration are expanded (\file{getTypeParameterUses.ts}, lines 340 to 490).\\
+\end{longtable}
+}
+
+Two points need more detail.
+
+\paragraph{RV2 and D2.} Both this study and the reviewer found this defect
+(\autoref{sec:d2}). The author's correction is not the study's prototype. The
+prototype also changes \code{no-unnecessary-type-arguments}, which shares the
+lookup. The author's correction keeps the old behavior there with an explicit
+guard, because the arguments of a constructor, rather than the defaults, may
+decide the type arguments. In \code{no-invalid-void-type} the two give the same
+results on the 97 cases.
+
+\paragraph{RV3 covers a syntactic form.} Only an initializer that \emph{is} an
+arrow function or function expression counts. \autoref{sec:pr-remaining} shows
+what this leaves out.
+
+\subsection{Queue-based, position-sensitive traversal}
+\label{sec:pr-queue}
+RV4 and RV5 lie in the same function, the walk of return types that the checker
+infers (\autoref{sec:uses-inferred}). The corrected walk searches a graph whose
+nodes are pairs $(t, p)$ of a type $t$ and a position $p$. A position is
+\code{return}, \code{parameter} (the last required one), \code{element},
+\code{other}, or \emph{passed on to} a type parameter, with one such position
+for each type parameter. \autoref{lst:pr-queue} gives the search in pseudocode.
+
+\needspace{24\baselineskip}
+\begin{lstlisting}[style=pseudo, caption={The search of an inferred return type at \sha{bd0fe74d3} (\code{visitInferredReturnType} and \code{visitNestedTypes}), simplified.}, label={lst:pr-queue}]
+search(R, T):                       // R: inferred return type, T: type parameter
+  queue := [(R, return)];  visited := {(R, return)}
+  while queue is not empty:
+    (t, p) := dequeue(queue)
+    if t = T:
+      if p makes void meaningful: return true
+      record the use of T in position p
+      continue
+    if t is an object type, but not an array, tuple, type reference or alias:
+      d := the symbol that declares t, or t itself if there is none
+      if t is not in expanded[d]:
+        if |expanded[d]| = 50:
+          record "passed on to an unknown type parameter"
+          continue                  // t is not expanded; the search goes on
+        add t to expanded[d]
+    for each (t', p') that t consists of, seen from p:
+      if (t', p') is not in visited:
+        add (t', p') to visited;  enqueue(queue, (t', p'))
+  return false
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/generated/fig13-queue-traversal.pdf}
+\caption{Review finding RV4 on a small program: the walk before and after the
+correction. Both builds were run on it. The checker uses one type object for
+\code{T | null} in both places. At \sha{7e62194e0} the second visit is skipped
+and the return of \code{T} is missed; at \sha{bd0fe74d3} the pair is new.}
+\label{fig:pr-queue}
+\end{figure}
+
+\paragraph{Position sensitivity (RV4).} What a type contributes depends on where
+it is used: \code{T | null} as the type of a non-final parameter is data, and as
+a return type it makes \code{void} meaningful. A set of types cannot express
+this. A set of pairs can, at the price of visiting a type once per position
+(\autoref{fig:pr-queue}).
+
+\paragraph{Termination and depth (RV5).} The queue keeps the pending work on the
+heap, so the depth of a type no longer matters to the stack. It does not make
+the search end, because a recursive type can yield new types forever. The
+budget does. Unions, arrays, references and aliases only lead to the finitely
+many types they are written with, so a search without end has to expand object
+types from declarations without end. A program has finitely many declarations,
+and each contributes at most 50 types. The argument has one gap: a type
+without a symbol counts as its own declaration. The only such type the author found is
+\code{\{\}}, a single fixed type, but that TypeScript never creates such types
+without end is an assumption, not a proof.
+
+\paragraph{Independence of order.} The decision does not depend on the order in
+which types are visited. If no declaration reaches its budget, the search
+either finds a meaningful use or visits every reachable pair, whatever the order.
+If a declaration has more than 50 reachable types, every order either finds a
+meaningful use first or reaches the 51st type, and \code{void} is accepted in
+both cases.
+
+\subsection{The budget of 50 expansions}
+\label{sec:pr-budget}
+The budget counts, for one type parameter, the types of one declaration that the
+search expands. The 51st is not expanded. Instead the search records that
+\code{T} is passed on to a type parameter that cannot be resolved, a case the
+analysis already had, and which accepts \code{void} (\autoref{sec:unresolved}).
+The search continues with the other pairs. A budget can therefore hide an
+invalid \code{void}, but it cannot cause a report.
+
+The final design is the third. \autoref{tab:pr-designs} compares the three on
+the same programs. The first follows the reviewer's comment, which names the
+missing depth cap. It ends on every program, but it gives up on finite types
+that are nested three deep, and its result depends on order, the kind of defect
+that RV4 is about. Counting types instead of depth removes both problems but
+still overflows the stack, because the walk was still recursive. The queue
+removes that.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Three designs of the correction for RV5
+(\file{experiments/scripts/bound-designs.mts}). In the finite programs,
+\code{T} is used only in a parameter that callers cannot leave out, so a report
+is expected. \emph{Endless} programs contain types that expand without end; the
+analysis must end. Wrong results are in bold.}
+\label{tab:pr-designs}
+\begin{tabular}{@{}L{0.35}L{0.13}L{0.13}L{0.13}L{0.13}L{0.13}@{}}
+\toprule
+Program & Expected & \ms{v2.0.0}, no bound & \sha{83ae94a0b}, depth cap & \sha{502bc0524}, count & \sha{bd0fe74d3}, count, queue\\
+\midrule
+two types nested & report & report & report & report & report\\
+three types nested & report & report & \textbf{accept} & report & report\\
+50 types nested & report & report & \textbf{accept} & report & report\\
+\code{\{ q: one, p: wrap(wrap(one)) \}} & report & report & report & report & report\\
+the same, \code{p} before \code{q} & report & report & \textbf{accept} & report & report\\
+endless, 1 to 40 declarations & ends & \textbf{overflow} & ends & ends & ends\\
+endless, 80 and 160 declarations & ends & \textbf{overflow} & ends & \textbf{overflow} & ends\\
+endless, through 40 array levels & ends & \textbf{overflow} & ends & \textbf{overflow} & ends\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\autoref{fig:pr-evaluation}c and~d show what the number means, measured on a
+build whose budget can be set
+(\file{experiments/regression/budget-counters.patch},
+\file{experiments/scripts/budget-boundary.mts}). With a budget of 10, 50 or 200,
+the finite programs are judged correctly up to that number of types and not
+beyond, and an endless type costs exactly the budget for each declaration
+involved: with 50, rings of 1, 2, 10 and 40 declarations take 50, 100, 500 and
+2,000 expansions. The size of the types that are judged exactly and the cost of
+the endless ones grow together, in proportion to the budget.
+
+The value 50 is a chosen constant. By the author's account it was the largest
+value tried that did not overflow a small stack while the walk was still
+recursive. With the queue, that reason no longer applies, and the choice only
+balances cost against missed reports. Nothing measured here argues for 50 in
+particular: apart from the programs written to cross the boundary, the largest
+use of the budget in \autoref{tab:pr-reach} is one type per declaration, in the
+rule's own tests.
+
+\subsection{The 15 cases of the review}
+\label{sec:pr-cases}
+For release 1.0.0, the study wrote 15 cases from the reviewer's comments: the
+reported examples, variations and controls (\autoref{sec:review}). They are
+unchanged. \autoref{fig:pr-evaluation}a shows the results: \sha{bd0fe74d3}
+gives the expected result on all 15.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\linewidth]{\figdir/generated/fig14-post-review.pdf}
+\caption{Results after the review (\file{results/summaries/post-review.md}).
+(a) The 15 cases of the review. R1a to R5b are the identifiers in
+\file{results/raw/review}; they belong to RV1 to RV5, not to the rules R1 to R8 of
+the reference semantics. (b) The 12 probes of \autoref{sec:pr-remaining}.
+(c) Decisions for finite types by budget. (d) Work on types that expand without
+end, by budget; \ms{v2.0.0} overflows on all of them.}
+\label{fig:pr-evaluation}
+\end{figure}
+
+\paragraph{Six or seven failures?} The working notes of this project say in one
+place that \ms{v2.0.0} fails six of the 15 cases and in another that it fails
+seven. The raw records of both runs, before and after the corrections, agree:
+\textbf{seven} cases do not have the expected result. Six are wrong decisions
+(R1a, R1b, R2a, R3a, R3c and R4a). The seventh, R5a, ends in a stack overflow and
+produces no decision at all. The count of six left it out. Two similar numbers
+belong to other sets: \code{v2.0.0-allfixes} fails six of the 15, because its D2
+correction repairs R2a; and the author's own 13 examples also have seven
+failures at \ms{v2.0.0}, of which two are overflows
+(\file{author-checks/threads.txt}).
+
+The baseline differs from the expected result on four cases (R1c, R2a, R2b and
+R3e). They are missing reports in type arguments that the baseline does not
+check.
+
+\subsection{The 97 cases of the correctness suite}
+\label{sec:pr-suite}
+\autoref{tab:pr-suite} extends \autoref{tab:correctness} by one build. One of the
+97 cases changes: H8, \code{new} of a class with a declared constructor, is now
+reported (RV2, D2). Recall rises from 33 of 41 to 34 of 41, that is from 0.805 to
+0.829. Precision stays at 1.000, and the results without type information are the
+same.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The correctness suite before and after the corrections, typed (93
+decided cases). The first three rows repeat \autoref{tab:correctness}.}
+\label{tab:pr-suite}
+\begin{tabular}{@{}L{0.24}R{0.07}R{0.07}R{0.07}R{0.07}R{0.11}R{0.09}L{0.28}@{}}
+\toprule
+Build & \TP & \FP & \TN & \FN & Precision & Recall & \FN{} cases\\
+\midrule
+baseline & 13 & 11 & 37 & 27 & 0.542 & 0.325 & 27 cases\\
+\ms{v2.0.0} & 33 & 0 & 52 & 8 & 1.000 & 0.805 & C4 C5 C6 C8 C15 C19 H7 H8\\
+\code{v2.0.0-allfixes} & 39 & 0 & 52 & 2 & 1.000 & 0.951 & C8 H7\\
+\midrule
+\sha{bd0fe74d3} & 34 & 0 & 52 & 7 & 1.000 & 0.829 & C4 C5 C6 C8 C15 C19 H7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gain is small because the suite has almost no case for the reported defects,
+a gap that \autoref{sec:review} already noted. The suite was not extended after the
+fact: adding cases that the new build is known to pass would raise the figures
+without measuring anything. C15 needs the corrections of D2 and D3
+(\autoref{sec:correctness}), so it is still missed. The 18 shapes of the tuple
+rest experiment (\autoref{sec:d1}) give the same results as at \ms{v2.0.0}, so D1
+is unchanged.
+
+\subsection{The 1,377 uses in real code}
+\label{sec:pr-real}
+On the corpora of \autoref{sec:realworld}, \sha{bd0fe74d3} reports exactly what
+\ms{v2.0.0} reports, file by file: the 58 occurrences that must be reported, none
+of the 1,316 that must not, and none of the three ambiguous ones. The rule's own
+tests, 574 linted units, give no difference either.
+
+\textbf{This shows that nothing got worse. It does not show that the corrections
+work}, because the corpora do not reach the corrected code. All 1,377
+occurrences are type references (1,371) or type parameter defaults (6). None is a
+\code{new} expression (RV2), and RV1 concerns another rule. A build that counts
+how often the changed code runs gives zero for the rest (\autoref{tab:pr-reach}):
+no function field and no inferred return type is examined for any of the
+1,377. This is no accident: 1,373 of the occurrences are in declaration files,
+which have neither function bodies nor fields initialized with functions. Release 1.0.0
+left open whether the corpora contain the patterns of the review. For \code{void}
+type arguments, they do not.
+
+\begin{table}[htbp]
+\centering\small
+\caption{How much of the corrected code the experiments reach, counted by a build
+of \sha{bd0fe74d3} (\file{experiments/scripts/budget-usage.sh}). \emph{Largest}
+is the largest number of types expanded from one declaration for one type
+parameter; the budget is 50.}
+\label{tab:pr-reach}
+\begin{tabular}{@{}L{0.28}R{0.15}R{0.13}R{0.16}R{0.15}R{0.13}@{}}
+\toprule
+Run & Type parameters analyzed & Function fields & Inferred return types & Types expanded & Largest\\
+\midrule
+suite, 97 cases & 87 & 0 & 0 & 0 & 0\\
+corpus \code{sources} & 3 & 0 & 0 & 0 & 0\\
+corpus \code{libs} & 6 & 0 & 0 & 0 & 0\\
+corpus \code{packages} & 41 & 0 & 0 & 0 & 0\\
+the rule's own tests & 285 & 0 & 11 & 5 & 1\\
+probes (\autoref{sec:pr-remaining}) & 12 & 2 & 4 & 205 & 50\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The evidence for the corrections of RV1, RV3, RV4 and RV5 is therefore the 15
+cases, the probes, the programs of \autoref{sec:pr-budget} and the author's tests, all of
+them written for these defects. How often the patterns occur in application code
+is unknown.
+
+\subsection{Remaining false positives and false negatives}
+\label{sec:pr-remaining}
+To look for limits of the corrections, 12 probes vary the corrected patterns
+(\file{experiments/scripts/post-review-probes.mts}). They were written after
+reading the corrections, with the aim of finding failures, so their failure rate
+says nothing about the rule in general, and they are not part of the 97 cases.
+All of them compile. \sha{bd0fe74d3} decides six of the 12 wrongly
+(\autoref{fig:pr-evaluation}b, \autoref{tab:pr-remaining}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Known wrong decisions at \sha{bd0fe74d3}, under the reference semantics R.}
+\label{tab:pr-remaining}
+\begin{tabular}{@{}L{0.20}L{0.38}L{0.16}L{0.26}@{}}
+\toprule
+Kind & Pattern & Cases & Status\\
+\midrule
+false positive & a function field whose initializer is not itself a function: in parentheses, with a type assertion, passed through a call, or inside an object & P6, P9, P7, P8 & also wrong at \ms{v2.0.0}, right at the baseline\\
+false negative & \code{new} of a class expression that a variable holds & P3 & also at \ms{v2.0.0} and the baseline\\
+false negative & more than 50 types from one declaration in an inferred return type & P12 & \textbf{new}: \ms{v2.0.0} reports it\\
+false negative & direct calls at which TypeScript does not perform the omission (D3) & C4, C5, C19, C15 & unchanged\\
+false negative & a required tuple rest parameter (D1) & C6 & unchanged\\
+false negative & limits of judging the declaration (\autoref{sec:limits-declaration}) & C8, H7 & unchanged\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{17\baselineskip}
+\begin{lstlisting}[style=ts, caption={A false positive that remains (probe P6) and its accepted counterpart. The two classes have the same type.}, label={lst:pr-p6}]
+class Reported<T> {
+  value!: T;
+  get = ((): T => this.value); // parentheses: the initializer is not read
+}
+class Accepted<T> {
+  value!: T;
+  get = (): T => this.value;
+}
+type A = Reported<void>; // reported, although get returns T
+type B = Accepted<void>; // accepted
+\end{lstlisting}
+
+The four false positives are regressions of the pull request against the
+released rule, which by default accepts every type argument of a type reference. They have one cause:
+the analysis reads the syntax of the initializer instead of the type that the
+checker infers for the field (\autoref{lst:pr-p6}). Asking the checker, as the
+analysis already does for return types, should cover all four. This was not
+built or measured.
+
+D1 and D3 are not part of the corrections. The author keeps a correction for D1
+on a separate local branch, outside the pull request. The rule still accepts the calls of D3, and some of its tests do not compile; its
+documentation listed such a call as correct until \sha{e7d9df92c}
+(\autoref{sec:ci-newest}). \textbf{The corrections therefore do not resolve all known
+defects.}
+
+\subsection{Termination against recall}
+\label{sec:pr-tradeoff}
+An analysis that asks for inferred types can be handed types without end, and
+then it cannot both always end and always be exact. If it stops early, it has to
+decide about uses that it has not seen, and it can err towards a missed report
+or towards a false one.
+
+\ms{v2.0.0} does not stop. The cost is not a wrong decision but none: the
+exception leaves ESLint, so the file gets no result from any rule.
+\sha{bd0fe74d3} stops at the budget and accepts \code{void} when it does not
+know. For a lint rule this is the better side to err on: a missed report leaves
+the code as it was, while a false report asks a developer to change correct code,
+and false reports are a known reason to ignore a tool
+\cite{johnson2013,bessey2010}.
+
+The cost in recall can be described but not weighed. An invalid \code{void} is
+missed if the search has to expand more than 50 types of one declaration to see
+all uses (P12). \ms{v2.0.0} reported such cases as long as the types were finite
+and the stack sufficed. On the 97 cases and the 1,377 uses this costs nothing,
+but only because none of them reaches the search. A larger budget moves the
+boundary and raises the cost of endless types in proportion
+(\autoref{fig:pr-evaluation}c and~d). It does not remove the trade-off, because a
+finite number of levels does not show whether a type ends.
+
+\subsection{The author's tests and CI}
+\label{sec:pr-tests}
+The pull request gains 53 tests, 44 for \code{no-invalid-void-type} and 9 for
+\code{no-unnecessary-type-arguments} (\autoref{tab:pr-tests}). On \ms{v2.0.0}, 23 of
+them fail, four with a stack overflow; the other 30 are controls. All 53 pass on
+\sha{bd0fe74d3}, on the classic TypeScript 6.0.3 and 4.8.4 and on both native
+backends.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The author's new tests by finding
+(\file{author-checks/red-green.txt}, \file{regression-matrix.csv}).}
+\label{tab:pr-tests}
+\begin{tabular}{@{}L{0.20}R{0.16}R{0.24}R{0.20}R{0.20}@{}}
+\toprule
+Finding & New tests & Fail at \sha{7e62194e0} & of these, overflow & Fail at \sha{bd0fe74d3}\\
+\midrule
+RV1 & 7 & 5 & 0 & 0\\
+RV2 & 9 & 4 & 0 & 0\\
+RV3 & 14 & 5 & 0 & 0\\
+RV4 & 8 & 5 & 0 & 0\\
+RV5 & 15 & 4 & 4 & 0\\
+\midrule
+Total & 53 & 23 & 4 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The author also reports that the whole test suite of the plugin passes locally
+(34,989 passed, 175 skipped), and that undoing or distorting any of 12 parts of the
+corrections makes at least one test fail or the test run crash
+(\file{author-checks/mutants.txt}). The project's own CI ran the new tests on the
+pushed commit (\autoref{sec:ci-updated}). The performance experiments
+of \autoref{sec:experiments} were not repeated for \sha{bd0fe74d3}. The
+author's own timings show no slowdown on types that \ms{v2.0.0} could handle, but
+they were made on a loaded machine and would not show one below about 5\,\%, so this
+report makes no claim about the speed of the corrected build.
+
+\subsection{Threats to validity and limitations}
+\label{sec:pr-threats}
+\paragraph{Construct validity.} The expected results follow the reference
+semantics R, which is the author's reading of the issue (\autoref{sec:threats}).
+That a function field counts like a method follows from R1, but R does not say how
+an initializer has to be written; P6 to P9 are false positives only under the
+reading that the inferred type of the field decides.
+
+\paragraph{Internal validity.} The corrections, the author's tests, the 15 cases
+and the probes were written by one person, with AI-assisted tools. The cases of
+the review predate this evaluation and were not changed; the probes were written
+with knowledge of the corrected code. \sha{bd0fe74d3} was measured on another day than
+the ten builds of \autoref{sec:correctness}, but with three of them as controls,
+whose results did not change. The budget measurements of
+\autoref{fig:pr-evaluation}c and~d and
+Tables~\ref{tab:pr-designs} and~\ref{tab:pr-reach} used newer packages than the
+rest, because the shared checkout was updated in between
+(\autoref{app:dependencies}). The experiments compare decisions, never
+times, so the load of the machine (1-minute averages of 16 to 58 for the main runs) does not
+affect them. A stack overflow, however, depends on the size of the stack:
+the numbers of declarations at which \sha{502bc0524} overflows hold for the default stack
+of Node.js~25.9.0.
+
+\paragraph{External validity.} The real-code comparison cannot detect a failure of
+the corrections, as \autoref{sec:pr-real} explains. Corpora of application code,
+with function bodies and class fields, would be needed. The suite's recall
+describes 41 chosen cases; one more detected case is no estimate of an
+improvement in practice.
+
+\paragraph{Conclusion validity.} The absence of failures in 15 cases and 53 tests
+is not a proof of correctness. The probes found six wrong decisions within 12
+attempts, so further ones should be expected. The termination argument rests on an unproven assumption about types without a symbol.
+
+\paragraph{Status.} The corrections had not been reviewed when the pull request was
+last observed, at 07:33:04~UTC on 2026-12-23: the four review threads were still open, and three of them were
+marked as outdated because the code they refer to had changed. The pull request was
+open, under review and not merged.

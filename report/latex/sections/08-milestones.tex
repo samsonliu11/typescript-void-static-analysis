@@ -6,9 +6,11 @@ The implementation was built in five commits on 2026-12-19, each tagged
 (\autoref{tab:milestones}, \autoref{fig:timeline}b,
 \file{evidence/implementation/milestones.json}). Each commit has the
 baseline or the previous milestone as its only parent. The pull request
-contains the five commits unchanged. Its base on GitHub,
-\sha{923f34778}, is a later upstream commit; the merge base of the head and
-upstream is the baseline \cBaseline{}. The tags exist only in the fork:
+contains the five commits unchanged, followed by the seven corrections of
+\autoref{tab:pr-commits}. Its base on GitHub,
+\sha{923f34778}, is a later upstream commit; until \code{main} was merged
+(\autoref{sec:ci-newest}), the merge base of the head and upstream was the baseline
+\cBaseline{}. The tags exist only in the fork:
 they are the author's labels, not upstream releases.
 
 \begin{table}[htbp]
@@ -90,7 +92,7 @@ at \ms{v1.2.0}, and on \code{trailing-with-bodies} 92.8~ms instead of
 438.5~ms (\autoref{sec:experiments}).
 
 \subsection{\texorpdfstring{\ms{v2.0.0}}{v2.0.0}: type information optional}
-The last milestone, the head of \pr{13433}, makes type information optional
+The last milestone, the head of \pr{13433} when it was reviewed, makes type information optional
 again. Without a program, type arguments and defaults are not checked and
 every other check works as in the baseline. With the deprecated option set
 to \code{false} or a list, the rule behaves as the baseline did. The rule

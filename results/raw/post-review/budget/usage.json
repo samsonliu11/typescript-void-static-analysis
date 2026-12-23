@@ -1,0 +1,56 @@
+{
+ "suite": {
+  "analyses": 87,
+  "cutOffs": 0,
+  "expandedTypes": 0,
+  "functionFields": 0,
+  "inferredReturnTypes": 0,
+  "mostPerDeclaration": 0,
+  "visitedPairs": 0
+ },
+ "sources": {
+  "analyses": 3,
+  "cutOffs": 0,
+  "expandedTypes": 0,
+  "functionFields": 0,
+  "inferredReturnTypes": 0,
+  "mostPerDeclaration": 0,
+  "visitedPairs": 0
+ },
+ "libs": {
+  "analyses": 6,
+  "cutOffs": 0,
+  "expandedTypes": 0,
+  "functionFields": 0,
+  "inferredReturnTypes": 0,
+  "mostPerDeclaration": 0,
+  "visitedPairs": 0
+ },
+ "packages": {
+  "analyses": 41,
+  "cutOffs": 0,
+  "expandedTypes": 0,
+  "functionFields": 0,
+  "inferredReturnTypes": 0,
+  "mostPerDeclaration": 0,
+  "visitedPairs": 0
+ },
+ "tests": {
+  "analyses": 285,
+  "cutOffs": 0,
+  "expandedTypes": 5,
+  "functionFields": 0,
+  "inferredReturnTypes": 11,
+  "mostPerDeclaration": 1,
+  "visitedPairs": 34
+ },
+ "probes": {
+  "analyses": 12,
+  "cutOffs": 1,
+  "expandedTypes": 205,
+  "functionFields": 2,
+  "inferredReturnTypes": 4,
+  "mostPerDeclaration": 50,
+  "visitedPairs": 319
+ }
+}

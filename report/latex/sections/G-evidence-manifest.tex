@@ -3,9 +3,9 @@
 
 All claims of this report rest on files in the repository.
 \file{SHA256SUMS} lists the checksum of every file. GitHub data was fetched with
-the read-only API; nothing was posted. It is saved unchanged, except that e-mail
-addresses of other people and one unrelated session link are redacted in three
-timelines (\file{evidence/README.md}).
+the read-only API; nothing was posted. It is saved unchanged, except that
+personal e-mail addresses and one unrelated session link are redacted in four files
+(\file{evidence/README.md}).
 
 {\small
 \begin{longtable}{@{}L{0.44}L{0.36}L{0.20}@{}}
@@ -26,14 +26,19 @@ Path & Content & Used in\\
 \file{evidence/github/raw/ci-logs} & logs of 20 of the 29 CI jobs & \autoref{sec:ci}\\
 \file{evidence/github/raw/review-snapshot-2026-12-20T18-11Z} & the review of \pr{13433}, its comments and threads & \autoref{sec:review}\\
 \file{evidence/github/raw/status-recheck} & state, labels, threads and timeline of \pr{13433}; 2026-12-23T02:10:53Z & \autoref{sec:status}\\
+\file{evidence/github/raw/post-review-2026-12-23} & pull request, reviews, threads and check runs of both heads, CI run 51253326205 and 19 job logs; 2026-12-23T05:18:53Z & \autoref{sec:ci-timeline}, \autoref{sec:ci-updated}\\
 \file{evidence/github/raw/typescript} & TypeScript issues, pull request 27522, releases & \autoref{sec:history-ts}\\
 \file{evidence/baseline} & commits that changed the rule upstream & \autoref{sec:history}\\
-\file{evidence/implementation} & the five milestones: commits, tags, diffs & \autoref{sec:milestones}\\
+\file{evidence/implementation} & the five milestones: commits, tags, diffs; the seven correction commits and their patch & \autoref{sec:milestones}, \autoref{sec:pr-versions}\\
+\file{evidence/github/raw/new-head-2026-12-23} & the same for the head \sha{e7d9df92c}, without job logs; 2026-12-23T07:33:04Z & \autoref{sec:ci-newest}\\
+\file{evidence/implementation/later-commits.json} & the two commits after \sha{bd0fe74d3} and the unchanged files & \autoref{sec:ci-newest}\\
+\file{evidence/implementation/author-checks} & the author's own checks of the corrections: new tests, four environments, whole suite, mutants, budget & \autoref{sec:pr-tests}\\
 \file{evidence/validation} & logs of the validation of this repository & \autoref{app:reproduction}\\
 \file{experiments/regression} & correctness cases, patches, defect descriptions & \autoref{sec:correctness}\\
 \file{experiments/datasets} & test files of the rule, ground truth and witnesses of the corpora, probe programs & \autoref{sec:correctness}, \autoref{sec:realworld}\\
 \file{results/raw/correctness} & outcomes per case and build; logs of the corrections & \autoref{sec:correctness}\\
 \file{results/raw/review} & reproduction of the review's findings & \autoref{sec:review}\\
+\file{results/raw/post-review} & cases, corpora, review cases, probes and budget measurements for \sha{bd0fe74d3}, with controls & \autoref{sec:postreview}\\
 \file{results/raw/realworld} & occurrences and reports per corpus; witnesses & \autoref{sec:realworld}\\
 \file{results/raw/benchmarks} & every timed sample, machine state, memory runs & \autoref{sec:performance}, \autoref{sec:experiments}\\
 \file{results/raw/backends} & test results per parser backend & \autoref{sec:exp-backends}\\

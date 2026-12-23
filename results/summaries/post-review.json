@@ -1,0 +1,1672 @@
+{
+ "suite": {
+  "cases": 97,
+  "ambiguous": 4,
+  "results": {
+   "baseline typed": {
+    "TP": 13,
+    "FP": 11,
+    "TN": 37,
+    "FN": 27,
+    "precision": 0.542,
+    "recall": 0.325,
+    "missed": [
+     "B1",
+     "B2",
+     "B3",
+     "B4",
+     "B5",
+     "B6",
+     "B7",
+     "B8",
+     "B9",
+     "B10",
+     "C2",
+     "C3",
+     "C6",
+     "C8",
+     "C11",
+     "C13",
+     "C15",
+     "F1",
+     "F2",
+     "G2",
+     "G4",
+     "G6",
+     "H1",
+     "H8",
+     "H9",
+     "K7",
+     "L1"
+    ],
+    "false": [
+     "A7",
+     "A9",
+     "A10",
+     "A12",
+     "C12",
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D6",
+     "L3"
+    ],
+    "ambiguousReported": [
+     "G8"
+    ],
+    "notRun": 5
+   },
+   "baseline untyped": {
+    "TP": 8,
+    "FP": 16,
+    "TN": 64,
+    "FN": 0,
+    "precision": 0.333,
+    "recall": 1.0,
+    "missed": [],
+    "false": [
+     "A7",
+     "A9",
+     "A10",
+     "A12",
+     "C4",
+     "C5",
+     "C12",
+     "C19",
+     "C16",
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D6",
+     "H7",
+     "L3"
+    ],
+    "ambiguousReported": [
+     "G8"
+    ],
+    "notRun": 5
+   },
+   "v2.0.0 typed": {
+    "TP": 33,
+    "FP": 0,
+    "TN": 52,
+    "FN": 8,
+    "precision": 1.0,
+    "recall": 0.805,
+    "missed": [
+     "C4",
+     "C5",
+     "C6",
+     "C8",
+     "C15",
+     "C19",
+     "H7",
+     "H8"
+    ],
+    "false": [],
+    "ambiguousReported": [
+     "G9",
+     "G10"
+    ],
+    "notRun": 0
+   },
+   "v2.0.0 untyped": {
+    "TP": 8,
+    "FP": 0,
+    "TN": 85,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "missed": [],
+    "false": [],
+    "ambiguousReported": [],
+    "notRun": 0
+   },
+   "v2.0.0-allfixes typed": {
+    "TP": 39,
+    "FP": 0,
+    "TN": 52,
+    "FN": 2,
+    "precision": 1.0,
+    "recall": 0.951,
+    "missed": [
+     "C8",
+     "H7"
+    ],
+    "false": [],
+    "ambiguousReported": [
+     "G9",
+     "G10"
+    ],
+    "notRun": 0
+   },
+   "v2.0.0-allfixes untyped": {
+    "TP": 8,
+    "FP": 0,
+    "TN": 85,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "missed": [],
+    "false": [],
+    "ambiguousReported": [],
+    "notRun": 0
+   },
+   "bd0fe74d3 typed": {
+    "TP": 34,
+    "FP": 0,
+    "TN": 52,
+    "FN": 7,
+    "precision": 1.0,
+    "recall": 0.829,
+    "missed": [
+     "C4",
+     "C5",
+     "C6",
+     "C8",
+     "C15",
+     "C19",
+     "H7"
+    ],
+    "false": [],
+    "ambiguousReported": [
+     "G9",
+     "G10"
+    ],
+    "notRun": 0
+   },
+   "bd0fe74d3 untyped": {
+    "TP": 8,
+    "FP": 0,
+    "TN": 85,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "missed": [],
+    "false": [],
+    "ambiguousReported": [],
+    "notRun": 0
+   }
+  },
+  "changedFromReviewed": [
+   {
+    "id": "H8",
+    "title": "new of a class with a constructor, T only data (Section 11.4)",
+    "mode": "typed",
+    "before": [],
+    "after": [
+     "5:21 invalidVoidForTypeParameter"
+    ]
+   }
+  ]
+ },
+ "tupleRest": {
+  "shapes": 18,
+  "differFromReviewed": []
+ },
+ "review": {
+  "cases": 15,
+  "disagree": {
+   "baseline": [
+    "R1c",
+    "R2a",
+    "R2b",
+    "R3e"
+   ],
+   "v2.0.0": [
+    "R1a",
+    "R1b",
+    "R2a",
+    "R3a",
+    "R3c",
+    "R4a",
+    "R5a"
+   ],
+   "bd0fe74d3": []
+  },
+  "didNotFinish": {
+   "baseline": [],
+   "v2.0.0": [
+    "R5a"
+   ],
+   "bd0fe74d3": []
+  },
+  "perCase": {
+   "R1a": {
+    "finding": "RV1",
+    "rule": "no-unnecessary-type-arguments",
+    "expect": "no report",
+    "description": "typeof import() instantiation expression",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report with fix",
+      "agrees": false,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R1b": {
+    "finding": "RV1",
+    "rule": "no-unnecessary-type-arguments",
+    "expect": "no report",
+    "description": "typeof import() with a qualified name",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report with fix",
+      "agrees": false,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R1c": {
+    "finding": "RV1",
+    "rule": "no-unnecessary-type-arguments",
+    "expect": "report with fix",
+    "description": "control: import() type reference with a default type argument",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": false,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report with fix",
+      "agrees": true,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "report with fix",
+      "agrees": true,
+      "reports": 1
+     }
+    }
+   },
+   "R1d": {
+    "finding": "RV1",
+    "rule": "no-unnecessary-type-arguments",
+    "expect": "no report",
+    "description": "control: typeof instantiation expression of an imported function",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R2a": {
+    "finding": "RV2",
+    "rule": "no-invalid-void-type",
+    "expect": "report",
+    "description": "new with an explicit constructor (T in a non-last parameter)",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": false,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "no report",
+      "agrees": false,
+      "reports": 0
+     },
+     "bd0fe74d3": {
+      "outcome": "report",
+      "agrees": true,
+      "reports": 1
+     }
+    }
+   },
+   "R2b": {
+    "finding": "RV2",
+    "rule": "no-invalid-void-type",
+    "expect": "report",
+    "description": "control: new with the implicit constructor",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": false,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report",
+      "agrees": true,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "report",
+      "agrees": true,
+      "reports": 1
+     }
+    }
+   },
+   "R3a": {
+    "finding": "RV3",
+    "rule": "no-invalid-void-type",
+    "expect": "no report",
+    "description": "arrow-function field returning T",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report",
+      "agrees": false,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R3b": {
+    "finding": "RV3",
+    "rule": "no-invalid-void-type",
+    "expect": "no report",
+    "description": "control: method returning T",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R3c": {
+    "finding": "RV3",
+    "rule": "no-invalid-void-type",
+    "expect": "no report",
+    "description": "arrow-function field with T as its only parameter",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report",
+      "agrees": false,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R3d": {
+    "finding": "RV3",
+    "rule": "no-invalid-void-type",
+    "expect": "no report",
+    "description": "control: method with T as its only parameter",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R3e": {
+    "finding": "RV3",
+    "rule": "no-invalid-void-type",
+    "expect": "report",
+    "description": "control: data field initialized without a function",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": false,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report",
+      "agrees": true,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "report",
+      "agrees": true,
+      "reports": 1
+     }
+    }
+   },
+   "R4a": {
+    "finding": "RV4",
+    "rule": "no-invalid-void-type",
+    "expect": "no report",
+    "description": "inferred return type: T | null first in a non-last parameter, then returned",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "report",
+      "agrees": false,
+      "reports": 1
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R4b": {
+    "finding": "RV4",
+    "rule": "no-invalid-void-type",
+    "expect": "no report",
+    "description": "control: the same members in the reverse order",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R5a": {
+    "finding": "RV5",
+    "rule": "no-invalid-void-type",
+    "expect": "terminates",
+    "description": "inferred return type: recursive inline mapped type",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "stack overflow",
+      "agrees": false,
+      "reports": null
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   },
+   "R5b": {
+    "finding": "RV5",
+    "rule": "no-invalid-void-type",
+    "expect": "no report",
+    "description": "control: finite inline nesting, 60 levels, T in the innermost property",
+    "builds": {
+     "baseline": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "v2.0.0": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     },
+     "bd0fe74d3": {
+      "outcome": "no report",
+      "agrees": true,
+      "reports": 0
+     }
+    }
+   }
+  }
+ },
+ "probes": [
+  {
+   "id": "P1",
+   "kind": "correction",
+   "finding": "RV2",
+   "expect": "report",
+   "description": "new of a class that inherits its constructor",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "accept",
+    "bd0fe74d3": "report"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "baseline",
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "P2",
+   "kind": "correction",
+   "finding": "RV2",
+   "expect": "accept",
+   "description": "new of a class with a constructor and a method returning T",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": []
+  },
+  {
+   "id": "P3",
+   "kind": "limit",
+   "finding": "RV2",
+   "expect": "report",
+   "description": "new of a class expression held by a variable",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "baseline",
+    "v2.0.0",
+    "bd0fe74d3"
+   ]
+  },
+  {
+   "id": "P4",
+   "kind": "correction",
+   "finding": "RV3",
+   "expect": "accept",
+   "description": "field initialized with a function expression",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "P5",
+   "kind": "correction",
+   "finding": "RV3",
+   "expect": "accept",
+   "description": "field initialized with an arrow function, inferred return type",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "P6",
+   "kind": "limit",
+   "finding": "RV3",
+   "expect": "accept",
+   "description": "field initialized with an arrow function in parentheses",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "report",
+    "bd0fe74d3": "report"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "v2.0.0",
+    "bd0fe74d3"
+   ]
+  },
+  {
+   "id": "P7",
+   "kind": "limit",
+   "finding": "RV3",
+   "expect": "accept",
+   "description": "field initialized with an arrow function passed through a call",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "report",
+    "bd0fe74d3": "report"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "v2.0.0",
+    "bd0fe74d3"
+   ]
+  },
+  {
+   "id": "P8",
+   "kind": "limit",
+   "finding": "RV3",
+   "expect": "accept",
+   "description": "field initialized with an object holding an arrow function",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "report",
+    "bd0fe74d3": "report"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "v2.0.0",
+    "bd0fe74d3"
+   ]
+  },
+  {
+   "id": "P9",
+   "kind": "limit",
+   "finding": "RV3",
+   "expect": "accept",
+   "description": "field initialized with an arrow function and a type assertion",
+   "outcomes": {
+    "baseline": "accept",
+    "v2.0.0": "report",
+    "bd0fe74d3": "report"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "v2.0.0",
+    "bd0fe74d3"
+   ]
+  },
+  {
+   "id": "P10",
+   "kind": "correction",
+   "finding": "RV4",
+   "expect": "accept",
+   "description": "same type first as an element, then as a return type",
+   "outcomes": {
+    "baseline": "report",
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "baseline",
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "P11",
+   "kind": "correction",
+   "finding": "RV5",
+   "expect": "report",
+   "description": "50 inferred types from one declaration, T only in a required parameter",
+   "outcomes": {
+    "baseline": "report",
+    "v2.0.0": "report",
+    "bd0fe74d3": "report"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": []
+  },
+  {
+   "id": "P12",
+   "kind": "limit",
+   "finding": "RV5",
+   "expect": "report",
+   "description": "51 inferred types from one declaration, T only in a required parameter",
+   "outcomes": {
+    "baseline": "report",
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept"
+   },
+   "compilerDiagnostics": 0,
+   "wrong": [
+    "bd0fe74d3"
+   ]
+  }
+ ],
+ "realWorld": {
+  "occurrences": 1377,
+  "corpora": {
+   "sources": {
+    "linted": 976,
+    "stored": 4,
+    "occurrences": 4,
+    "unitsThatDiffer": 0
+   },
+   "libs": {
+    "linted": 158,
+    "stored": 23,
+    "occurrences": 346,
+    "unitsThatDiffer": 0
+   },
+   "packages": {
+    "linted": 1374,
+    "stored": 210,
+    "occurrences": 1027,
+    "unitsThatDiffer": 0
+   }
+  },
+  "results": {
+   "baseline": {
+    "TP": 0,
+    "FP": 0,
+    "TN": 1316,
+    "FN": 58,
+    "precision": null,
+    "recall": 0.0,
+    "ambiguous": 3
+   },
+   "v2.0.0": {
+    "TP": 58,
+    "FP": 0,
+    "TN": 1316,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "ambiguous": 3
+   },
+   "v2.0.0-allfixes": {
+    "TP": 58,
+    "FP": 0,
+    "TN": 1316,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "ambiguous": 3
+   },
+   "bd0fe74d3": {
+    "TP": 58,
+    "FP": 0,
+    "TN": 1316,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "ambiguous": 3
+   }
+  },
+  "sites": {
+   "TSTypeReference": 1371,
+   "TSTypeParameter": 6
+  },
+  "files": 223,
+  "tests": {
+   "linted": 574,
+   "stored": 504,
+   "storedBefore": 543,
+   "common": 504,
+   "notStoredNow": 39,
+   "unitsThatDiffer": 0
+  }
+ },
+ "budget": {
+  "usage": {
+   "suite": {
+    "analyses": 87,
+    "cutOffs": 0,
+    "expandedTypes": 0,
+    "functionFields": 0,
+    "inferredReturnTypes": 0,
+    "mostPerDeclaration": 0,
+    "visitedPairs": 0
+   },
+   "sources": {
+    "analyses": 3,
+    "cutOffs": 0,
+    "expandedTypes": 0,
+    "functionFields": 0,
+    "inferredReturnTypes": 0,
+    "mostPerDeclaration": 0,
+    "visitedPairs": 0
+   },
+   "libs": {
+    "analyses": 6,
+    "cutOffs": 0,
+    "expandedTypes": 0,
+    "functionFields": 0,
+    "inferredReturnTypes": 0,
+    "mostPerDeclaration": 0,
+    "visitedPairs": 0
+   },
+   "packages": {
+    "analyses": 41,
+    "cutOffs": 0,
+    "expandedTypes": 0,
+    "functionFields": 0,
+    "inferredReturnTypes": 0,
+    "mostPerDeclaration": 0,
+    "visitedPairs": 0
+   },
+   "tests": {
+    "analyses": 285,
+    "cutOffs": 0,
+    "expandedTypes": 5,
+    "functionFields": 0,
+    "inferredReturnTypes": 11,
+    "mostPerDeclaration": 1,
+    "visitedPairs": 34
+   },
+   "probes": {
+    "analyses": 12,
+    "cutOffs": 1,
+    "expandedTypes": 205,
+    "functionFields": 2,
+    "inferredReturnTypes": 4,
+    "mostPerDeclaration": 50,
+    "visitedPairs": 319
+   }
+  },
+  "boundary": {
+   "v2.0.0": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "report"
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "report"
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "report"
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "stack overflow"
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "stack overflow"
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "stack overflow"
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "stack overflow"
+    }
+   ],
+   "10": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report",
+     "expandedTypes": 3,
+     "mostPerDeclaration": 1,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "accept",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "accept",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 39
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "accept",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 40
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "accept",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 41
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "accept",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 90
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "accept",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 190
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "accept",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 191
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report",
+     "expandedTypes": 3,
+     "mostPerDeclaration": 1,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report",
+     "expandedTypes": 12,
+     "mostPerDeclaration": 10,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "accept",
+     "expandedTypes": 10,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "accept",
+     "expandedTypes": 10,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "accept",
+     "expandedTypes": 10,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "accept",
+     "expandedTypes": 10,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "accept",
+     "expandedTypes": 10,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "accept",
+     "expandedTypes": 20,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "accept",
+     "expandedTypes": 100,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "accept",
+     "expandedTypes": 400,
+     "mostPerDeclaration": 10,
+     "cutOffs": 1
+    }
+   ],
+   "50": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report",
+     "expandedTypes": 3,
+     "mostPerDeclaration": 1,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "report",
+     "expandedTypes": 23,
+     "mostPerDeclaration": 11,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "report",
+     "expandedTypes": 99,
+     "mostPerDeclaration": 49,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "report",
+     "expandedTypes": 101,
+     "mostPerDeclaration": 50,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "accept",
+     "expandedTypes": 101,
+     "mostPerDeclaration": 50,
+     "cutOffs": 1
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "accept",
+     "expandedTypes": 101,
+     "mostPerDeclaration": 50,
+     "cutOffs": 50
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "accept",
+     "expandedTypes": 101,
+     "mostPerDeclaration": 50,
+     "cutOffs": 150
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "accept",
+     "expandedTypes": 101,
+     "mostPerDeclaration": 50,
+     "cutOffs": 151
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report",
+     "expandedTypes": 3,
+     "mostPerDeclaration": 1,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report",
+     "expandedTypes": 12,
+     "mostPerDeclaration": 10,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "report",
+     "expandedTypes": 13,
+     "mostPerDeclaration": 11,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "report",
+     "expandedTypes": 51,
+     "mostPerDeclaration": 49,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "report",
+     "expandedTypes": 52,
+     "mostPerDeclaration": 50,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "accept",
+     "expandedTypes": 50,
+     "mostPerDeclaration": 50,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "accept",
+     "expandedTypes": 50,
+     "mostPerDeclaration": 50,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "accept",
+     "expandedTypes": 100,
+     "mostPerDeclaration": 50,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "accept",
+     "expandedTypes": 500,
+     "mostPerDeclaration": 50,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "accept",
+     "expandedTypes": 2000,
+     "mostPerDeclaration": 50,
+     "cutOffs": 1
+    }
+   ],
+   "200": [
+    {
+     "shape": "side by side",
+     "n": 1,
+     "outcome": "report",
+     "expandedTypes": 3,
+     "mostPerDeclaration": 1,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 10,
+     "outcome": "report",
+     "expandedTypes": 21,
+     "mostPerDeclaration": 10,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 11,
+     "outcome": "report",
+     "expandedTypes": 23,
+     "mostPerDeclaration": 11,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 49,
+     "outcome": "report",
+     "expandedTypes": 99,
+     "mostPerDeclaration": 49,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 50,
+     "outcome": "report",
+     "expandedTypes": 101,
+     "mostPerDeclaration": 50,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 51,
+     "outcome": "report",
+     "expandedTypes": 103,
+     "mostPerDeclaration": 51,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 100,
+     "outcome": "report",
+     "expandedTypes": 201,
+     "mostPerDeclaration": 100,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 200,
+     "outcome": "report",
+     "expandedTypes": 401,
+     "mostPerDeclaration": 200,
+     "cutOffs": 0
+    },
+    {
+     "shape": "side by side",
+     "n": 201,
+     "outcome": "accept",
+     "expandedTypes": 401,
+     "mostPerDeclaration": 200,
+     "cutOffs": 1
+    },
+    {
+     "shape": "nested",
+     "n": 1,
+     "outcome": "report",
+     "expandedTypes": 3,
+     "mostPerDeclaration": 1,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 10,
+     "outcome": "report",
+     "expandedTypes": 12,
+     "mostPerDeclaration": 10,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 11,
+     "outcome": "report",
+     "expandedTypes": 13,
+     "mostPerDeclaration": 11,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 49,
+     "outcome": "report",
+     "expandedTypes": 51,
+     "mostPerDeclaration": 49,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 50,
+     "outcome": "report",
+     "expandedTypes": 52,
+     "mostPerDeclaration": 50,
+     "cutOffs": 0
+    },
+    {
+     "shape": "nested",
+     "n": 51,
+     "outcome": "report",
+     "expandedTypes": 53,
+     "mostPerDeclaration": 51,
+     "cutOffs": 0
+    },
+    {
+     "shape": "endless",
+     "n": 1,
+     "outcome": "accept",
+     "expandedTypes": 200,
+     "mostPerDeclaration": 200,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 2,
+     "outcome": "accept",
+     "expandedTypes": 400,
+     "mostPerDeclaration": 200,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 10,
+     "outcome": "accept",
+     "expandedTypes": 2000,
+     "mostPerDeclaration": 200,
+     "cutOffs": 1
+    },
+    {
+     "shape": "endless",
+     "n": 40,
+     "outcome": "accept",
+     "expandedTypes": 8000,
+     "mostPerDeclaration": 200,
+     "cutOffs": 1
+    }
+   ]
+  }
+ },
+ "designs": [
+  {
+   "id": "O1",
+   "description": "one last: { p: wrap(wrap(one)), q: one }",
+   "expect": "report",
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "accept",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   },
+   "wrong": [
+    "83ae94a0b"
+   ]
+  },
+  {
+   "id": "O2",
+   "description": "one first: { q: one, p: wrap(wrap(one)) }",
+   "expect": "report",
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "report",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   },
+   "wrong": []
+  },
+  {
+   "id": "N2",
+   "description": "two types nested",
+   "expect": "report",
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "report",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   },
+   "wrong": []
+  },
+  {
+   "id": "N3",
+   "description": "three types nested",
+   "expect": "report",
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "accept",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   },
+   "wrong": [
+    "83ae94a0b"
+   ]
+  },
+  {
+   "id": "N50",
+   "description": "50 types nested",
+   "expect": "report",
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "accept",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   },
+   "wrong": [
+    "83ae94a0b"
+   ]
+  },
+  {
+   "id": "E1",
+   "description": "endless, 1 declaration in a ring",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "E2",
+   "description": "endless, 2 declarations in a ring",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "E10",
+   "description": "endless, 10 declarations in a ring",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "E20",
+   "description": "endless, 20 declarations in a ring",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "E40",
+   "description": "endless, 40 declarations in a ring",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "E80",
+   "description": "endless, 80 declarations in a ring",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "stack overflow",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0",
+    "502bc0524"
+   ]
+  },
+  {
+   "id": "E160",
+   "description": "endless, 160 declarations in a ring",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "stack overflow",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0",
+    "502bc0524"
+   ]
+  },
+  {
+   "id": "A10",
+   "description": "endless, through 10 levels of arrays",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0"
+   ]
+  },
+  {
+   "id": "A40",
+   "description": "endless, through 40 levels of arrays",
+   "expect": "ends",
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "stack overflow",
+    "bd0fe74d3": "accept"
+   },
+   "wrong": [
+    "v2.0.0",
+    "502bc0524"
+   ]
+  }
+ ]
+}

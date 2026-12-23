@@ -1,8 +1,9 @@
 \section{Architecture of the implementation}
 \label{sec:architecture}
 
-This section describes the code of \pr{13433} at its head,
-\ms{v2.0.0} (\forkcommit{\shaVE}{7e62194e0}). Relative to the baseline
+This section describes the code of \pr{13433} at the reviewed commit,
+\ms{v2.0.0} (\forkcommit{\shaVE}{7e62194e0}); \autoref{sec:postreview} describes what
+changed after the review. Relative to the baseline
 \cBaseline{}, the pull request changes 19 files, with 4,768 lines added and
 770 removed (\file{evidence/github/raw/pr-13433.json}). Most of the added
 lines are tests: the rule's test file grows by 3,149 changed lines.
@@ -133,7 +134,7 @@ types and type parameters declared by JSDoc \code{@template} tags. For calls
 it uses the declaration of the resolved signature, which is how the
 upstream function worked. Defect D2 (\autoref{sec:d2}) and review finding RV1
 (\autoref{sec:review}) are both in this shared code, so they affect both
-rules.
+rules. Both were corrected after the review (\autoref{sec:pr-causes}).
 
 \subsection{From the AST to a decision}
 \label{sec:arch-flow}

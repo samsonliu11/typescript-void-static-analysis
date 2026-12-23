@@ -26,6 +26,10 @@ v2.0.0-restfix void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 tup
 v2.0.0-ctorfix void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 constructor-type-parameters/proposed-fix.patch
 v2.0.0-usesitefix void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 use-site-omission/proposed-fix.patch
 v2.0.0-allfixes void-analysis-v2.0.0 7e62194e0f5b3c62c510092b26286acbb96424b5 all-corrections/proposed-fix.patch
+83ae94a0b 83ae94a0b2eb8d5b4ece062a0e502606aa52e63f 83ae94a0b2eb8d5b4ece062a0e502606aa52e63f -
+502bc0524 502bc05242d1c28b81391f14f55620294b7dbb06 502bc05242d1c28b81391f14f55620294b7dbb06 -
+bd0fe74d3 bd0fe74d384b0e442db65960668aa57712aaf880 bd0fe74d384b0e442db65960668aa57712aaf880 -
+bd0fe74d3-budget bd0fe74d384b0e442db65960668aa57712aaf880 bd0fe74d384b0e442db65960668aa57712aaf880 budget-counters.patch
 '
 
 wanted=("$@")

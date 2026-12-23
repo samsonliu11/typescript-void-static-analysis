@@ -53,8 +53,9 @@ checkout (set `TSESLINT_REPO`).
 ## Reproducible output
 
 `latexmkrc` and `build-figures.sh` set `SOURCE_DATE_EPOCH`, so two builds with
-the same TeX installation give the same bytes; this was checked with a build
-from scratch in another directory. On the machine used, the figures take about
+the same TeX installation give the same report; this was checked with a build
+from scratch in another directory. The PDF files of the figures contain an
+identifier (`/ID`) that depends on the directory; everything else in them is the same. On the machine used, the figures take about
 40 seconds and `latexmk` about two minutes of processor time.
 
 ## Checking the repository

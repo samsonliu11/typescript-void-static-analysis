@@ -1,0 +1,1177 @@
+diff --git a/packages/eslint-plugin/docs/rules/no-invalid-void-type.mdx b/packages/eslint-plugin/docs/rules/no-invalid-void-type.mdx
+index a0235b2b6..aeabf10d6 100644
+--- a/packages/eslint-plugin/docs/rules/no-invalid-void-type.mdx
++++ b/packages/eslint-plugin/docs/rules/no-invalid-void-type.mdx
+@@ -36,6 +36,7 @@ The same check applies to `void` as a type parameter default, such as `<T = void
+ The rule also follows:
+ 
+ - Return types inferred from function bodies, such as `() => T` for `function createGetter<T>(value: T) { return () => value; }`
++- Fields initialized with functions, such as `get = (): T => this.value`, as it does methods
+ - The branch a conditional type takes when its checked type is `void`, such as the false branch of `T extends string ? () => T : T`
+ - Type parameters declared with JSDoc `@template` tags in JavaScript files
+ - Type arguments of `typeof` queries and `import()` types, such as `typeof make<void>`
+diff --git a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
+index 5c820bfec..d12a058ac 100644
+--- a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
++++ b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
+@@ -23,7 +23,8 @@ export interface TypeParameterUses {
+   readonly meaningful: boolean;
+   /**
+    * The type parameters it is passed on to, as a type argument or a type
+-   * parameter default. `undefined` stands for one that can't be resolved.
++   * parameter default. `undefined` stands for one that can't be resolved, or
++   * for types left unexpanded.
+    */
+   readonly passedTo: ReadonlySet<ts.Symbol | undefined>;
+   /** Whether it is the type of a `this` parameter. */
+@@ -45,6 +46,13 @@ interface PassedOn {
+   readonly getTypeParameter: () => ts.Symbol | undefined;
+ }
+ 
++/**
++ * How many types from one declaration `visitNestedTypes` expands for a type
++ * parameter: enough for a declaration instantiated dozens of times, few enough
++ * that types which expand without end take little time.
++ */
++const expansionsPerDeclaration = 50;
++
+ /**
+  * Once `void` is meaningful for a type parameter, nothing else about how it
+  * is used matters, so all such type parameters share one result.
+@@ -71,6 +79,9 @@ export function getTypeParameterUses(
+   // Inferring a return type has the checker check the function's body, so
+   // it waits until the syntax of every declaration turns out not to be enough.
+   const inferredReturnTypes: ts.SignatureDeclaration[] = [];
++  const passedOnPositions = new Map<ts.Symbol | undefined, PassedOn>();
++  // The types from each declaration that `visitNestedTypes` has expanded.
++  const expanded = new Map<ts.Symbol | ts.Type, Set<ts.Type>>();
+ 
+   /** Records a use, and returns whether to stop looking. */
+   function use(position: Position): boolean {
+@@ -175,9 +186,23 @@ export function getTypeParameterUses(
+       ts.isPropertySignature(node) ||
+       ts.isMappedTypeNode(node)
+     ) {
+-      // Initializers and mapped type keys aren't uses of a type.
+       const type = node.type ?? getJSDocType(node);
+-      return type != null && visit(type, nested);
++      if (type) {
++        return visit(type, nested);
++      }
++
++      // A field initialized with a function, such as
++      // `get = (): T => this.value`, is used as a method is. Other
++      // initializers and mapped type keys aren't uses of a type.
++      const initializer = ts.isPropertyDeclaration(node)
++        ? node.initializer
++        : undefined;
++      return (
++        initializer != null &&
++        (ts.isArrowFunction(initializer) ||
++          ts.isFunctionExpression(initializer)) &&
++        visitSignature(initializer)
++      );
+     }
+ 
+     return (
+@@ -307,119 +332,161 @@ export function getTypeParameterUses(
+     return node.typeParameters?.some(child => visit(child, 'other')) ?? false;
+   }
+ 
++  /**
++   * Looks for the type parameter in the return type the checker inferred for a
++   * function, the way `visit` does in a type node. The types to visit wait in a
++   * queue, as they can be nested deeper than recursion can go.
++   */
+   function visitInferredReturnType(node: ts.SignatureDeclaration): boolean {
++    const queue: [ts.Type, Position][] = [];
++    // The checker reuses types such as `T | null`, which can be used in a
++    // parameter and in a return type alike, so each position is visited.
++    const visited = new Map<ts.Type, Set<Position>>();
++
++    function enqueue(type: ts.Type, position: Position): void {
++      let positions = visited.get(type);
++      if (!positions) {
++        positions = new Set();
++        visited.set(type, positions);
++      }
++      if (!positions.has(position)) {
++        positions.add(position);
++        queue.push([type, position]);
++      }
++    }
++
+     const signature = checker.getSignatureFromDeclaration(node);
+-    return (
+-      signature != null &&
+-      visitType(
+-        checker.getReturnTypeOfSignature(signature),
+-        'return',
+-        new Set(),
+-      )
+-    );
++    if (signature) {
++      enqueue(checker.getReturnTypeOfSignature(signature), 'return');
++    }
++
++    for (const [type, position] of queue) {
++      if (type !== typeParameterType) {
++        visitNestedTypes(type, position, enqueue);
++      } else if (use(position)) {
++        return true;
++      }
++    }
++    return false;
+   }
+ 
+   /**
+-   * Looks for the type parameter in a type the checker inferred, the way
+-   * `visit` does in a type node.
++   * Gets the position of a type passed on to a type parameter in an inferred
++   * type: one for each type parameter, so that `visitInferredReturnType` can
++   * tell them apart.
+    */
+-  function visitType(
+-    type: ts.Type,
+-    position: Position,
+-    visited: Set<ts.Type>,
+-  ): boolean {
+-    if (type === typeParameterType) {
+-      return use(position);
+-    }
+-
+-    if (visited.has(type)) {
+-      return false;
++  function passedOnTo(typeParameter: ts.Symbol | undefined): PassedOn {
++    let position = passedOnPositions.get(typeParameter);
++    if (!position) {
++      position = { getTypeParameter: () => typeParameter };
++      passedOnPositions.set(typeParameter, position);
+     }
+-    visited.add(type);
++    return position;
++  }
+ 
++  /** Visits the types that a type the checker inferred is made up of. */
++  function visitNestedTypes(
++    type: ts.Type,
++    position: Position,
++    visitNested: (type: ts.Type, position: Position) => void,
++  ): void {
+     const nested = position === 'return' ? 'return' : 'other';
+ 
+     if (tsutils.isUnionType(type)) {
+-      return type.types.some(part => visitType(part, position, visited));
++      for (const part of type.types) {
++        visitNested(part, position);
++      }
++      return;
+     }
+ 
+     if (tsutils.isIntersectionType(type)) {
+-      return type.types.some(part =>
+-        visitType(part, inIntersection(position), visited),
+-      );
++      for (const part of type.types) {
++        visitNested(part, inIntersection(position));
++      }
++      return;
+     }
+ 
+     const aliasDeclaration = type.aliasSymbol
+       ?.getDeclarations()
+       ?.find(isTypeAliasDeclarationLike);
+     if (aliasDeclaration && type.aliasTypeArguments) {
+-      return type.aliasTypeArguments.some((typeArgument, index) =>
+-        visitType(
++      const typeParameters = getDeclaredTypeParameters(aliasDeclaration);
++      for (const [index, typeArgument] of type.aliasTypeArguments.entries()) {
++        visitNested(
+           typeArgument,
+           position === 'return'
+             ? nested
+-            : {
+-                getTypeParameter: () =>
+-                  getSymbolOfTypeParameter(
+-                    getDeclaredTypeParameters(aliasDeclaration)?.[index],
+-                  ),
+-              },
+-          visited,
+-        ),
+-      );
++            : passedOnTo(getSymbolOfTypeParameter(typeParameters?.[index])),
++        );
++      }
++      return;
+     }
+ 
+     if (!tsutils.isObjectType(type)) {
+-      return false;
++      return;
+     }
+ 
+     if (checker.isArrayType(type) || checker.isTupleType(type)) {
+-      return checker
+-        .getTypeArguments(type)
+-        .some(element => visitType(element, 'element', visited));
++      for (const element of checker.getTypeArguments(type)) {
++        visitNested(element, 'element');
++      }
++      return;
+     }
+ 
+     if (tsutils.isTypeReference(type)) {
+       const typeArguments = checker.getTypeArguments(type);
+-      return (type.target.typeParameters ?? []).some((target, index) =>
+-        visitType(
++      for (const [index, target] of (
++        type.target.typeParameters ?? []
++      ).entries()) {
++        visitNested(
+           typeArguments[index],
+-          position === 'return'
+-            ? nested
+-            : { getTypeParameter: () => target.getSymbol() },
+-          visited,
+-        ),
+-      );
++          position === 'return' ? nested : passedOnTo(target.getSymbol()),
++        );
++      }
++      return;
++    }
++
++    // Instantiating a generic type can make new types without end, which
++    // `visited` can't tell apart: the property types of
++    // `{ inner: ReturnType<typeof nest<[X]>> }` for `nest<X>`, for one. Past
++    // a number of types from one declaration, how the others use the type
++    // parameter is unknown, as it is for a type parameter that can't be
++    // resolved. Counting types, not how deeply they are nested, gives the same
++    // result whatever order they are visited in.
++    const declaration = type.getSymbol() ?? type;
++    let types = expanded.get(declaration);
++    if (!types) {
++      types = new Set();
++      expanded.set(declaration, types);
++    }
++    if (types.size === expansionsPerDeclaration && !types.has(type)) {
++      passedTo.add(undefined);
++      return;
+     }
++    types.add(type);
+ 
+     for (const signature of [
+       ...type.getCallSignatures(),
+       ...type.getConstructSignatures(),
+     ]) {
++      visitNested(signature.getReturnType(), 'return');
++
+       const parameters = signature.getParameters();
+       const lastRequired = findLastIndex(
+         parameters,
+         parameter => !isOptionalParameterSymbol(parameter),
+       );
+-      if (
+-        visitType(signature.getReturnType(), 'return', visited) ||
+-        parameters.some((parameter, index) =>
+-          visitType(
+-            checker.getTypeOfSymbol(parameter),
+-            index === lastRequired ? 'parameter' : 'other',
+-            visited,
+-          ),
+-        )
+-      ) {
+-        return true;
++      for (const [index, parameter] of parameters.entries()) {
++        visitNested(
++          checker.getTypeOfSymbol(parameter),
++          index === lastRequired ? 'parameter' : 'other',
++        );
+       }
+     }
+ 
+-    return type
+-      .getProperties()
+-      .some(property =>
+-        visitType(checker.getTypeOfSymbol(property), nested, visited),
+-      );
++    for (const property of type.getProperties()) {
++      visitNested(checker.getTypeOfSymbol(property), nested);
++    }
+   }
+ 
+   /**
+diff --git a/packages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts b/packages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts
+index 4714685ea..b0aaa70a6 100644
+--- a/packages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts
++++ b/packages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts
+@@ -1,7 +1,9 @@
+ import type { TSESTree } from '@typescript-eslint/utils';
+-import type * as ts from 'typescript';
+ 
+ import { AST_NODE_TYPES } from '@typescript-eslint/utils';
++import * as ts from 'typescript';
++
++import type { TSNodeWithTypeArguments } from '../util';
+ 
+ import {
+   createRule,
+@@ -99,19 +101,39 @@ export default createRule<[], MessageIds>({
+       });
+     }
+ 
++    /**
++     * Whether a node is a `new` expression calling a declared constructor,
++     * whose arguments, rather than the defaults, may decide the type
++     * arguments.
++     */
++    function callsDeclaredConstructor(node: TSNodeWithTypeArguments): boolean {
++      if (!ts.isNewExpression(node)) {
++        return false;
++      }
++      const declaration = checker.getResolvedSignature(node)?.getDeclaration();
++      return declaration != null && ts.isConstructorDeclaration(declaration);
++    }
++
+     return defineRuleListener({
+       TSTypeParameterInstantiation(node): void {
+         // TypeScript does not apply default type parameters in instantiation
+         // expressions, so explicit type args here are always meaningful.
+-        // `typeof make<string>` is one too.
++        // `typeof make<string>` and `typeof import('./mod').make<string>` are
++        // ones too.
+         if (
+           node.parent.type === AST_NODE_TYPES.TSInstantiationExpression ||
+-          node.parent.type === AST_NODE_TYPES.TSTypeQuery
++          node.parent.type === AST_NODE_TYPES.TSTypeQuery ||
++          (node.parent.type === AST_NODE_TYPES.TSImportType &&
++            node.parent.parent.type === AST_NODE_TYPES.TSTypeQuery)
+         ) {
+           return;
+         }
+ 
+         const expression = services.esTreeNodeToTSNodeMap.get(node);
++        if (callsDeclaredConstructor(expression)) {
++          return;
++        }
++
+         const typeParameters = getTypeParametersForTypeArguments(
+           expression,
+           checker,
+diff --git a/packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts b/packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts
+index 163caafb7..6b391a45f 100644
+--- a/packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts
++++ b/packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts
+@@ -103,7 +103,9 @@ function getTypeParametersFromCall(
+ ): readonly ts.TypeParameterDeclaration[] | undefined {
+   const sig = checker.getResolvedSignature(node);
+   const sigDecl = sig?.getDeclaration();
+-  if (!sigDecl) {
++  // Constructors, declared or inherited, use their class's type parameters:
++  // the class that `new` names, which might extend the one declaring them.
++  if (!sigDecl || ts.isConstructorDeclaration(sigDecl)) {
+     return ts.isNewExpression(node)
+       ? getTypeParametersFromType(node, node.expression, checker)
+       : undefined;
+diff --git a/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts b/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
+index c1fa74d7f..75a1a5401 100644
+--- a/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
++++ b/packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts
+@@ -670,6 +670,182 @@ interface Emitter<T = void> {
+   emit(): T;
+ }
+     `,
++    // `new` passes type arguments to the type parameters of the class, which its constructors share.
++    `
++class Box<T> {
++  constructor(label: string) {}
++  get(): T {
++    return undefined as T;
++  }
++}
++new Box<void>('label');
++    `,
++    `
++class Base<U> {
++  constructor(value: U) {}
++}
++class Box<T> extends Base<T> {}
++new Box<void>(undefined);
++    `,
++    `
++interface BoxConstructor {
++  new <T>(value: T, label: string): { value: T };
++}
++declare const Box: BoxConstructor;
++new Box<void>(undefined, 'label');
++    `,
++
++    // A field initialized with a function is used as a method is.
++    `
++class Store<T> {
++  value!: T;
++  get(): T {
++    return this.value;
++  }
++}
++type VoidStore = Store<void>;
++    `,
++    `
++class Store<T> {
++  value!: T;
++  get = (): T => this.value;
++}
++type VoidStore = Store<void>;
++    `,
++    `
++class Emitter<T> {
++  emit(payload: T): void {}
++}
++type VoidEmitter = Emitter<void>;
++    `,
++    `
++class Emitter<T> {
++  emit = (payload: T): void => {};
++}
++type VoidEmitter = Emitter<void>;
++    `,
++    `
++class Store<T> {
++  value!: T;
++  get = () => this.value;
++}
++type VoidStore = Store<void>;
++    `,
++    `
++class Store<T> {
++  value!: T;
++  get = function (this: Store<T>): T {
++    return this.value;
++  };
++}
++type VoidStore = Store<void>;
++    `,
++
++    `
++class Store<T> {
++  value!: T;
++  get = async () => this.value;
++}
++type VoidStore = Store<void>;
++    `,
++    // A type is checked in every position it is used in.
++    `
++type Maybe<V> = V | null;
++class Pair<T> {
++  make() {
++    return {
++      set(value: Maybe<T>, label: string): void {},
++      get(): Maybe<T> {
++        return null;
++      },
++    };
++  }
++}
++type VoidPair = Pair<void>;
++    `,
++    `
++class Pair<T> {
++  value!: T & object;
++  make() {
++    return {
++      set: (value: T & object, label: string): void => {},
++      get: (): T & object => this.value,
++    };
++  }
++}
++type VoidPair = Pair<void>;
++    `,
++    `
++class Pair<T> {
++  make() {
++    return {
++      first(value: T | null, label: string): void {},
++      last(label: string, value: T | null): void {},
++    };
++  }
++}
++type VoidPair = Pair<void>;
++    `,
++    `
++class Pair<T> {
++  make() {
++    return {
++      set(value: T | null, label: string): void {},
++      get(): T | null {
++        return null;
++      },
++    };
++  }
++}
++type VoidPair = Pair<void>;
++    `,
++    `
++class Pair<T> {
++  make() {
++    return {
++      get(): T | null {
++        return null;
++      },
++      set(value: T | null, label: string): void {},
++    };
++  }
++}
++type VoidPair = Pair<void>;
++    `,
++    `
++interface Sink<S> {
++  write(value: S, label: string): void;
++}
++interface Source<S> {
++  read(): S;
++}
++class Pipe<T> {
++  make() {
++    return {
++      sink(sink: Sink<T | null>, label: string): void {},
++      source(source: Source<T | null>, label: string): void {},
++    };
++  }
++}
++type VoidPipe = Pipe<void>;
++    `,
++    `
++interface Sink<S> {
++  write(value: S, label: string): void;
++}
++interface Source<S> {
++  read(): S;
++}
++class Pipe<T> {
++  make() {
++    return {
++      source(source: Source<T | null>, label: string): void {},
++      sink(sink: Sink<T | null>, label: string): void {},
++    };
++  }
++}
++type VoidPipe = Pipe<void>;
++    `,
+   ],
+   invalid: [
+     {
+@@ -1648,6 +1824,236 @@ new Box<void>();
+         },
+       ],
+     },
++    // `new` passes type arguments to the type parameters of the class, which its constructors share.
++    {
++      code: `
++class Box<T> {
++  value!: T;
++  constructor(value: T, label: string) {}
++}
++new Box<void>(undefined, 'label');
++      `,
++      errors: [
++        {
++          column: 9,
++          endColumn: 13,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++class Box<T> {
++  value!: T;
++  constructor(label: string);
++  constructor(value: T, label: string);
++  constructor(...args: unknown[]) {}
++}
++new Box<void>(undefined, 'label');
++      `,
++      errors: [
++        {
++          column: 9,
++          endColumn: 13,
++          endLine: 8,
++          line: 8,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++class Base<U> {
++  constructor(value: U, label: string) {}
++}
++class Box<T> extends Base<string> {
++  value!: T;
++}
++new Box<void>('value', 'label');
++      `,
++      errors: [
++        {
++          column: 9,
++          endColumn: 13,
++          endLine: 8,
++          line: 8,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++namespace Boxes {
++  export class Box<T> {
++    value!: T;
++    constructor(label: string) {}
++  }
++}
++new Boxes.Box<void>('label');
++      `,
++      errors: [
++        {
++          column: 15,
++          endColumn: 19,
++          endLine: 8,
++          line: 8,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++
++    // A field initialized with a function is used as a method is.
++    {
++      code: `
++class Store<T> {
++  value = undefined as T;
++}
++type VoidStore = Store<void>;
++      `,
++      errors: [
++        {
++          column: 24,
++          endColumn: 28,
++          endLine: 5,
++          line: 5,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare function make<T>(): T;
++class Store<T> {
++  value = make<T>();
++}
++type VoidStore = Store<void>;
++      `,
++      errors: [
++        {
++          column: 24,
++          endColumn: 28,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++class Logger<T> {
++  value!: T;
++  log = (message: string): void => {};
++}
++type VoidLogger = Logger<void>;
++      `,
++      errors: [
++        {
++          column: 26,
++          endColumn: 30,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++class Emitter<T> {
++  emit = (payload: T, label: string): void => {};
++}
++type VoidEmitter = Emitter<void>;
++      `,
++      errors: [
++        {
++          column: 28,
++          endColumn: 32,
++          endLine: 5,
++          line: 5,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++
++    {
++      code: `
++class Store<T> {
++  value!: T;
++  identity = <T,>(value: T): T => value;
++}
++type VoidStore = Store<void>;
++      `,
++      errors: [
++        {
++          column: 24,
++          endColumn: 28,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++class Store<T> {
++  value!: T;
++  get: () => unknown = (): T => this.value;
++}
++type VoidStore = Store<void>;
++      `,
++      errors: [
++        {
++          column: 24,
++          endColumn: 28,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare function count(get: () => unknown): number;
++class Store<T> {
++  value!: T;
++  size = count((): T => this.value);
++}
++type VoidStore = Store<void>;
++      `,
++      errors: [
++        {
++          column: 24,
++          endColumn: 28,
++          endLine: 7,
++          line: 7,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    // A type is checked in every position it is used in.
++    {
++      code: `
++class Pair<T> {
++  make() {
++    return {
++      first(value: T | null, label: string): void {},
++      second(value: T | null, label: string): void {},
++    };
++  }
++}
++type VoidPair = Pair<void>;
++      `,
++      errors: [
++        {
++          column: 22,
++          endColumn: 26,
++          endLine: 10,
++          line: 10,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
+   ],
+ });
+ 
+@@ -2481,6 +2887,93 @@ type Pong<X, Y> = { ping: Ping<X, Y>; get(): X };
+ type VoidFirst = Ping<void, string>;
+ type VoidSecond = Ping<string, void>;
+     `,
++    // Types that expand without end, and deep but finite ones
++    `
++declare function nest<X>(value: X): {
++  [K in 'inner']: ReturnType<typeof nest<[X]>>;
++};
++class Holder<T> {
++  value!: T;
++  make() {
++    return nest(this.value);
++  }
++}
++type VoidHolder = Holder<void>;
++    `,
++    `
++declare function nest<X>(value: X): { inner: ReturnType<typeof nest<[X]>> };
++class Holder<T> {
++  value!: T;
++  make() {
++    return nest(this.value);
++  }
++}
++type VoidHolder = Holder<void>;
++    `,
++    // Array types too count towards how deep this gets, but not as expansions.
++    `
++declare function nest<X>(value: X): {
++  inner: ReturnType<
++    typeof nest<[X]>
++  >[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][];
++};
++class Holder<T> {
++  value!: T;
++  make() {
++    return nest(this.value);
++  }
++}
++type VoidHolder = Holder<void>;
++    `,
++    `
++declare function nest<X>(value: X): { inner: ReturnType<typeof nest<[X]>> };
++class Holder<T> {
++  value!: T;
++  make() {
++    return { deep: nest('value'), get: (): T => this.value };
++  }
++}
++type VoidHolder = Holder<void>;
++    `,
++    `
++declare function wrap<X>(value: X): { inner: X };
++class Holder<T> {
++  value!: T;
++  make() {
++    return wrap(wrap(wrap(wrap(wrap(this.value)))));
++  }
++}
++type VoidHolder = Holder<void>;
++    `,
++    `
++class Holder<T> {
++  value!: T;
++  make() {
++    return { a: { b: { c: { d: { e: { get: (): T => this.value } } } } } };
++  }
++}
++type VoidHolder = Holder<void>;
++    `,
++    `
++class Node<T> {
++  value!: T;
++  next?: Node<T>;
++  last() {
++    return this.next;
++  }
++}
++type VoidNode = Node<void>;
++    `,
++    `
++type List<T> = { value: T; next: List<T> | null };
++class Queue<T> {
++  list!: List<T>;
++  head() {
++    return this.list;
++  }
++}
++type VoidQueue = Queue<void>;
++    `,
+   ],
+   invalid: [
+     {
+@@ -2650,6 +3143,169 @@ type VoidJson = Json<void>;
+         },
+       ],
+     },
++    // Types that expand without end, and deep but finite ones
++    {
++      code: `
++class Holder<T> {
++  make() {
++    return {
++      a: {
++        b: { c: { d: { e: { set: (value: T, label: string): void => {} } } } },
++      },
++    };
++  }
++}
++type VoidHolder = Holder<void>;
++      `,
++      errors: [
++        {
++          column: 26,
++          endColumn: 30,
++          endLine: 11,
++          line: 11,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare function wrap<X>(value: X): { inner: X };
++class Holder<T> {
++  sink!: (value: T, label: string) => void;
++  make() {
++    return wrap(wrap(wrap(wrap(wrap(this.sink)))));
++  }
++}
++type VoidHolder = Holder<void>;
++      `,
++      errors: [
++        {
++          column: 26,
++          endColumn: 30,
++          endLine: 9,
++          line: 9,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    // The same types, whichever order they are reached in
++    {
++      code: `
++declare function wrap<X>(value: X): { inner: X };
++class Holder<T> {
++  sink!: (value: T, label: string) => void;
++  make() {
++    const one = wrap(this.sink);
++    return { p: wrap(wrap(one)), q: one };
++  }
++}
++type VoidHolder = Holder<void>;
++      `,
++      errors: [
++        {
++          column: 26,
++          endColumn: 30,
++          endLine: 10,
++          line: 10,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++declare function wrap<X>(value: X): { inner: X };
++class Holder<T> {
++  sink!: (value: T, label: string) => void;
++  make() {
++    const one = wrap(this.sink);
++    return { q: one, p: wrap(wrap(one)) };
++  }
++}
++type VoidHolder = Holder<void>;
++      `,
++      errors: [
++        {
++          column: 26,
++          endColumn: 30,
++          endLine: 10,
++          line: 10,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    // Each level passes the one below on twice: 2 ** 30 paths to `T`
++    {
++      code: `
++interface Pair<A, B> {
++  set(first: A, second: B, label: string): void;
++}
++declare function twice<X>(value: X): Pair<X, X>;
++class Holder<T> {
++  value!: T;
++  make() {
++    const p5 = twice(twice(twice(twice(twice(this.value)))));
++    const p10 = twice(twice(twice(twice(twice(p5)))));
++    const p15 = twice(twice(twice(twice(twice(p10)))));
++    const p20 = twice(twice(twice(twice(twice(p15)))));
++    const p25 = twice(twice(twice(twice(twice(p20)))));
++    const p30 = twice(twice(twice(twice(twice(p25)))));
++    return (pair: typeof p30, label: string): void => {};
++  }
++}
++type VoidHolder = Holder<void>;
++      `,
++      errors: [
++        {
++          column: 26,
++          endColumn: 30,
++          endLine: 18,
++          line: 18,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    // An inferred type without a symbol: `{}`, for a truthy `unknown`
++    {
++      code: `
++class Box<T> {
++  value!: T;
++  parse(input: unknown) {
++    if (input) {
++      return input;
++    }
++    throw new Error();
++  }
++}
++type VoidBox = Box<void>;
++      `,
++      errors: [
++        {
++          column: 20,
++          endColumn: 24,
++          endLine: 11,
++          line: 11,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
++    {
++      code: `
++interface Box<T> {
++  label;
++  value: T;
++}
++type VoidBox = Box<void>;
++      `,
++      errors: [
++        {
++          column: 20,
++          endColumn: 24,
++          endLine: 6,
++          line: 6,
++          messageId: 'invalidVoidForTypeParameter',
++        },
++      ],
++    },
+   ],
+ });
+ 
+diff --git a/packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts b/packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts
+index ae40d04e8..fe87d41f1 100644
+--- a/packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts
++++ b/packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts
+@@ -201,6 +201,50 @@ takesFn(f<number>);
+ declare function make<T = string>(): T;
+ type MakeString = typeof make<string>;
+     `,
++    // `typeof import()` instantiates a value, as `typeof make<string>` does.
++    `
++export declare function make<T = string>(value?: T): T;
++export type MakeString = typeof import('./file').make<string>;
++    `,
++    `
++export declare namespace factory {
++  function make<T = string>(value?: T): T;
++}
++export type MakeString = typeof import('./file').factory.make<string>;
++    `,
++    `
++export declare namespace outer {
++  namespace inner {
++    function make<T = string>(value?: T): T;
++  }
++}
++export type MakeString = typeof import('./file').outer.inner.make<string>;
++    `,
++    `
++export declare function make<T = string>(value?: T): T;
++export type MakeString = typeof import('../fixtures/file').make<string>;
++    `,
++    `
++export declare class Box<T = string> {
++  value: T;
++}
++export type StringBoxClass = typeof import('./file').Box<string>;
++    `,
++
++    // Explicit type arguments of `new` for a class with a declared constructor are left alone.
++    `
++class C<T = number> {
++  constructor() {}
++}
++new C<number>();
++    `,
++    `
++class Base {
++  constructor() {}
++}
++class C<T = number> extends Base {}
++new C<number>();
++    `,
+   ],
+   invalid: [
+     {
+@@ -721,5 +765,58 @@ function Button<T = string>() {
+ const button = <Button />;
+       `,
+     },
++    // `typeof import()` instantiates a value, as `typeof make<string>` does.
++    {
++      code: `
++export declare namespace factory {
++  interface Box<T = string> {
++    value: T;
++  }
++}
++export type StringBox = import('./file').factory.Box<string>;
++      `,
++      errors: [
++        {
++          column: 54,
++          endColumn: 60,
++          endLine: 7,
++          line: 7,
++          messageId: 'unnecessaryTypeParameter',
++        },
++      ],
++      output: `
++export declare namespace factory {
++  interface Box<T = string> {
++    value: T;
++  }
++}
++export type StringBox = import('./file').factory.Box;
++      `,
++    },
++    {
++      code: `
++export interface Box<T = string> {
++  value: T;
++}
++export declare function make<T = number>(value?: T): T;
++export type MakeBox = typeof import('./file').make<Box<string>>;
++      `,
++      errors: [
++        {
++          column: 56,
++          endColumn: 62,
++          endLine: 6,
++          line: 6,
++          messageId: 'unnecessaryTypeParameter',
++        },
++      ],
++      output: `
++export interface Box<T = string> {
++  value: T;
++}
++export declare function make<T = number>(value?: T): T;
++export type MakeBox = typeof import('./file').make<Box>;
++      `,
++    },
+   ],
+ });

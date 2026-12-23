@@ -153,7 +153,7 @@ def inline(s, table=False):
             name, j = command(s, i)
             if name in SYMBOLS and not name.isalpha():
                 out += SYMBOLS[name]
-            elif name in ('label', 'hspace', 'vspace', 'renewcommand', 'setlength'):
+            elif name in ('label', 'hspace', 'vspace', 'needspace', 'renewcommand', 'setlength'):
                 _, j = argument(s, j)
                 if name in ('renewcommand', 'setlength'):
                     _, j = argument(s, j)

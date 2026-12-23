@@ -27,9 +27,10 @@ This report describes an implementation of that proposal, submitted as pull
 request \pr{13433}, and evaluates it. \textbf{When this report was written, the
 pull request was open, under review and not merged.} One review had been
 submitted, by a contributor to the repository (GitHub association
-\emph{contributor}), with four comments that report five potential defects;
-the four threads were unresolved and GitHub listed the pull request as
-\emph{review required} (\autoref{sec:review}). A member of the project had
+\emph{contributor}), with four comments that report five potential defects
+(\autoref{sec:review}). The author had pushed corrections for them, which nobody
+had reviewed yet; the four threads were unresolved and GitHub listed the pull
+request as \emph{review required}. A member of the project had
 labeled it \emph{DO NOT MERGE} and \emph{breaking change}
 (\autoref{sec:status}). No maintainer had approved it. The report makes no claim that the maintainers accept the design.
 
@@ -62,11 +63,11 @@ RQ2 & why it was insufficient & \autoref{sec:baseline-limits}, \autoref{sec:corr
 RQ3 & how TypeScript evolved & \autoref{sec:history-ts}\\
 RQ4 & prior contributors' problems & \autoref{sec:history-issues}\\
 RQ5 & objectives of \issue{8113} & \autoref{sec:history-8113}, \autoref{tab:objectives}\\
-RQ6 & what was introduced & \autoref{sec:architecture}, \autoref{sec:milestones}\\
-RQ7 & the algorithm & \autoref{sec:algorithm}\\
-RQ8 & measurable improvements & \autoref{sec:correctness}, \autoref{sec:realworld}\\
+RQ6 & what was introduced & \autoref{sec:architecture}, \autoref{sec:milestones}, \autoref{sec:pr-causes}\\
+RQ7 & the algorithm & \autoref{sec:algorithm}, \autoref{sec:pr-queue}\\
+RQ8 & measurable improvements & \autoref{sec:correctness}, \autoref{sec:realworld}, \autoref{sec:postreview}\\
 RQ9 & costs & \autoref{sec:performance}, \autoref{sec:experiments}\\
-RQ10 & limitations & \autoref{sec:correctness}, \autoref{sec:limitations}\\
+RQ10 & limitations & \autoref{sec:correctness}, \autoref{sec:pr-remaining}, \autoref{sec:limitations}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -92,7 +93,8 @@ Origin & Contribution\\
 TypeScript & The \code{void} type; omission of trailing \code{void} arguments (\tspr{27522}, by Jack Williams, first released in TypeScript~3.2); conditional types (TypeScript~2.8); the public compiler API that the analysis calls.\\
 Upstream typescript-eslint & The baseline rule (created in \pr{1847} as a port of the TSLint rule \code{invalid-void} \cite{tslintInvalidVoid}, then extended by later contributors, \autoref{sec:history}); \code{TypeOrValueSpecifier} (\pr{4436}); the type-parameter lookup of \code{no-unnecessary-type-arguments}, which the pull request moves into a shared helper.\\
 Issue authors and maintainers & The proposal of \issue{8113} (JoshuaKGoldberg): type information, removal of the boolean option, an \code{allow} option. The \code{this} parameter case (auvred). ``\code{void} may be part of a return type'' (Josh-Cena). Omissible \code{void} parameters in libraries such as TanStack Query (long-lazuli). Bug reports \issue{6547}, \issue{7227}, \issue{3612}, \issue{4998} and others (\autoref{tab:issues}).\\
-This work (the author) & The implementation of \pr{13433}: the type-parameter use analysis, the cycle-safe search, program-scoped caches, the deprecation path for the old option, tests and documentation. This report's reference semantics, experiments, the three defects D1--D3 and their prototype corrections.\\
+Reviewer of \pr{13433} & The five findings RV1 to RV5, with their explanations and examples, and the hint at a missing depth cap (hoanle0126, \autoref{sec:review}).\\
+This work (the author) & The implementation of \pr{13433}: the type-parameter use analysis, the cycle-safe search, program-scoped caches, the deprecation path for the old option, tests and documentation. The corrections of RV1 to RV5 (\autoref{sec:postreview}). This report's reference semantics, experiments, the three defects D1--D3 and their prototype corrections.\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -123,6 +125,9 @@ Sections~\ref{sec:architecture}, \ref{sec:algorithm} and
 was built. \autoref{sec:performance} covers its performance engineering.
 Sections~\ref{sec:experiments}, \ref{sec:correctness} and
 \ref{sec:realworld} report the experiments.
-\autoref{sec:ci} checks the pull request's CI results. \autoref{sec:limitations}
+\autoref{sec:ci} checks the pull request's CI results.
+\autoref{sec:postreview} describes and evaluates the corrections made after the
+review; everything before it is about the reviewed commit unless it says
+otherwise. \autoref{sec:limitations}
 lists limitations and differences from the proposal, and
 \autoref{sec:conclusion} concludes.

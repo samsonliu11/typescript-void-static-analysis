@@ -14,7 +14,10 @@ import pathlib
 import sys
 
 FILES = ['correctness/cases.json', 'correctness/tuple-rest.json', 'realworld/libs.json', 'realworld/packages.json', 'realworld/sources.json',
-         'realworld/tests.json', 'realworld/witnesses.json', 'review/review-symptoms.json']
+         'realworld/tests.json', 'realworld/witnesses.json', 'review/review-symptoms.json',
+         *(f'post-review/{name}' for name in (
+             'correctness/cases.json', 'correctness/tuple-rest.json', 'realworld/libs.json', 'realworld/packages.json', 'realworld/sources.json',
+             'realworld/tests.json', 'review/review-symptoms.json', 'review/probes.json', 'budget/boundary.json', 'budget/designs.json', 'budget/usage.json'))]
 BENCHMARKS = ['synthetic', 'syntax', 'depth', 'graph', 'shared', 'files', 'options', 'realistic']
 IGNORED = {'seconds', 'title', 'note', 'environment', 'node', 'typescript', 'stderrHead', 'bottomFrames', 'frames'}
 

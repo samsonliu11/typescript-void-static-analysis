@@ -127,7 +127,8 @@ identity alone, not by type and position, so a type seen first in an
 \code{other} position is not visited again in a \code{return} position
 (review finding RV4, \autoref{sec:review}). And a type identity does not have
 to repeat: a recursive type may produce a new type object at every level
-(review finding RV5).
+(review finding RV5). \autoref{sec:pr-queue} describes the walk that replaced
+this one after the review.
 
 \subsection{The search}
 \label{sec:search}
@@ -198,7 +199,8 @@ at most once per walk. The number of type objects is finite for the types
 of a program, but the checker creates new ones on demand while the walk
 asks for property types. Review finding RV5 shows a recursive type for which every level is a
 new object, so the walk is not guaranteed to terminate before the stack is
-exhausted.
+exhausted. At \sha{bd0fe74d3} the walk expands at most 50 types per declaration
+(\autoref{sec:pr-budget}).
 \end{itemize}
 A search that computes the answer for every node of a strongly connected
 component at once, as Tarjan's algorithm does for components

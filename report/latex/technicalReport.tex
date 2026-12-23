@@ -25,16 +25,17 @@
 \newcommand{\reportDate}{December 23, 2026}
 
 \newcommand{\reportVersions}{
-1.0 & December 23, 2026 & First release: design, implementation and evaluation of pull request \#13433
+1.0.0 & December 23, 2026 & First release: design, implementation and evaluation of pull request \#13433 at \texttt{7e62194e0} \\
+1.1.0 & December 23, 2026 & Adds the corrections made after the review (\texttt{bd0fe74d3}), their evaluation (Section 14) and the CI timeline
 }
 
 \newcommand{\reportInformation}{
 Project & \reportProject{} (\href{\repoURL}{typescript-eslint/typescript-eslint}), rule \code{@typescript-eslint/no-invalid-void-type} \\
 Issue & \issue{8113} \textendash{} Rework \code{no-invalid-void-type}: enable type checking and correct docs and options (open) \\
-Pull request & \pr{13433} \textendash{} type-aware analysis for \code{no-invalid-void-type}; \textbf{open, under review, not merged}; labeled \emph{DO NOT MERGE} and \emph{breaking change} (one review with four unresolved comments; last observed 2026-12-23T02:10:53Z) \\
+Pull request & \pr{13433} \textendash{} type-aware analysis for \code{no-invalid-void-type}; \textbf{open, under review, not merged}; labeled \emph{DO NOT MERGE} and \emph{breaking change} (one review with four unresolved comments; last observed 2026-12-23T07:33:04Z) \\
 Baseline & \cBaseline{} (\sha{\shaBaseline}), the upstream commit the implementation starts from \\
-Implementation & \forkcommit{\shaVE}{7e62194e0} (\code{void-analysis-v2.0.0}, the head of \pr{13433}) \\
-Evidence observed & GitHub: 2026-12-20T09:21:13Z; review: 2026-12-20T18:11:25Z; status: 2026-12-23T02:10:53Z. Experiments run on 2026-12-20 \\
+Implementation & Reviewed: \forkcommit{\shaVE}{7e62194e0} (\code{void-analysis-v2.0.0}). After the review: \forkcommit{\shaPost}{bd0fe74d3}; the rule is the same at \forkcommit{\shaNewest}{e7d9df92c}, the head when last observed \\
+Evidence observed & GitHub: 2026-12-20T09:21:13Z; review: 2026-12-20T18:11:25Z; status: 2026-12-23T02:10:53Z, 05:18:53Z and 07:33:04Z. Experiments run on 2026-12-20; those of Section 14 on 2026-12-23 \\
 Report ID & \reportID{}
 }
 
@@ -92,8 +93,9 @@ layout and typography.}
 \input{sections/11-correctness}
 \input{sections/12-realworld}
 \input{sections/13-ci}
-\input{sections/14-limitations}
-\input{sections/15-conclusion}
+\input{sections/14-post-review}
+\input{sections/15-limitations}
+\input{sections/16-conclusion}
 
 % ---------------------------------------------------------------
 \appendix

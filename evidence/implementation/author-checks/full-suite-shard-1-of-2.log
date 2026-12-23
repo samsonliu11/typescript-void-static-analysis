@@ -1,0 +1,599 @@
+tree cf62c752f8de8bb35deb33de6590f7cb3378c42e node v25.9.0 workers 3 start 2026-12-23T04:45:31Z load { 14.18 15.56 20.40 } CPU_Speed_Limit = 29
+ RUN  v5.1.0 <workspace>/typescript-eslint/packages/eslint-plugin
+ ✓ |eslint-plugin| tests/rules/naming-convention/cases/parameter.test.ts (763 tests) 8122ms
+   ✓ naming-convention (763)
+     ✓ valid (425)
+       ✓ // {"selector":"parameter","format":["camelCase"]}
+function ignored(strictCamelCase) {}
+(function (strictCamelCase) {});
+declare function ignored(strictCamelCase);
+function ignored({strictCamelCase}) {}
+function ignored(...strictCamelCase) {}
+function ignored({strictCamelCase = 1}) {}
+function ignored({...strictCamelCase}) {}
+function ignored([strictCamelCase]) {}
+function ignored([strictCamelCase = 1]) {}
+function ignored([...strictCamelCase]) {} 605ms
+ ✓ |eslint-plugin| tests/rules/no-unnecessary-template-expression.test.ts (184 tests) 8526ms
+   ✓ no-unnecessary-template-expression (184)
+     ✓ valid (67)
+       ✓ const string = 'a'; 3563ms
+ ✓ |eslint-plugin| tests/rules/naming-convention/cases/parameterProperty.test.ts (1526 tests) 8715ms
+   ✓ naming-convention (1526)
+     ✓ valid (850)
+       ✓ // {"selector":"parameterProperty","format":["camelCase"]}
+class Ignored { constructor(private strictCamelCase) {} }
+class Ignored { constructor(readonly strictCamelCase) {} }
+class Ignored { constructor(private readonly strictCamelCase) {} } 541ms
+ ✓ |eslint-plugin| tests/rules/naming-convention/cases/function.test.ts (763 tests) 3443ms
+ ✓ |eslint-plugin| tests/rules/no-implied-eval.test.ts (128 tests) 4400ms
+   ✓ no-implied-eval (128)
+     ✓ valid (50)
+       ✓ foo.setImmediate(null); 2150ms
+ ✓ |eslint-plugin| tests/rules/return-await.test.ts (114 tests) 5415ms
+   ✓ return-await (114)
+     ✓ valid (51)
+       ✓ return; 2301ms
+ ✓ |eslint-plugin| tests/rules/naming-convention/cases/enumMember.test.ts (763 tests) 2897ms
+ ✓ |eslint-plugin| tests/rules/prefer-readonly-parameter-types.test.ts (154 tests) 3902ms
+   ✓ prefer-readonly-parameter-types (153)
+     ✓ valid (101)
+       ✓ 
+declare const source: { a: number };
+const value = { ...source } as const;
+function foo(arg: typeof value) {}
+       644ms
+       ✓ 
+var Factory = {};
+Factory.method = function () {};
+/** @param {typeof Factory} arg */
+function foo(arg) {}
+       499ms
+ ✓ |eslint-plugin| tests/rules/no-deprecated.test.ts (325 tests) 9824ms
+   ✓ no-deprecated (325)
+     ✓ valid (114)
+       ✓ 
+type Brand = string & { __brand: 'x' };
+declare function f(sel: { anchor: number } | Brand): void;
+f({ anchor: 1 });
+     602ms
+       ✓ 
+/** @deprecated Use ts directly. */
+export * as ts from 'typescript';
+     356ms
+       ✓ 
+async function fn() {
+  const d = await import('../deprecated.js');
+  d.default;
+}
+       1828ms
+ ✓ |eslint-plugin| tests/rules/no-unsafe-enum-assignment.test.ts (259 tests) 5605ms
+   ✓ no-unsafe-enum-assignment (259)
+     ✓ valid (127)
+       ✓ 
+enum Fruit {
+  Apple,
+}
+const fruit: Fruit = Fruit.Apple;
+     525ms
+ ✓ |eslint-plugin| tests/rules/no-unnecessary-type-assertion.test.ts (325 tests) 11059ms
+   ✓ no-unnecessary-type-assertion (325)
+     ✓ valid (173)
+       ✓ 
+declare const source: { a: number };
+const value = { ...source } as const;
+export const mutable = value as { a: number };
+       621ms
+       ✓ 
+import { TSESTree } from '@typescript-eslint/utils';
+declare const member: TSESTree.TSEnumMember;
+if (
+  member.id.type === AST_NODE_TYPES.Literal &&
+  typeof member.id.value === 'string'
+) {
+  const name = member.id as TSESTree.StringLiteral;
+}
+     812ms
+       ✓ 
+function foo(item: string) {}
+function bar(items: string[]) {
+  for (let i = 0; i < items.length; i++) {
+    foo(items[i]!);
+  }
+}
+       495ms
+       ✓ 
+declare const foo: {
+  a?: string;
+};
+const bar = foo.a as string;
+       442ms
+ ✓ |eslint-plugin| tests/rules/array-type.test.ts (225 tests) 1258ms
+ ✓ |eslint-plugin| tests/rules/no-duplicate-type-constituents.test.ts (82 tests) 2582ms
+   ✓ no-duplicate-type-constituents (82)
+     ✓ valid (34)
+       ✓ type T = 1 | 2; 488ms
+ ✓ |eslint-plugin| tests/rules/no-unnecessary-type-parameters.test.ts (182 tests) 6234ms
+   ✓ no-unnecessary-type-parameters (182)
+     ✓ valid (103)
+       ✓ 
+type Tree<T> = { value: T; children: Tree<T>[] };
+declare function build<R>(make: () => R): R;
+const mapTree =
+  <T, U>(fn: (value: T) => U) =>
+  (tree: Tree<T>) =>
+    build<Tree<U>>(() => ({
+      value: fn(tree.value),
+      children: tree.children.map(mapTree(fn)),
+    }));
+     571ms
+       ✓ 
+import type { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/types';
+const isNodeOfType =
+  <NodeType extends AST_NODE_TYPES>(nodeType: NodeType) =>
+  (
+    node: TSESTree.Node | null,
+  ): node is Extract<TSESTree.Node, { type: NodeType }> =>
+    node?.type === nodeType;
+     1419ms
+ ✓ |eslint-plugin| tests/rules/switch-exhaustiveness-check.test.ts (113 tests) 3705ms
+   ✓ switch-exhaustiveness-check (113)
+     ✓ valid (54)
+       ✓ 
+type Day =
+  | 'Monday'
+  | 'Tuesday'
+  | 'Wednesday'
+  | 'Thursday'
+  | 'Friday'
+  | 'Saturday'
+  | 'Sunday';
+const day = 'Monday' as Day;
+let result = 0;
+switch (day) {
+  case 'Monday': {
+    result = 1;
+    break;
+  }
+  case 'Tuesday': {
+    result = 2;
+    break;
+  }
+  case 'Wednesday': {
+    result = 3;
+    break;
+  }
+  case 'Thursday': {
+    result = 4;
+    break;
+  }
+  case 'Friday': {
+    result = 5;
+    break;
+  }
+  case 'Saturday': {
+    result = 6;
+    break;
+  }
+  case 'Sunday': {
+    result = 7;
+    break;
+  }
+}
+     452ms
+       ✓ 
+function foo(x: string[]) {
+  switch (x[0]) {
+    case 'hi':
+      break;
+    case undefined:
+      break;
+  }
+}
+       462ms
+ ✓ |eslint-plugin| tests/rules/prefer-string-starts-ends-with.test.ts (135 tests) 3921ms
+   ✓ prefer-string-starts-ends-with (135)
+     ✓ valid (65)
+       ✓ 
+function f(s: string[]) {
+  s[0] === 'a';
+}
+     498ms
+ ✓ |eslint-plugin| tests/rules/prefer-optional-chain/prefer-optional-chain-ending-comparison.test.ts (394 tests) 7891ms
+   ✓ prefer-optional-chain-ending-comparison (394)
+     ✓ valid (275)
+       ✓ 
+declare const foo: { bar?: number } | undefined;
+function f<T>(v: T) {
+  return foo && foo.bar === v;
+}
+     540ms
+ ✓ |eslint-plugin| tests/rules/prefer-optional-chain/prefer-optional-chain-and-boolean.test.ts (78 tests) 3516ms
+   ✓ prefer-optional-chain-and-boolean (78)
+     ✓ invalid (78)
+       ✓ 
+declare const foo: { bar: number } | null | undefined;
+foo && foo.bar;
+       647ms
+ ✓ |eslint-plugin| tests/schemas.test.ts (834 tests) 3067ms
+   ✓ Rule schemas should be convertible to TS types for documentation purposes (278)
+     ✓ adjacent-overload-signatures (2)
+       ✓ adjacent-overload-signatures 367ms
+ ✓ |eslint-plugin| tests/rules/naming-convention/cases/variable.test.ts (763 tests) 8348ms
+ ✓ |eslint-plugin| tests/rules/unbound-method.test.ts (220 tests) 6237ms
+   ✓ unbound-method (220)
+     ✓ valid (147)
+       ✓ Promise.resolve().then(console.log); 744ms
+       ✓ 
+class Foo {
+  bazz() {}
+}
+declare const foo: Foo;
+declare const bazz: string;
+foo[bazz];
+     315ms
+ ✓ |eslint-plugin| tests/rules/naming-convention/cases/class.test.ts (763 tests) 4606ms
+ ✓ |eslint-plugin| tests/rules/no-useless-default-assignment.test.ts (106 tests) 5970ms
+   ✓ no-useless-default-assignment (106)
+     ✓ valid (76)
+       ✓ 
+function Bar({ foo = '' }: { foo?: string }) {
+  return foo;
+}
+     1056ms
+       ✓ 
+declare const g: Array<string>;
+const [foo = ''] = g;
+       658ms
+     ✓ invalid (30)
+       ✓ 
+function Bar({ foo = '' }: { foo: string }) {
+  return foo;
+}
+       741ms
+ ✓ |eslint-plugin| tests/rules/await-thenable.test.ts (143 tests) 6805ms
+   ✓ await-thenable (143)
+     ✓ valid (87)
+       ✓ 
+async function test() {
+  await Promise.resolve('value');
+  await Promise.reject(new Error('message'));
+}
+     931ms
+ ✓ |eslint-plugin| tests/rules/prefer-destructuring.test.ts (92 tests) 3819ms
+   ✓ prefer-destructuring (92)
+     ✓ valid (55)
+       ✓ 
+declare const object: { foo: string };
+var foo: string = object.foo;
+     884ms
+ ✓ |eslint-plugin| tests/rules/non-nullable-type-assertion-style.test.ts (26 tests) 3153ms
+   ✓ non-nullable-type-assertion-style (20)
+     ✓ valid (11)
+       ✓ 
+declare const original: number | string;
+const cast = original as string;
+     1124ms
+   ✓ non-nullable-type-assertion-style - noUncheckedIndexedAccess (6)
+     ✓ valid (5)
+       ✓ 
+function first<T>(array: ArrayLike<T>): T | null {
+  return array.length > 0 ? (array[0] as T) : null;
+}
+       1002ms
+ ✓ |eslint-plugin| tests/rules/dot-notation.test.ts (63 tests) 4645ms
+   ✓ dot-notation (63)
+     ✓ valid (38)
+       ✓ a.b; 1167ms
+       ✓ 
+type Foo = {
+  bar: boolean;
+  [key: `key_${string}`]: number;
+};
+declare const foo: Foo;
+foo['key_baz'];
+       996ms
+ ✓ |eslint-plugin| tests/rules/prefer-find.test.ts (47 tests) 4352ms
+   ✓ prefer-find (47)
+     ✓ valid (19)
+       ✓ 
+interface JerkCode<T> {
+  filter(predicate: (item: T) => boolean): JerkCode<T>;
+}
+declare const jerkCode: JerkCode<string>;
+jerkCode.filter(item => item === 'aha')[0];
+     1367ms
+ ✓ |eslint-plugin| tests/rules/no-mixed-enums.test.ts (64 tests) 5856ms
+   ✓ no-mixed-enums (64)
+     ✓ valid (36)
+       ✓ 
+enum Fruit {}
+     1847ms
+     ✓ invalid (28)
+       ✓ 
+export {};
+declare global {
+  export enum Bar {
+    A = 1,
+  }
+}
+declare global {
+  export enum Bar {
+    B = 'B',
+  }
+}
+       375ms
+ ✓ |eslint-plugin| tests/rules/prefer-optional-chain/prefer-optional-chain-or-eqeq-null.test.ts (26 tests) 7074ms
+   ✓ prefer-optional-chain-or-eqeq-null (26)
+     ✓ invalid (26)
+       ✓ 
+declare const foo: { bar: number } | null | undefined;
+foo == null || foo.bar == null;
+       1914ms
+       ✓ 
+declare const foo: { bar: (() => number) | null | undefined };
+foo.bar == null || foo.bar() == null;
+       531ms
+       ✓ 
+declare const foo:
+  | { bar: { baz: { buzz: number } | null | undefined } | null | undefined }
+  | null
+  | undefined;
+foo == null ||
+  foo.bar == null ||
+  foo.bar.baz == null ||
+  foo.bar.baz.buzz == null;
+       353ms
+       ✓ 
+declare const foo:
+  { bar: { baz: { buzz: number } } | null | undefined } | null | undefined;
+foo == null || foo.bar == null || foo.bar.baz.buzz == null;
+       422ms
+       ✓ 
+declare const bar: { baz: string };
+declare const foo:
+  { [k: string]: { buzz: number } | null | undefined } | null | undefined;
+foo == null || foo[bar.baz] == null || foo[bar.baz].buzz == null;
+       337ms
+ ✓ |eslint-plugin| tests/util/isNodeEqual.test.ts (12 tests) 9979ms
+   ✓ isNodeEqual (12)
+     ✓ valid (4)
+       ✓ a || b 8823ms
+ ✓ |eslint-plugin| tests/rules/no-meaningless-void-operator.test.ts (43 tests) 5085ms
+   ✓ no-meaningless-void-operator (43)
+     ✓ valid (22)
+       ✓ 
+(() => {})();
+function foo() {}
+foo(); // nothing to discard
+function bar(): number {
+  return 2;
+}
+void bar();
+     1903ms
+ ✓ |eslint-plugin| tests/rules/only-throw-error.test.ts (89 tests) 8372ms
+   ✓ only-throw-error (89)
+     ✓ valid (42)
+       ✓ throw new Error(); 1923ms
+     ✓ invalid (47)
+       ✓ throw new Error() && 'literal'; 425ms
+ ✓ |eslint-plugin| tests/rules/restrict-plus-operands.test.ts (119 tests) 6655ms
+   ✓ restrict-plus-operands (119)
+     ✓ valid (59)
+       ✓ let x = 5; 2886ms
+ ✓ |eslint-plugin| tests/rules/prefer-optional-chain/prefer-optional-chain-and-neqeq-undefined.test.ts (52 tests) 4109ms
+   ✓ prefer-optional-chain-and-neqeq-undefined (52)
+     ✓ valid (24)
+       ✓ 
+declare const foo: { bar: number } | null | undefined;
+foo !== undefined && foo.bar;
+       1784ms
+ ✓ |eslint-plugin| tests/docs.test.mts (2576 tests | 174 skipped) 10848ms
+   ✓ Validating rule docs (2028)
+     ✓ no-this-alias.mdx (17)
+       ✓ code examples ESLint output 369ms
+ ✓ |eslint-plugin| tests/rules/no-unnecessary-type-conversion.test.ts (70 tests) 3331ms
+   ✓ no-unnecessary-type-conversion (70)
+     ✓ valid (42)
+       ✓ String(1); 934ms
+ ✓ |eslint-plugin| tests/rules/promise-function-async.test.ts (67 tests) 3287ms
+   ✓ promise-function-async (67)
+     ✓ valid (26)
+       ✓ 
+const nonAsyncNonPromiseArrowFunction = (n: number) => n;
+     954ms
+ ✓ |eslint-plugin| tests/rules/consistent-type-exports.test.ts (49 tests) 3258ms
+ ✓ |eslint-plugin| tests/rules/prefer-optional-chain/prefer-optional-chain-or-empty-object.test.ts (58 tests) 2226ms
+   ✓ prefer-optional-chain-or-empty-object (58)
+     ✓ valid (18)
+       ✓ foo || {}; 685ms
+ ✓ |eslint-plugin| tests/rules/prefer-optional-chain/prefer-optional-chain-or-boolean.test.ts (26 tests) 1871ms
+   ✓ prefer-optional-chain-or-boolean (26)
+     ✓ invalid (26)
+       ✓ 
+declare const foo: { bar: number } | null | undefined;
+!foo || !foo.bar;
+       819ms
+ ✓ |eslint-plugin| tests/rules/no-unsafe-operand.test.ts (56 tests) 1772ms
+   ✓ no-unsafe-operand (56)
+     ✓ valid (16)
+       ✓ 
+declare let a: number;
+declare const b: number;
+a * b;
+a < b;
+a -= b;
+-a;
+a++;
+     822ms
+ ✓ |eslint-plugin| tests/rules/no-loop-func.test.ts (68 tests) 360ms
+ ✓ |eslint-plugin| tests/rules/no-unsafe-return.test.ts (68 tests) 2311ms
+   ✓ no-unsafe-return (68)
+     ✓ valid (31)
+       ✓ 
+function foo() {
+  return;
+}
+     745ms
+ ✓ |eslint-plugin| tests/rules/prefer-regexp-exec.test.ts (38 tests) 1703ms
+   ✓ prefer-regexp-exec (38)
+     ✓ valid (25)
+       ✓ 'something'.match(); 791ms
+ ✓ |eslint-plugin| tests/rules/restrict-template-expressions.test.ts (86 tests) 2362ms
+   ✓ restrict-template-expressions (86)
+     ✓ valid (60)
+       ✓ 
+const msg = `arg = ${'foo'}`;
+     836ms
+ ✓ |eslint-plugin| tests/rules/consistent-generic-constructors.test.ts (85 tests) 591ms
+ ✓ |eslint-plugin| tests/rules/member-ordering/member-ordering-alphabetically-case-insensitive-order.test.ts (35 tests) 228ms
+ ✓ |eslint-plugin| tests/rules/no-unsafe-argument.test.ts (45 tests) 1739ms
+   ✓ no-unsafe-argument (45)
+     ✓ valid (23)
+       ✓ 
+doesNotExist(1 as any);
+     754ms
+ ✓ |eslint-plugin| tests/rules/prefer-optional-chain/prefer-optional-chain-and-neqeq-null.test.ts (52 tests) 2120ms
+   ✓ prefer-optional-chain-and-neqeq-null (52)
+     ✓ valid (26)
+       ✓ 
+declare const foo: { bar: number } | null | undefined;
+foo !== null && foo.bar;
+       725ms
+ ✓ |eslint-plugin| tests/rules/prefer-reduce-type-parameter.test.ts (31 tests) 1572ms
+   ✓ prefer-reduce-type-parameter (31)
+     ✓ valid (17)
+       ✓ 
+new (class Mine {
+  reduce() {}
+})().reduce(() => {}, 1 as any);
+     636ms
+ ✓ |eslint-plugin| tests/rules/prefer-return-this-type.test.ts (21 tests) 1296ms
+   ✓ prefer-return-this-type (21)
+     ✓ valid (8)
+       ✓ 
+class Foo {
+  f1() {}
+  f2(): Foo {
+    return new Foo();
+  }
+  f3() {
+    return this;
+  }
+  f4(): this {
+    return this;
+  }
+  f5(): any {
+    return this;
+  }
+  f6(): unknown {
+    return this;
+  }
+  f7(foo: Foo): Foo {
+    return Math.random() > 0.5 ? foo : this;
+  }
+  f10(this: Foo, that: Foo): Foo;
+  f11(): Foo {
+    return;
+  }
+  f13(this: Foo): Foo {
+    return this;
+  }
+  f14(): { f14: Function } {
+    return this;
+  }
+  f15(): Foo | this {
+    return Math.random() > 0.5 ? new Foo() : this;
+  }
+}
+     658ms
+ ✓ |eslint-plugin| tests/rules/no-unnecessary-qualifier.test.ts (17 tests) 1216ms
+   ✓ no-unnecessary-qualifier (17)
+     ✓ valid (8)
+       ✓ 
+namespace X {
+  export type T = number;
+}
+namespace Y {
+  export const x: X.T = 3;
+}
+     675ms
+ ✓ |eslint-plugin| tests/rules/consistent-return.test.ts (30 tests) 1508ms
+   ✓ consistent-return (30)
+     ✓ valid (19)
+       ✓ 
+function foo() {
+  return;
+}
+     876ms
+ ✓ |eslint-plugin| tests/rules/no-generated-empty-object-type.test.ts (27 tests) 1312ms
+   ✓ no-generated-empty-object-type (27)
+     ✓ valid (18)
+       ✓ 
+type Data = { name: string; num: number };
+type Expected = Omit<Data, 'name'>;
+     799ms
+ ✓ |eslint-plugin| tests/rules/no-dynamic-delete.test.ts (21 tests) 1138ms
+   ✓ no-dynamic-delete (21)
+     ✓ valid (11)
+       ✓ 
+const container: { [i: string]: 0 } = {};
+delete container.aaa;
+     791ms
+ ✓ |eslint-plugin| tests/rules/no-unnecessary-type-constraint.test.ts (34 tests) 190ms
+ ✓ |eslint-plugin| tests/rules/no-useless-constructor.test.ts (41 tests) 174ms
+ ✓ |eslint-plugin| tests/rules/no-unused-vars/no-unused-vars-enableAutofixRemoval.test.ts (21 tests) 203ms
+ ✓ |eslint-plugin| tests/rules/no-invalid-this.test.ts (134 tests) 650ms
+ ✓ |eslint-plugin| tests/rules/prefer-literal-enum-member.test.ts (50 tests) 219ms
+ ✓ |eslint-plugin| tests/rules/no-shadow/no-shadow.test.ts (146 tests) 712ms
+ ✓ |eslint-plugin| tests/rules/no-unsafe-declaration-merging.test.ts (11 tests) 715ms
+   ✓ no-unsafe-declaration-merging (11)
+     ✓ valid (8)
+       ✓ 
+interface Foo {}
+class Bar implements Foo {}
+     545ms
+ ✓ |eslint-plugin| tests/rules/member-ordering/member-ordering-alphabetically-order.test.ts (167 tests) 837ms
+ ✓ |eslint-plugin| tests/rules/consistent-indexed-object-style.test.ts (114 tests) 879ms
+ ✓ |eslint-plugin| tests/rules/prefer-as-const.test.ts (46 tests) 180ms
+ ✓ |eslint-plugin| tests/rules/no-unused-expressions.test.ts (38 tests) 118ms
+ ✓ |eslint-plugin| tests/rules/class-literal-property-style.test.ts (53 tests) 272ms
+ ✓ |eslint-plugin| tests/rules/prefer-for-of.test.ts (70 tests) 356ms
+ ✓ |eslint-plugin| tests/rules/no-type-alias.test.ts (240 tests) 807ms
+ ✓ |eslint-plugin| tests/rules/no-restricted-types.test.ts (42 tests) 249ms
+ ✓ |eslint-plugin| tests/rules/no-namespace.test.ts (43 tests) 137ms
+ ✓ |eslint-plugin| tests/rules/no-empty-interface.test.ts (15 tests) 99ms
+ ✓ |eslint-plugin| tests/rules/class-methods-use-this/class-methods-use-this-core.test.ts (45 tests) 173ms
+ ✓ |eslint-plugin| tests/rules/no-useless-empty-export.test.ts (21 tests) 104ms
+ ✓ |eslint-plugin| tests/rules/no-array-constructor.test.ts (33 tests) 211ms
+ ✓ |eslint-plugin| tests/rules/no-require-imports.test.ts (49 tests) 191ms
+ ✓ |eslint-plugin| tests/rules/class-methods-use-this/class-methods-use-this.test.ts (74 tests) 392ms
+ ✓ |eslint-plugin| tests/rules/no-import-type-side-effects.test.ts (15 tests) 76ms
+ ✓ |eslint-plugin| tests/rules/triple-slash-reference.test.ts (22 tests) 86ms
+ ✓ |eslint-plugin| tests/rules/consistent-type-definitions.test.ts (37 tests) 311ms
+ ✓ |eslint-plugin| tests/rules/member-ordering/member-ordering-optionalMembers.test.ts (21 tests) 128ms
+ ✓ |eslint-plugin| tests/rules/no-empty-function.test.ts (16 tests) 82ms
+ ✓ |eslint-plugin| tests/rules/no-extraneous-class.test.ts (30 tests) 111ms
+ ✓ |eslint-plugin| tests/rules/no-non-null-assertion.test.ts (28 tests) 118ms
+ ✓ |eslint-plugin| tests/rules/no-var-requires.test.ts (28 tests) 106ms
+ ✓ |eslint-plugin| tests/rules/prefer-ts-expect-error.test.ts (20 tests) 92ms
+ ✓ |eslint-plugin| tests/rules/no-dupe-class-members.test.ts (21 tests) 81ms
+ ✓ |eslint-plugin| tests/rules/prefer-enum-initializers.test.ts (8 tests) 77ms
+ ✓ |eslint-plugin| tests/rules/no-misused-new.test.ts (20 tests) 109ms
+ ✓ |eslint-plugin| tests/rules/max-params.test.ts (23 tests) 167ms
+ ✓ |eslint-plugin| tests/eslint-rules/no-restricted-globals.test.ts (9 tests) 40ms
+ ✓ |eslint-plugin| tests/rules/member-ordering/member-ordering-natural-order.test.ts (8 tests) 368ms
+ ✓ |eslint-plugin| tests/eslint-rules/arrow-parens.test.ts (11 tests) 47ms
+ ✓ |eslint-plugin| tests/eslint-rules/strict.test.ts (2 tests) 14ms
+ ✓ |eslint-plugin| tests/util/lazyRules.test.ts (3 tests) 15ms
+ ✓ |eslint-plugin| tests/util/misc.test.ts (18 tests) 11ms
+ ✓ |eslint-plugin| tests/index.test.ts (2 tests) 20ms
+ ✓ |eslint-plugin| tests/configs.test.ts (21 tests) 34ms
+ ✓ |eslint-plugin| tests/util/defineRuleListener.test.ts (10 tests) 4ms
+ ✓ |eslint-plugin| tests/eslint-rules/no-implicit-globals.test.ts (1 test) 6ms
+ Test Files  101 passed (101)
+      Tests  15188 passed | 174 skipped (15362)
+   Start at  21:45:35
+   Duration  108.97s (tests 79%, import 19%, transform 1%, setup 1%)
+JSON report written to <workspace>/pr-13433-review-fixes/logs/validation/release/full-shard-1-of-2.json
+exit 0; end 2026-12-23T04:47:25Z load { 47.75 25.23 23.40 }

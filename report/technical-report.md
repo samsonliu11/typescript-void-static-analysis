@@ -12,10 +12,10 @@ This is the Markdown edition of [technical-report.pdf](technical-report.pdf), ge
 | --- | --- |
 | Project | typescript-eslint ([typescript-eslint/typescript-eslint](https://github.com/typescript-eslint/typescript-eslint)), rule `@typescript-eslint/no-invalid-void-type` |
 | Issue | [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) – Rework `no-invalid-void-type`: enable type checking and correct docs and options (open) |
-| Pull request | [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) – type-aware analysis for `no-invalid-void-type`; **open, under review, not merged**; labeled *DO NOT MERGE* and *breaking change* (one review with four unresolved comments; last observed 2026-12-23T02:10:53Z) |
+| Pull request | [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) – type-aware analysis for `no-invalid-void-type`; **open, under review, not merged**; labeled *DO NOT MERGE* and *breaking change* (one review with four unresolved comments; last observed 2026-12-23T07:33:04Z) |
 | Baseline | [`05c212380`](https://github.com/typescript-eslint/typescript-eslint/commit/05c212380516fd1d20a0cbbbee95b5ae09e256f3) (`05c212380516fd1d20a0cbbbee95b5ae09e256f3`), the upstream commit the implementation starts from |
-| Implementation | [`7e62194e0`](https://github.com/samsonliu11/typescript-eslint/commit/7e62194e0f5b3c62c510092b26286acbb96424b5) (`void-analysis-v2.0.0`, the head of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433)) |
-| Evidence observed | GitHub: 2026-12-20T09:21:13Z; review: 2026-12-20T18:11:25Z; status: 2026-12-23T02:10:53Z. Experiments run on 2026-12-20 |
+| Implementation | Reviewed: [`7e62194e0`](https://github.com/samsonliu11/typescript-eslint/commit/7e62194e0f5b3c62c510092b26286acbb96424b5) (`void-analysis-v2.0.0`). After the review: [`bd0fe74d3`](https://github.com/samsonliu11/typescript-eslint/commit/bd0fe74d384b0e442db65960668aa57712aaf880); the rule is the same at [`e7d9df92c`](https://github.com/samsonliu11/typescript-eslint/commit/e7d9df92c961ae09c3cbf8f09a8924d3d64a7701), the head when last observed |
+| Evidence observed | GitHub: 2026-12-20T09:21:13Z; review: 2026-12-20T18:11:25Z; status: 2026-12-23T02:10:53Z, 05:18:53Z and 07:33:04Z. Experiments run on 2026-12-20; those of Section 14 on 2026-12-23 |
 | Report ID | TR-VOID-13433 |
 
 *This is an independent technical report by an open source contributor about their own, unmerged pull request. It is not an official publication of, and is not endorsed by, the typescript-eslint project, Microsoft (TypeScript), the Northern Robotics Laboratory (NorLab), Université Laval or the University of Alberta. Only the MIT-licensed NorLab report template is reused, for its layout and typography.*
@@ -35,8 +35,9 @@ This is the Markdown edition of [technical-report.pdf](technical-report.pdf), ge
 - [11 Correctness](#sec-correctness)
 - [12 Real-world evaluation](#sec-realworld)
 - [13 Continuous integration and status of the pull request](#sec-ci)
-- [14 Limitations and future work](#sec-limitations)
-- [15 Conclusion](#sec-conclusion)
+- [14 Post-Review Algorithmic Refinement and Empirical Evaluation](#sec-postreview)
+- [15 Limitations and future work](#sec-limitations)
+- [16 Conclusion](#sec-conclusion)
 - [A Reproduction](#app-reproduction)
 - [B Configuration](#app-configuration)
 - [C Detailed results](#app-tables)
@@ -56,7 +57,9 @@ TypeScript's `void` is meaningful as a return type and in few other places. The 
 
 The implementation asks how the *type parameter* that receives `void` is used. It summarizes each type parameter's declarations, follows type parameters that are passed on to others through a possibly cyclic graph, and caches both results for the lifetime of a TypeScript program. The report fixes a reference semantics derived from the issue and judges ten builds of the rule against it. On a curated suite of 97 cases, 93 of them decided, precision rises from 0.542 to 1.000 and recall from 0.325 to 0.805. On 1,377 `void` type arguments and defaults in library declarations, installed packages and the project's sources, the implementation finds all 58 that the semantics requires to be reported, where the baseline finds none, and makes no false report. The rule costs nothing measurable on a program without `void` type arguments and up to 120 ms on synthetic scenarios with hundreds or thousands of them; caching per program cuts the cold time of a multi-file scenario from 440 to 86 ms.
 
-The evaluation also found three defects in the implementation, and an independent review of the pull request reported five, one of which is the same. All are documented with minimal reproductions. The data, scripts and raw results are in the accompanying repository.
+The evaluation also found three defects in the implementation, and an independent review of the pull request reported five, one of which is the same. All are documented with minimal reproductions.
+
+After the review, the author corrected the five reported defects. The walk of inferred types now uses a queue, distinguishes the positions a type is used in, and expands at most 50 types per declaration. On 15 cases made from the review, the reviewed version fails seven, six with a wrong decision and one with a stack overflow, and the corrected version none. Recall on the suite rises from 0.805 to 0.829 with precision still at 1.000. The results on real code are identical, but none of the 1,377 uses reaches the corrected code, so they show no regression rather than a success. Two of the study's three defects, some false reports on class fields, and missed reports beyond the 50-type budget remain. The data, scripts and raw results are in the accompanying repository.
 
 **Keywords.** static analysis, lint rules, TypeScript, generic types, type-aware linting, empirical evaluation, software quality.
 
@@ -68,7 +71,7 @@ TypeScript's `void` type marks the absence of a meaningful value. As a return ty
 
 The rule decides from syntax alone, and this works poorly for type arguments. A type argument is only as meaningful as the type parameter it is passed to: `Promise<void>` is a promise that resolves with no value, while `Container<void>` for `type Container<T> = { value: T }` is a container of nothing. The syntax of `Foo<void>` cannot tell the two apart, so the rule offers a global switch, `allowInGenericTypeArguments`, and a list of type names. Calls such as `f<void>()` are reported however the option is set ([#7227](https://github.com/typescript-eslint/typescript-eslint/issues/7227)). In December 2023 the maintainers opened [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113), which proposes three changes. The rule should use type information to decide whether a type argument reaches a return type. The boolean option should go. A new `allow` option should take the shared `TypeOrValueSpecifier` format.
 
-This report describes an implementation of that proposal, submitted as pull request [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), and evaluates it. **When this report was written, the pull request was open, under review and not merged.** One review had been submitted, by a contributor to the repository (GitHub association *contributor*), with four comments that report five potential defects; the four threads were unresolved and GitHub listed the pull request as *review required* ([Section 11.7](#sec-review)). A member of the project had labeled it *DO NOT MERGE* and *breaking change* ([Section 13.4](#sec-status)). No maintainer had approved it. The report makes no claim that the maintainers accept the design.
+This report describes an implementation of that proposal, submitted as pull request [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), and evaluates it. **When this report was written, the pull request was open, under review and not merged.** One review had been submitted, by a contributor to the repository (GitHub association *contributor*), with four comments that report five potential defects ([Section 11.7](#sec-review)). The author had pushed corrections for them, which nobody had reviewed yet; the four threads were unresolved and GitHub listed the pull request as *review required*. A member of the project had labeled it *DO NOT MERGE* and *breaking change* ([Section 13.7](#sec-status)). No maintainer had approved it. The report makes no claim that the maintainers accept the design.
 
 <a id="sec-rqs"></a>
 
@@ -97,12 +100,12 @@ The report answers ten questions. [Table 1](#tab-rq-map) shows where.
 | RQ2 | why it was insufficient | [Section 4.2](#sec-baseline-limits), [Section 11](#sec-correctness) |
 | RQ3 | how TypeScript evolved | [Section 3.1](#sec-history-ts) |
 | RQ4 | prior contributors' problems | [Section 3.3](#sec-history-issues) |
-| RQ5 | objectives of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) | [Section 3.4](#sec-history-8113), [Table 16](#tab-objectives) |
-| RQ6 | what was introduced | [Section 6](#sec-architecture), [Section 8](#sec-milestones) |
-| RQ7 | the algorithm | [Section 7](#sec-algorithm) |
-| RQ8 | measurable improvements | [Section 11](#sec-correctness), [Section 12](#sec-realworld) |
+| RQ5 | objectives of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) | [Section 3.4](#sec-history-8113), [Table 25](#tab-objectives) |
+| RQ6 | what was introduced | [Section 6](#sec-architecture), [Section 8](#sec-milestones), [Section 14.2](#sec-pr-causes) |
+| RQ7 | the algorithm | [Section 7](#sec-algorithm), [Section 14.3](#sec-pr-queue) |
+| RQ8 | measurable improvements | [Section 11](#sec-correctness), [Section 12](#sec-realworld), [Section 14](#sec-postreview) |
 | RQ9 | costs | [Section 9](#sec-performance), [Section 10](#sec-experiments) |
-| RQ10 | limitations | [Section 11](#sec-correctness), [Section 14](#sec-limitations) |
+| RQ10 | limitations | [Section 11](#sec-correctness), [Section 14.8](#sec-pr-remaining), [Section 15](#sec-limitations) |
 
 <a id="sec-attribution"></a>
 
@@ -119,7 +122,8 @@ The work combines the ideas of several people, so the report labels where each p
 | TypeScript | The `void` type; omission of trailing `void` arguments ([TypeScript #27522](https://github.com/microsoft/TypeScript/pull/27522), by Jack Williams, first released in TypeScript 3.2); conditional types (TypeScript 2.8); the public compiler API that the analysis calls. |
 | Upstream typescript-eslint | The baseline rule (created in [#1847](https://github.com/typescript-eslint/typescript-eslint/pull/1847) as a port of the TSLint rule `invalid-void` [[4]](#ref-tslintInvalidVoid), then extended by later contributors, [Section 3](#sec-history)); `TypeOrValueSpecifier` ([#4436](https://github.com/typescript-eslint/typescript-eslint/pull/4436)); the type-parameter lookup of `no-unnecessary-type-arguments`, which the pull request moves into a shared helper. |
 | Issue authors and maintainers | The proposal of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) (JoshuaKGoldberg): type information, removal of the boolean option, an `allow` option. The `this` parameter case (auvred). “`void` may be part of a return type” (Josh-Cena). Omissible `void` parameters in libraries such as TanStack Query (long-lazuli). Bug reports [#6547](https://github.com/typescript-eslint/typescript-eslint/issues/6547), [#7227](https://github.com/typescript-eslint/typescript-eslint/issues/7227), [#3612](https://github.com/typescript-eslint/typescript-eslint/issues/3612), [#4998](https://github.com/typescript-eslint/typescript-eslint/issues/4998) and others ([Table 3](#tab-issues)). |
-| This work (the author) | The implementation of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433): the type-parameter use analysis, the cycle-safe search, program-scoped caches, the deprecation path for the old option, tests and documentation. This report's reference semantics, experiments, the three defects D1–D3 and their prototype corrections. |
+| Reviewer of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) | The five findings RV1 to RV5, with their explanations and examples, and the hint at a missing depth cap (hoanle0126, [Section 11.7](#sec-review)). |
+| This work (the author) | The implementation of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433): the type-parameter use analysis, the cycle-safe search, program-scoped caches, the deprecation path for the old option, tests and documentation. The corrections of RV1 to RV5 ([Section 14](#sec-postreview)). This report's reference semantics, experiments, the three defects D1–D3 and their prototype corrections. |
 
 The implementation was developed with AI-assisted tools, under the author's direction and review. The same applies to the experiments and to this report. All numbers in the report come from the files listed in [Appendix G](#app-evidence). They were produced by scripts in the repository and can be regenerated ([Appendix A](#app-reproduction)).
 
@@ -129,7 +133,7 @@ Gao et al. [[5]](#ref-gao2017) measured that Flow and TypeScript would have det
 
 ### 2.4 Structure
 
-[Section 3](#sec-history) reconstructs the history of the rule and of the relevant TypeScript features. [Section 4](#sec-baseline) describes the baseline rule. [Section 5](#sec-methodology) defines the reference semantics against which every variant is judged, and the measurement procedures. Sections [6](#sec-architecture), [7](#sec-algorithm) and [8](#sec-milestones) describe the implementation: its modules, its algorithm and the five milestones in which it was built. [Section 9](#sec-performance) covers its performance engineering. Sections [10](#sec-experiments), [11](#sec-correctness) and [12](#sec-realworld) report the experiments. [Section 13](#sec-ci) checks the pull request's CI results. [Section 14](#sec-limitations) lists limitations and differences from the proposal, and [Section 15](#sec-conclusion) concludes.
+[Section 3](#sec-history) reconstructs the history of the rule and of the relevant TypeScript features. [Section 4](#sec-baseline) describes the baseline rule. [Section 5](#sec-methodology) defines the reference semantics against which every variant is judged, and the measurement procedures. Sections [6](#sec-architecture), [7](#sec-algorithm) and [8](#sec-milestones) describe the implementation: its modules, its algorithm and the five milestones in which it was built. [Section 9](#sec-performance) covers its performance engineering. Sections [10](#sec-experiments), [11](#sec-correctness) and [12](#sec-realworld) report the experiments. [Section 13](#sec-ci) checks the pull request's CI results. [Section 14](#sec-postreview) describes and evaluates the corrections made after the review; everything before it is about the reviewed commit unless it says otherwise. [Section 15](#sec-limitations) lists limitations and differences from the proposal, and [Section 16](#sec-conclusion) concludes.
 
 <a id="sec-history"></a>
 
@@ -212,7 +216,7 @@ On 2026-12-18 the author commented that an implementation existed and asked whet
 
 ![Figure 1. Timeline](../figures/generated/fig07-milestone-timeline.png)
 
-**Figure 1.** Timeline. (a) TypeScript releases and issues, changes to the rule and the issues of [Table 3](#tab-issues), from the saved API responses; (b) the five milestone commits of the fork on 2026-12-19, with the lines added and removed relative to the baseline (`evidence/implementation/milestones.json`).
+**Figure 1.** Timeline. (a) TypeScript releases and issues, changes to the rule, the issues of [Table 3](#tab-issues), and the events of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), from the saved API responses; (b) the five milestone commits of the fork on 2026-12-19, with the lines added and removed relative to the baseline (`evidence/implementation/milestones.json`). The corrections after the review are listed in [Table 18](#tab-pr-commits).
 
 <a id="tab-timeline"></a>
 
@@ -245,10 +249,13 @@ On 2026-12-18 the author commented that an implementation existed and asked whet
 | 2026-12-17 | baseline commit [`05c212380`](https://github.com/typescript-eslint/typescript-eslint/commit/05c212380516fd1d20a0cbbbee95b5ae09e256f3) | repository |
 | 2026-12-18 | the author's comment on [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) | issue 8113 comments |
 | 2026-12-19 | milestones v1.0.0–v2.0.0 committed in the fork | milestones.json |
-| 2026-12-20 | [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) opened; CI passes | PR 13433, check runs |
+| 2026-12-20 | [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) opened; all 37 checks pass | PR 13433, check runs |
 | 2026-12-20 | review of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) by hoanle0126: four comments, five reported defects | review snapshot |
-| 2026-12-21 | StyleShit labels [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) *DO NOT MERGE* and *breaking change* | status recheck |
-| 2026-12-23 | [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) still open, not merged, at the reviewed head | status recheck |
+| 2026-12-21 | StyleShit labels [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) *DO NOT MERGE* and *breaking change*; the breaking-change check fails | status recheck, check runs |
+| 2026-12-23 | [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) still open, not merged, at the reviewed head (02:10 UTC) | status recheck |
+| 2026-12-23 | seven correction commits pushed (05:08 UTC); 33 of 34 checks pass | commits, check runs |
+| 2026-12-23 | `main` merged and documentation corrected (`e7d9df92c`); 37 of 37 checks pass | commits, check runs |
+| 2026-12-23 | [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) open, not merged (07:33 UTC) | saved responses |
 
 <a id="sec-baseline"></a>
 
@@ -298,11 +305,11 @@ The proposal of [#8113](https://github.com/typescript-eslint/typescript-eslint/i
 
 ### 5.1 Subjects
 
-The study compares eleven builds of the rule ([Table 5](#tab-variants)). Each build is extracted with `git archive` from the typescript-eslint checkout at a verified commit, so the checkout, its branches and its tags are never modified (`experiments/scripts/build-variants.sh`). Only `packages/eslint-plugin/src` is compiled, file by file with `ts.transpileModule`, which matches the package's `isolatedModules` build. Its dependencies (`@typescript-eslint/type-utils`, `utils`, `typescript`, `eslint`) resolve to the checkout's installed packages, which are those of v2.0.0. The milestones only *add* the function `symbolMatchesSpecifier` to `type-utils`, so earlier builds call unchanged code ([Section 5.6](#sec-threats)). The four correction builds apply the prototype patches of [Section 11](#sec-correctness) to v2.0.0. The counter build adds event counters to v2.0.0. It supplies the cache statistics of [Section 10](#sec-experiments) and is never timed.
+The study compares eleven builds of the rule up to the reviewed commit, and `bd0fe74d3`, the commit with the corrections made after the review, which is the subject of [Section 14](#sec-postreview) ([Table 5](#tab-variants)). Each build is extracted with `git archive` from the typescript-eslint checkout at a verified commit, so the checkout, its branches and its tags are never modified (`experiments/scripts/build-variants.sh`). Only `packages/eslint-plugin/src` is compiled, file by file with `ts.transpileModule`, which matches the package's `isolatedModules` build. Its dependencies (`@typescript-eslint/type-utils`, `utils`, `typescript`, `eslint`) resolve to the checkout's installed packages, which are those of v2.0.0. The milestones only *add* the function `symbolMatchesSpecifier` to `type-utils`, so earlier builds call unchanged code ([Section 5.6](#sec-threats)). The four correction builds apply the prototype patches of [Section 11](#sec-correctness) to v2.0.0. The counter build adds event counters to v2.0.0. It supplies the cache statistics of [Section 10](#sec-experiments) and is never timed. Three more builds serve only [Section 14](#sec-postreview): two intermediate commits of the corrections and a counting build of `bd0fe74d3`.
 
 <a id="tab-variants"></a>
 
-**Table 5.** Builds of the rule studied. All milestone commits are in the author's fork; v2.0.0 is the head of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433).
+**Table 5.** Builds of the rule studied. All milestone commits are in the author's fork; v2.0.0 is the head of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) at the time of the review.
 
 | Build | Commit | Content |
 | --- | --- | --- |
@@ -317,6 +324,9 @@ The study compares eleven builds of the rule ([Table 5](#tab-variants)). Each bu
 | v2.0.0-ctorfix | `7e62194e0` + patch | correction for D2 ([Section 11.4](#sec-d2)) |
 | v2.0.0-usesitefix | `7e62194e0` + patch | correction for D3 ([Section 11.5](#sec-d3)) |
 | v2.0.0-allfixes | `7e62194e0` + patch | the three corrections combined |
+| bd0fe74d3 | `bd0fe74d3` | v2.0.0 with the author's corrections of RV1 to RV5 |
+| 83ae94a0b, 502bc0524 | the same | earlier attempts at correcting RV5 ([Section 14.4](#sec-pr-budget)) |
+| bd0fe74d3-budget | `bd0fe74d3` + patch | counts the use of the budget (`regression/budget-counters.patch`) |
 
 <a id="sec-reference"></a>
 
@@ -371,7 +381,7 @@ Time is measured in one Node.js process per suite (`experiments/scripts/bench.mt
 
 **Construct validity.** R is the author's reading of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113). Where the maintainers decide differently, for example on R3 ([Section 11.5](#sec-d3)) or on identity aliases, the counts change. The ambiguous cases are reported separately for this reason. The real-world classification was made by one annotator, without a second rater. Compiler witnesses back the 10 classifications that depend on R3 or on the absence of a meaningful use, and the rationale of every classification is recorded.
 
-**Internal validity.** All builds share the dependencies of v2.0.0, including `type-utils`. The milestones only add `symbolMatchesSpecifier` to it (30 added lines, none changed), so this is unlikely to affect earlier builds. Timing noise was controlled by interleaving builds, by garbage collection before each measurement and by recording the machine state. The machine was thermally throttled (`pmset` reported a `CPU_Speed_Limit` as low as 31), and light work (editing and compiling this report) ran on it during the runs. Comparisons are therefore made between builds measured in the same iterations, and absolute times should be read as indicative. `results/raw/benchmarks/machine-state.log` records the state before and after every suite ([Table 23](#tab-machine-state)). Three later runs shared the machine with other CPU-heavy tests and benchmarks: experiment J (load average 3.58 rising to 13.25), the repeated memory runs of [Section 9.3](#sec-gc), and the reproduction of the review's findings (load average 147.6 at the start). Only their outcomes are used, never their durations. No timed result in this report comes from them.
+**Internal validity.** All builds share the dependencies of v2.0.0, including `type-utils`. The milestones only add `symbolMatchesSpecifier` to it (30 added lines, none changed), so this is unlikely to affect earlier builds. Timing noise was controlled by interleaving builds, by garbage collection before each measurement and by recording the machine state. The machine was thermally throttled (`pmset` reported a `CPU_Speed_Limit` as low as 31), and light work (editing and compiling this report) ran on it during the runs. Comparisons are therefore made between builds measured in the same iterations, and absolute times should be read as indicative. `results/raw/benchmarks/machine-state.log` records the state before and after every suite ([Table 32](#tab-machine-state)). Three later runs shared the machine with other CPU-heavy tests and benchmarks: experiment J (load average 3.58 rising to 13.25), the repeated memory runs of [Section 9.3](#sec-gc), and the reproduction of the review's findings (load average 147.6 at the start). Only their outcomes are used, never their durations. No timed result in this report comes from them. The runs of [Section 14](#sec-postreview) also shared the machine with other work and are not timed; [Section 14.11](#sec-pr-threats) discusses their validity.
 
 **External validity.** The corpora come from one repository and the packages it installs. They are TypeScript declaration files and tests, not application code. One machine and one Node.js version were used. The classic TypeScript backend was used for all experiments except the backend comparison ([Section 10.10](#sec-exp-backends)).
 
@@ -381,7 +391,7 @@ Time is measured in one Node.js process per suite (`experiments/scripts/bench.mt
 
 ## 6 Architecture of the implementation
 
-This section describes the code of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) at its head, v2.0.0 ([`7e62194e0`](https://github.com/samsonliu11/typescript-eslint/commit/7e62194e0f5b3c62c510092b26286acbb96424b5)). Relative to the baseline [`05c212380`](https://github.com/typescript-eslint/typescript-eslint/commit/05c212380516fd1d20a0cbbbee95b5ae09e256f3), the pull request changes 19 files, with 4,768 lines added and 770 removed (`evidence/github/raw/pr-13433.json`). Most of the added lines are tests: the rule's test file grows by 3,149 changed lines. [Table 6](#tab-modules) lists the source files. [Figure 3](#fig-architecture) shows how they depend on each other.
+This section describes the code of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) at the reviewed commit, v2.0.0 ([`7e62194e0`](https://github.com/samsonliu11/typescript-eslint/commit/7e62194e0f5b3c62c510092b26286acbb96424b5)); [Section 14](#sec-postreview) describes what changed after the review. Relative to the baseline [`05c212380`](https://github.com/typescript-eslint/typescript-eslint/commit/05c212380516fd1d20a0cbbbee95b5ae09e256f3), the pull request changes 19 files, with 4,768 lines added and 770 removed (`evidence/github/raw/pr-13433.json`). Most of the added lines are tests: the rule's test file grows by 3,149 changed lines. [Table 6](#tab-modules) lists the source files. [Figure 3](#fig-architecture) shows how they depend on each other.
 
 <a id="tab-modules"></a>
 
@@ -413,7 +423,7 @@ The rule keeps the baseline's listener for `TSVoidKeyword` and its syntactic tes
 2. Otherwise, if the parser provides a program, a `TypeArgumentChecker` decides ([Section 6.2](#sec-arch-checker)).
 3. Without a program, type arguments and type parameter defaults are not checked. Up to v1.3.0 the rule required type information instead (`requiresTypeChecking: true`) and was moved to the `strict-type-checked-only` configuration; v2.0.0 moves it back to `strict` ([Section 8](#sec-milestones)).
 
-The rule reads `context.sourceCode.parserServices?.program` before it calls `getParserServices`, so it also runs with parsers that provide no services. A rejected type argument is reported with the new message `invalidVoidForTypeParameter` (or `...OrThisParam` with `allowAsThisParameter`), which names the uses that would make `void` valid. The pull request also renames three message ids, in line with the terminology of [#146](https://github.com/typescript-eslint/typescript-eslint/issues/146) and [#5384](https://github.com/typescript-eslint/typescript-eslint/pull/5384): `invalidVoidForGeneric` becomes `invalidVoidForType`, and `...OrGeneric` becomes `...OrTypeArgument` in the other two. Tools that match message ids would see the change ([Section 14](#sec-limitations)).
+The rule reads `context.sourceCode.parserServices?.program` before it calls `getParserServices`, so it also runs with parsers that provide no services. A rejected type argument is reported with the new message `invalidVoidForTypeParameter` (or `...OrThisParam` with `allowAsThisParameter`), which names the uses that would make `void` valid. The pull request also renames three message ids, in line with the terminology of [#146](https://github.com/typescript-eslint/typescript-eslint/issues/146) and [#5384](https://github.com/typescript-eslint/typescript-eslint/pull/5384): `invalidVoidForGeneric` becomes `invalidVoidForType`, and `...OrGeneric` becomes `...OrTypeArgument` in the other two. Tools that match message ids would see the change ([Section 15](#sec-limitations)).
 
 <a id="sec-arch-checker"></a>
 
@@ -441,7 +451,7 @@ The walk is syntactic where the declaration has written types. Where a function 
 
 ### 6.4 Receiving type parameters
 
-`getTypeParametersForTypeArguments(node, checker)` returns the declared type parameters that a node's type arguments are passed to. Upstream it was a private function of `no-unnecessary-type-arguments`, written for type references, calls, `new` and heritage clauses. The pull request moves it to `util`, so that both rules share it, and extends it to instantiation expressions (`make<string>`), `typeof` queries, `import()` types and type parameters declared by JSDoc `@template` tags. For calls it uses the declaration of the resolved signature, which is how the upstream function worked. Defect D2 ([Section 11.4](#sec-d2)) and review finding RV1 ([Section 11.7](#sec-review)) are both in this shared code, so they affect both rules.
+`getTypeParametersForTypeArguments(node, checker)` returns the declared type parameters that a node's type arguments are passed to. Upstream it was a private function of `no-unnecessary-type-arguments`, written for type references, calls, `new` and heritage clauses. The pull request moves it to `util`, so that both rules share it, and extends it to instantiation expressions (`make<string>`), `typeof` queries, `import()` types and type parameters declared by JSDoc `@template` tags. For calls it uses the declaration of the resolved signature, which is how the upstream function worked. Defect D2 ([Section 11.4](#sec-d2)) and review finding RV1 ([Section 11.7](#sec-review)) are both in this shared code, so they affect both rules. Both were corrected after the review ([Section 14.2](#sec-pr-causes)).
 
 <a id="sec-arch-flow"></a>
 
@@ -518,7 +528,7 @@ Two kinds of gaps are resolved towards acceptance. First, if the type parameter 
 
 For a function, method or getter without a written return type, the written types of the declarations may not settle the question. Only then, after the syntactic walk of all declarations found no meaningful use, does the analysis ask the checker for the signature's return type and walk the resulting `ts.Type` with `visitType`. That function mirrors the syntactic walk on types: unions and intersections, the arguments of a type alias instantiation (passed on to the alias's type parameters), arrays and tuples (`element`), type references (passed on to the target's type parameters), call and construct signatures (return type, last required parameter, the rest `other`) and properties. It keeps a set of visited type objects to stop on cycles. Inference makes the checker check the function's body, which is the most expensive step of the analysis ([Section 9](#sec-performance)). Deferring it until it is needed is one of the two changes of v1.3.0.
 
-Two limitations of this walk matter later. The visited set is keyed by type identity alone, not by type and position, so a type seen first in an `other` position is not visited again in a `return` position (review finding RV4, [Section 11.7](#sec-review)). And a type identity does not have to repeat: a recursive type may produce a new type object at every level (review finding RV5).
+Two limitations of this walk matter later. The visited set is keyed by type identity alone, not by type and position, so a type seen first in an `other` position is not visited again in a `return` position (review finding RV4, [Section 11.7](#sec-review)). And a type identity does not have to repeat: a recursive type may produce a new type object at every level (review finding RV5). [Section 14.3](#sec-pr-queue) describes the walk that replaced this one after the review.
 
 <a id="sec-search"></a>
 
@@ -563,9 +573,9 @@ Let $n=|V|$ and $m=|E|$ for the type parameters reached from the type arguments 
 - *Uses.* $\mathit{uses}(t)$ is computed at most once per program, at a cost linear in the size of the owner's declarations, plus one call of `getTypeParametersForTypeArguments` per passed-on type argument, plus the inference of return types that the syntax leaves open. The last term is checker work whose cost the rule does not control.
 - *One query* dequeues each reachable node at most once and follows each edge at most once: $O(n+m)$ map operations.
 - *All queries.* Negative answers are cached for the whole reached set, so a node can be part of at most one failing search. Positive answers are cached only along a path, so a node that a successful search reached but did not need can be reached again by the next one. The total is therefore $O(q\,(n+m))$, and the bound is attained: in the hub family of [Section 9.6](#sec-hub), $n$ type parameters share a hub with $n$ dead ends, and the searches together dequeue exactly $n(n+5)$ nodes.
-- *Inferred types.* `visitType` visits each distinct type object at most once per walk. The number of type objects is finite for the types of a program, but the checker creates new ones on demand while the walk asks for property types. Review finding RV5 shows a recursive type for which every level is a new object, so the walk is not guaranteed to terminate before the stack is exhausted.
+- *Inferred types.* `visitType` visits each distinct type object at most once per walk. The number of type objects is finite for the types of a program, but the checker creates new ones on demand while the walk asks for property types. Review finding RV5 shows a recursive type for which every level is a new object, so the walk is not guaranteed to terminate before the stack is exhausted. At `bd0fe74d3` the walk expands at most 50 types per declaration ([Section 14.4](#sec-pr-budget)).
 
-A search that computes the answer for every node of a strongly connected component at once, as Tarjan's algorithm does for components [[12]](#ref-tarjan1972), would make all queries together linear in $n+m$. The same kind of reachability formulation underlies interprocedural dataflow analysis [[13]](#ref-reps1995). This is future work ([Section 14.3](#sec-future)).
+A search that computes the answer for every node of a strongly connected component at once, as Tarjan's algorithm does for components [[12]](#ref-tarjan1972), would make all queries together linear in $n+m$. The same kind of reachability formulation underlies interprocedural dataflow analysis [[13]](#ref-reps1995). This is future work ([Section 15.3](#sec-future)).
 
 ### 7.7 What the analysis approximates
 
@@ -575,7 +585,7 @@ The analysis abstracts each type parameter to a few facts about the positions it
 
 ## 8 Milestones
 
-The implementation was built in five commits on 2026-12-19, each tagged `void-analysis-vx.y.z` in the author's fork ([Table 7](#tab-milestones), [Figure 1](#fig-timeline)b, `evidence/implementation/milestones.json`). Each commit has the baseline or the previous milestone as its only parent. The pull request contains the five commits unchanged. Its base on GitHub, `923f34778`, is a later upstream commit; the merge base of the head and upstream is the baseline [`05c212380`](https://github.com/typescript-eslint/typescript-eslint/commit/05c212380516fd1d20a0cbbbee95b5ae09e256f3). The tags exist only in the fork: they are the author's labels, not upstream releases.
+The implementation was built in five commits on 2026-12-19, each tagged `void-analysis-vx.y.z` in the author's fork ([Table 7](#tab-milestones), [Figure 1](#fig-timeline)b, `evidence/implementation/milestones.json`). Each commit has the baseline or the previous milestone as its only parent. The pull request contains the five commits unchanged, followed by the seven corrections of [Table 18](#tab-pr-commits). Its base on GitHub, `923f34778`, is a later upstream commit; until `main` was merged ([Section 13.6](#sec-ci-newest)), the merge base of the head and upstream was the baseline [`05c212380`](https://github.com/typescript-eslint/typescript-eslint/commit/05c212380516fd1d20a0cbbbee95b5ae09e256f3). The tags exist only in the fork: they are the author's labels, not upstream releases.
 
 <a id="tab-milestones"></a>
 
@@ -612,7 +622,7 @@ The fourth milestone changes no result. It keeps the two caches in a `WeakMap` k
 
 ### 8.5 v2.0.0: type information optional
 
-The last milestone, the head of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), makes type information optional again. Without a program, type arguments and defaults are not checked and every other check works as in the baseline. With the deprecated option set to `false` or a list, the rule behaves as the baseline did. The rule returns to the `strict` configuration, so users of `strict` keep it whether or not they enable type information. The checker moves into its own module, `createTypeArgumentChecker.ts`. The three cases that set the deprecated option now run and agree with R8, which gives the typed suite 33 true positives and no case that cannot run.
+The last milestone, the head of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) when it was reviewed, makes type information optional again. Without a program, type arguments and defaults are not checked and every other check works as in the baseline. With the deprecated option set to `false` or a list, the rule behaves as the baseline did. The rule returns to the `strict` configuration, so users of `strict` keep it whether or not they enable type information. The checker moves into its own module, `createTypeArgumentChecker.ts`. The three cases that set the deprecated option now run and agree with R8, which gives the typed suite 33 true positives and no case that cannot run.
 
 <a id="sec-performance"></a>
 
@@ -865,15 +875,15 @@ The suite (`experiments/regression/correctness-cases.mts`) has 97 cases in 11 ca
 
 ![Figure 11. Typed results per build](../figures/generated/fig08-diagnostic-behavior.png)
 
-**Figure 11.** Typed results per build. (a) Cases of the correctness suite; (b) occurrences of `void` type arguments in the real-world corpora (TN omitted: 1,276 to 1,316 per build).
+**Figure 11.** Typed results per build. (a) Cases of the correctness suite; (b) occurrences of `void` type arguments in the real-world corpora (TN omitted: 1,276 to 1,316 per build). The build below and right of the dashed line, `bd0fe74d3`, was made after the review ([Section 14](#sec-postreview)).
 
 <a id="fig-coverage"></a>
 
 ![Figure 12. Cases of each category that agree with R (TP or TN) out of the cases run, with type information; ambiguous cases excluded](../figures/generated/fig12-regression-coverage.png)
 
-**Figure 12.** Cases of each category that agree with R (TP or TN) out of the cases run, with type information; ambiguous cases excluded.
+**Figure 12.** Cases of each category that agree with R (TP or TN) out of the cases run, with type information; ambiguous cases excluded. The last column is the build made after the review ([Section 14](#sec-postreview)).
 
-**Ambiguous cases.** C10 passes `T` as a non-final element of a rest tuple, where R2 (element) and R3 (parameter) disagree. G8 calls an undeclared function. G9, `type Id<T> = T` used as `() => Id<void>`, and G10, `Awaited<void>`, are identity-like aliases: R judges the declaration that receives the argument, which does not use `T` meaningfully, but the instantiation is used in a return type. Every type-aware build reports G9 and G10. Whether it should is a design question for the maintainers ([Section 14](#sec-limitations)).
+**Ambiguous cases.** C10 passes `T` as a non-final element of a rest tuple, where R2 (element) and R3 (parameter) disagree. G8 calls an undeclared function. G9, `type Id<T> = T` used as `() => Id<void>`, and G10, `Awaited<void>`, are identity-like aliases: R judges the declaration that receives the argument, which does not use `T` meaningfully, but the instantiation is used in a return type. Every type-aware build reports G9 and G10. Whether it should is a design question for the maintainers ([Section 15](#sec-limitations)).
 
 **The eight misses.** Three cases are direct calls where the parameter rule assumes an omission TypeScript does not perform (C4, C5, C19; D3, [Section 11.5](#sec-d3)). C6 is a required tuple rest parameter (D1, [Section 11.3](#sec-d1)). H8 is `new` of a class that declares a constructor (D2, [Section 11.4](#sec-d2)); C15 is the same with a parameter property, and needs the corrections of both D2 and D3. C8 and H7 remain after all corrections ([Section 11.6](#sec-combined)).
 
@@ -948,7 +958,7 @@ printLater();            // TS2554: the default does not make the argument optio
 
 The missed reports are low risk: at such a call, either the argument is left out and TypeScript reports TS2554 anyway, or it is passed and `void` behaves as `undefined`. What is wrong is the rationale in the pull request's documentation and tests. The documentation's correct example `resolve<void>();` does not compile, and neither do the valid tests `spread<void>();` (TS2555) and `emit<void>('done');` (TS2554) (`results/raw/correctness/use-site-omission-changed-tests.txt`).
 
-The prototype correction records the parameter use of a signature's own type parameter separately and does not count it at the type arguments of a direct call of that signature, nor for its own defaults. With it, the four new invalid tests pass, but 11 existing tests fail on every backend (`results/raw/correctness/verify-use-site-omission.log`): six valid tests of the pull request and two valid tests of the baseline become reports, and three invalid tests of the baseline receive a second report, on their `<T extends void = void>` default. The baseline's tests `functionDeclaration1<T = void>(arg: T)` and `arrowGeneric1` were valid for a syntactic reason that the pull request replaces. A maintainer's open pull request, [#13228](https://github.com/typescript-eslint/typescript-eslint/pull/13228), moves `function printArg<T = void>(arg: T) {}` to the documentation's correct examples, which the prototype would report. The prototype is therefore not proposed for the pull request. The report recommends correcting its documentation and tests so that every example compiles, and leaves the use-site distinction to the maintainers ([Section 14.3](#sec-future)). If [TypeScript #29131](https://github.com/microsoft/TypeScript/issues/29131) were fixed, the current behavior would become exact.
+The prototype correction records the parameter use of a signature's own type parameter separately and does not count it at the type arguments of a direct call of that signature, nor for its own defaults. With it, the four new invalid tests pass, but 11 existing tests fail on every backend (`results/raw/correctness/verify-use-site-omission.log`): six valid tests of the pull request and two valid tests of the baseline become reports, and three invalid tests of the baseline receive a second report, on their `<T extends void = void>` default. The baseline's tests `functionDeclaration1<T = void>(arg: T)` and `arrowGeneric1` were valid for a syntactic reason that the pull request replaces. A maintainer's open pull request, [#13228](https://github.com/typescript-eslint/typescript-eslint/pull/13228), moves `function printArg<T = void>(arg: T) {}` to the documentation's correct examples, which the prototype would report. The prototype is therefore not proposed for the pull request. The report recommends correcting its documentation and tests so that every example compiles, and leaves the use-site distinction to the maintainers ([Section 15.3](#sec-future)). If [TypeScript #29131](https://github.com/microsoft/TypeScript/issues/29131) were fixed, the current behavior would become exact.
 
 <a id="sec-combined"></a>
 
@@ -956,7 +966,7 @@ The prototype correction records the parameter use of a signature's own type par
 
 `v2.0.0-allfixes` applies the three corrections together (`experiments/regression/all-corrections`). On the suite it agrees with R on 91 of 93 cases: 39 true positives, no false positive, and two misses ([Table 12](#tab-correctness)). Its test run behaves as the sum of the three: the 14 new invalid tests fail without the corrections, and with them 11 existing tests fail, as many as with the D3 correction alone; tsgo and tsrs agree (`results/raw/correctness/verify-all-corrections.log`). On the real-world corpora it changes nothing ([Section 12](#sec-realworld)). On the performance suites it costs what the D3 correction costs on `trailing-with-bodies` ([Section 9.4](#sec-deferred)).
 
-The two remaining misses are of different kinds. C8, `type Handler<T, A extends unknown[] = [label: string]> = (value: T, ...args: A) => void`, needs the instantiation of `A`, which an analysis of declarations does not see. H7, `subscribe<void>(listener, 'label')` with `listener: (value: T) => void`, applies the parameter rule to a callback that `subscribe` itself calls with a generic `T`; no caller can leave the argument out. Both are limitations of judging the receiving declaration ([Section 14](#sec-limitations)).
+The two remaining misses are of different kinds. C8, `type Handler<T, A extends unknown[] = [label: string]> = (value: T, ...args: A) => void`, needs the instantiation of `A`, which an analysis of declarations does not see. H7, `subscribe<void>(listener, 'label')` with `listener: (value: T) => void`, applies the parameter rule to a callback that `subscribe` itself calls with a generic `T`; no caller can leave the argument out. Both are limitations of judging the receiving declaration ([Section 15](#sec-limitations)).
 
 <a id="sec-review"></a>
 
@@ -980,7 +990,7 @@ For RV5, a walk of the same type with the compiler API, without recursion, found
 
 **Overlap and order.** Of the five findings, one overlaps this study: RV2 is D2. The study's write-ups of D1, D2 and D3 and their prototype patches were created on the author's machine between 09:34 and 10:36 UTC on 2026-12-20, before the review was submitted at 13:09 UTC; the GitHub data saved at 09:21:13 UTC lists no review. These creation times are local file-system times that others cannot verify, and nothing of D1 to D3 had been published. The public report of the constructor defect is therefore the reviewer's. The review does not mention D1 or D3. RV1, RV3, RV4 and RV5 are the reviewer's findings alone; this study had not found them, and its correctness suite has no case for them, which is a gap in the suite. RV1 concerns `no-unnecessary-type-arguments`, whose type-argument lookup the pull request extends to `typeof` and `import()` types.
 
-**What follows.** The root causes and corrections of RV1 to RV5 are the pull request author's work in response to the review. They are not part of this report, which describes v2.0.0 as reviewed. A later correction milestone, possibly `void-analysis-v2.1.0`, is future work ([Section 14.3](#sec-future)); the results of this report would then need to be repeated for it.
+**What followed.** This section describes v2.0.0 as it was reviewed. [Section 14](#sec-postreview) describes the root causes of RV1 to RV5 and the author's corrections, and repeats the experiments on the corrected commit.
 
 <a id="sec-realworld"></a>
 
@@ -1034,7 +1044,7 @@ All 1,377 occurrences are received by 27 declarations and type parameters. Each 
 
 ### 12.4 Threats to validity
 
-The ground truth was set by one annotator, the author, without a second rater; witnesses back the classifications that depend on R3 or on the absence of a meaningful use. Classifying declarations rather than occurrences keeps the judgment consistent, but weights each judgment by how often the declaration is used: `Promise` alone accounts for 70 % of the occurrences. The corpora are declaration files and one repository's sources, not application code, and they come from the dependencies of one repository. The measured recall says that the builds find every reportable occurrence *in these corpora*; it is not an estimate for other code bases. Finally, the correction builds give the same results as v2.0.0, so no occurrence in these corpora is affected by D1 to D3; whether they contain the patterns of the review's RV1 to RV5 was not checked.
+The ground truth was set by one annotator, the author, without a second rater; witnesses back the classifications that depend on R3 or on the absence of a meaningful use. Classifying declarations rather than occurrences keeps the judgment consistent, but weights each judgment by how often the declaration is used: `Promise` alone accounts for 70 % of the occurrences. The corpora are declaration files and one repository's sources, not application code, and they come from the dependencies of one repository. The measured recall says that the builds find every reportable occurrence *in these corpora*; it is not an estimate for other code bases. Finally, the correction builds give the same results as v2.0.0, so no occurrence in these corpora is affected by D1 to D3. None of them reaches the code of the review's RV1 to RV5 either ([Section 14.7](#sec-pr-real)).
 
 <a id="sec-tests-corpus"></a>
 
@@ -1046,11 +1056,11 @@ Linting the test snippets of the baseline and of v2.0.0 with every build lists w
 
 ## 13 Continuous integration and status of the pull request
 
-This section checks what the repository's own continuous integration reported for [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), from the API responses and job logs saved on 2026-12-20 at 09:21:13 UTC (`evidence/github/raw`, summarized by `experiments/scripts/summarize-ci.py` in `results/summaries/ci.md`). The head was still `7e62194e0` when the review snapshot was taken at 18:11:25 UTC, so the checks below are those of the reviewed head; they were not fetched again.
+This section checks what the repository's own continuous integration reported for [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433). The first three parts are about the reviewed head `7e62194e0`, from the API responses and job logs saved on 2026-12-20 at 09:21:13 UTC (`evidence/github/raw`, summarized by `experiments/scripts/summarize-ci.py` in `results/summaries/ci.md`). The parts from [Section 13.4](#sec-ci-timeline) on are about what changed until 2026-12-23, from responses saved at 05:18:53 UTC and 07:33:04 UTC (`evidence/github/raw/post-review-2026-12-23` and `new-head-2026-12-23` beside it, `results/summaries/post-review-ci.md`).
 
-### 13.1 The pull request
+### 13.1 The pull request as reviewed
 
-The pull request has 5 commits and changes 19 files, with 4,768 additions and 770 deletions. Its head is `7e62194e0` (v2.0.0) and its base on GitHub `923f34778`. All 37 check runs on the head concluded *success*: 35 from GitHub Actions and two from Codecov (patch and project), among them the CI workflow run [50605453973](https://github.com/typescript-eslint/typescript-eslint/actions/runs/50605453973) with 29 jobs. Logs of 20 of the 29 jobs were saved (`evidence/github/raw/ci-logs/job-ids.txt`).
+On 2026-12-20 the pull request had 5 commits and changed 19 files, with 4,768 additions and 770 deletions. Its head was `7e62194e0` (v2.0.0) and its base on GitHub `923f34778`. All 37 check runs on this head had concluded *success*: 35 from GitHub Actions and two from Codecov (patch and project), among them the CI workflow run [50605453973](https://github.com/typescript-eslint/typescript-eslint/actions/runs/50605453973) with 29 jobs. Logs of 20 of the 29 jobs were saved (`evidence/github/raw/ci-logs/job-ids.txt`).
 
 ### 13.2 Tests in CI
 
@@ -1080,25 +1090,351 @@ Codecov reports two figures, which answer different questions.
 - **Patch coverage** is the share of the lines the pull request adds or modifies that tests execute. It is 100 % against a target of 90 %: “All modified and coverable lines are covered by tests.” Of the seven source files Codecov lists, six are covered completely; `misc.ts`, whose changed lines contain nothing coverable, stays at 98.59 %.
 - **Project coverage** is the share of all coverable lines of the repository that tests execute. It is 91.06 % at the head against 91.34 % at the base `05c2123`, a change of $-0.29$ percentage points, with 470 more lines, 372 more hits, 56 more misses and 42 more partially covered lines.
 
-The two figures do not contradict each other, but the decline of the project figure is not explained by the data saved. Codecov lists every one of its 17 flags as rising (by 0.01 to 8.42 percentage points), and notes that its report is 11 commits behind the head of `main`. Where the 56 additional missed lines are was not examined. In short, the pull request has 5 commits, 19 files, 4,768 additions and 770 deletions, 37 successful checks, all modified and coverable lines covered, and 91.06 % overall coverage; the last figure is the project's, not the patch's.
+The two figures do not contradict each other, but the decline of the project figure is not explained by the data saved. Codecov lists every one of its 17 flags as rising (by 0.01 to 8.42 percentage points), and notes that its report is 11 commits behind the head of `main`. Where the 56 additional missed lines are was not examined. In short, on 2026-12-20 the pull request had 5 commits, 19 files, 4,768 additions and 770 deletions, 37 successful checks, all modified and coverable lines covered, and 91.06 % overall coverage; the last figure is the project's, not the patch's.
+
+<a id="sec-ci-timeline"></a>
+
+### 13.4 The checks over time
+
+A list of checks belongs to a commit, but it can still change after CI has finished. [Table 16](#tab-ci-timeline) gives what was observed. Release 1.0.0 of this report gave only the first.
+
+<a id="tab-ci-timeline"></a>
+
+**Table 16.** Check runs of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) at each observation.
+
+| Observed (UTC) | Head | Check runs | Conclusions |
+| --- | --- | --- | --- |
+| 2026-12-20 09:21:13 | `7e62194e0` | 37 | 37 success |
+| 2026-12-23 05:18:53 | `7e62194e0` | 44 | 41 success, 2 failure, 1 skipped |
+| 2026-12-23 05:18:53 | `bd0fe74d3` | 34 | 33 success, 1 failure |
+| 2026-12-23 07:33:04 | `e7d9df92c` | 37 | 37 success |
+
+- **2026-12-20.** All 37 checks of the original revision had passed. One of them was *Validate Breaking Change PR*; the pull request had no *breaking change* label then. The review at 13:09 UTC started five more runs that do not test code: four of OctoGuide, which succeeded, and one that was skipped.
+- **2026-12-21.** At 12:20:45 UTC a member of the project added the labels *DO NOT MERGE* and *breaking change* ([Section 13.7](#sec-status)). Ten and eleven seconds later the breaking-change check ran again, twice, and failed both times: “Breaking change PR body should start with "BREAKING CHANGE:"”. No code had changed, and no test failed. The failure asks for a certain form of the description of a pull request that carries the label. Codecov also reported again at 12:21 UTC, with the same figures, in place of its two earlier runs. This gives the 44 runs of the second observation: $37-2+5+2+2$.
+- **2026-12-23.** The push of `bd0fe74d3` at 05:08 UTC started a new set of checks. The same check failed again for the same reason; everything else passed. The author then changed the description, which now begins with “BREAKING CHANGE:”, and pushed two more commits. All 37 checks of the new head `e7d9df92c` passed ([Section 13.6](#sec-ci-newest)).
+
+<a id="sec-ci-updated"></a>
+
+### 13.5 The updated revision
+
+At `bd0fe74d3` the pull request had 12 commits and changed 19 files, with 5,613 additions and 770 deletions. The CI workflow [run 51253326205](https://github.com/typescript-eslint/typescript-eslint/actions/runs/51253326205) finished at 05:12:14 UTC on its first attempt, and all 29 of its jobs succeeded. The other five checks are zizmor, OctoGuide and the two of Codecov, which passed, and *Validate Breaking Change PR*, which failed. That makes 33 of 34.
+
+CI tested the merge of `bd0fe74d3` into the `main` of that time, `6a7b0eaaa`, not the commit alone. The logs of the 16 jobs that concern the plugin or tsrs were saved. [Table 17](#tab-ci-updated) compares the tests of the two rules with the earlier run: 44 and 9 more, the 53 new tests of [Section 14.10](#sec-pr-tests). The tsrs job again ran no test file of either rule. The four Node 24 jobs together passed 35,014 tests of the plugin and skipped 175; the four tsgo jobs passed 35,009 and skipped 180; the two jobs with the oldest supported TypeScript passed 29,368 and skipped 239. No test failed.
+
+<a id="tab-ci-updated"></a>
+
+**Table 17.** Tests of the two rules' test files in CI, from the job logs of the two runs.
+
+| Test file and environment | Run 50605453973, `7e62194e0` | Run 51253326205, `bd0fe74d3` |
+| --- | --- | --- |
+| no-invalid-void-type, Node 18 and 24 | 311 | 355 |
+| no-invalid-void-type, oldest TypeScript | 311, 2 skipped | 355, 2 skipped |
+| no-invalid-void-type, tsgo | 311, 4 skipped | 355, 4 skipped |
+| no-unnecessary-type-arguments, all of these | 73 | 82 |
+
+Codecov gives a patch coverage of 99.75 %, down from 100 %: one line of `getTypeParameterUses.ts` is covered only partially. Project coverage is 91.08 %, a change of $-0.26$ percentage points from the same base `05c2123`.
+
+<a id="sec-ci-newest"></a>
+
+### 13.6 The newest head
+
+While this report was being revised, two commits were added after `bd0fe74d3`: `9fc768dfe` merges `main` (`6a7b0eaaa`), and `e7d9df92c` corrects three examples in the rule's documentation that did not compile, one of them because of D3 ([Section 11.5](#sec-d3)). The files of both rules, their utilities and their test files are identical at `bd0fe74d3` and `e7d9df92c` (`evidence/implementation/later-commits.json`), so what this report says about the rule at `bd0fe74d3` also holds for the newest head.
+
+[Run 51275532839](https://github.com/typescript-eslint/typescript-eslint/actions/runs/51275532839) finished at 07:27:54 UTC with 29 successful jobs; with the eight other checks, all 37 passed. Codecov gives the same patch coverage and a project coverage of 91.75 %, now compared with `6a7b0ea` ($+0.13$ percentage points). The job logs of this run were not saved or examined.
 
 <a id="sec-status"></a>
 
-### 13.4 Status
+### 13.7 Status
 
-The status was recorded twice after the review. On 2026-12-20 at 18:11:25 UTC, [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) was **open, under review and not merged**. It was not a draft. One review had been submitted, with state *commented* and four unresolved comments ([Section 11.7](#sec-review)); GitHub listed the review decision as *review required* and the branch as *behind* its base.
+The status was recorded four times after the review. On 2026-12-20 at 18:11:25 UTC, [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) was **open, under review and not merged**. It was not a draft. One review had been submitted, with state *commented* and four unresolved comments ([Section 11.7](#sec-review)); GitHub listed the review decision as *review required* and the branch as *behind* its base.
 
 On 2026-12-23 at 02:10:53 UTC (`evidence/github/raw/status-recheck`) all of this still held: the same head `7e62194e0`, the same single review, four unresolved threads and no reply from the author. One thing had changed. On 2026-12-21 at 12:20:45 UTC StyleShit, whom GitHub lists as a member of the typescript-eslint organization, added two labels. *Breaking change* is described in the repository as “This change will require a new major version to be released”, and *DO NOT MERGE* as “PRs which should not be merged yet”. No comment explains them. The first agrees with [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113), which has carried the same label since it was opened and which proposes its changes for a major version, and with the project's maintenance guide, which counts enhancements that can cause new reports as breaking. The labels defer a merge; they neither approve nor reject the design.
 
-No maintainer had approved or commented on the pull request at either time. Passing CI shows that the change builds, is tested and is covered; it is not an acceptance of the design. The related open pull request [#13228](https://github.com/typescript-eslint/typescript-eslint/pull/13228) changes six of the same files ([Section 3.4](#sec-history-8113)) and was also still open.
+The third record, on 2026-12-23 at 05:18:53 UTC, is ten minutes after the corrections were pushed. The head was `bd0fe74d3`. The pull request was still **open, under review and not merged**, with both labels, the same single review, the decision *review required* and a branch *behind* its base. All four threads were unresolved; GitHub marked three of them as outdated, because the lines they refer to had changed. Nobody had answered in them.
+
+At the last record, at 07:33:04 UTC, the head was `e7d9df92c`, with 14 commits, and the branch was no longer behind `main`. Everything else was the same: **open, under review and not merged**, both labels, one review, *review required*, four unresolved threads without an answer. GitHub gave the merge state as *blocked*.
+
+No maintainer had approved or commented on the pull request at any of these times. Passing CI shows that the change builds, is tested and is covered; it is not an acceptance of the design. The related open pull request [#13228](https://github.com/typescript-eslint/typescript-eslint/pull/13228) changes six of the same files ([Section 3.4](#sec-history-8113)) and was also still open.
+
+<a id="sec-postreview"></a>
+
+## 14 Post-Review Algorithmic Refinement and Empirical Evaluation
+
+The sections before this one describe v2.0.0, the commit that was reviewed. This section describes what the review led to: seven commits that correct the five reported defects, and an evaluation of the result with the same cases, corpora and reference semantics. The results of v2.0.0 are not replaced. Every comparison below repeats them, measured again in the same run.
+
+<a id="sec-pr-versions"></a>
+
+### 14.1 Versions, sources and roles
+
+Three kinds of version numbers must not be confused.
+
+- **Implementation tags.** v1.0.0 to v2.0.0 are tags in the author's fork of typescript-eslint ([Section 8](#sec-milestones)).
+- **The state after the review.** It is commit [`bd0fe74d3`](https://github.com/samsonliu11/typescript-eslint/commit/bd0fe74d384b0e442db65960668aa57712aaf880) on the pull request's branch. The author's notes call it the milestone “v2.1.0”, but no such tag exists, so this report cites the commit. Two later commits do not change the code of the rule ([Section 13.6](#sec-ci-newest)).
+- **Releases of this report.** Release 1.0.0 (tag `v1.0.0` of the report's repository) evaluates `7e62194e0` only. Release 1.1.0 adds this section and updates the others. The numbers are unrelated to those of the implementation.
+
+The five defects were found by the reviewer, hoanle0126. The corrections are the author's ([Table 18](#tab-pr-commits)). They were pushed on 2026-12-23 at 05:08:18 UTC as a fast-forward, so the reviewed commit is still in the history. Between `7e62194e0` and `bd0fe74d3`, six files change, with 917 additions and 72 deletions; 753 of the added lines are tests. No reviewer had responded to the corrections when the pull request was last observed ([Section 13.7](#sec-status)).
+
+<a id="tab-pr-commits"></a>
+
+**Table 18.** The seven correction commits. Times are UTC−6 (`evidence/implementation/post-review-commits.json`; the whole change is in `post-review.patch` beside it).
+
+| Commit | Date, time | Finding | Change |
+| --- | --- | --- | --- |
+| [`070a1c070`](https://github.com/samsonliu11/typescript-eslint/commit/070a1c070462b47cf4b994e3442068d208214fa2) | 12-20 12:29 | RV1 | keep the type arguments of `typeof import()` queries |
+| [`8df967bbf`](https://github.com/samsonliu11/typescript-eslint/commit/8df967bbfa70f92b02dba4f83b06714b7bf55592) | 12-20 12:29 | RV2 | check the type arguments of `new` for classes with constructors |
+| [`a792b998b`](https://github.com/samsonliu11/typescript-eslint/commit/a792b998b675534f6b74e614ccd2857541653658) | 12-20 12:29 | RV3 | treat fields initialized with functions as methods |
+| [`0b556e099`](https://github.com/samsonliu11/typescript-eslint/commit/0b556e09979ae60a12e73883a2581c182a7d1900) | 12-20 12:30 | RV4 | visit inferred types in every position they are used in |
+| [`83ae94a0b`](https://github.com/samsonliu11/typescript-eslint/commit/83ae94a0b2eb8d5b4ece062a0e502606aa52e63f) | 12-20 12:30 | RV5 | first attempt: a cap on the nesting depth |
+| [`502bc0524`](https://github.com/samsonliu11/typescript-eslint/commit/502bc05242d1c28b81391f14f55620294b7dbb06) | 12-20 17:10 | RV5 | second attempt: a limit on the number of types, still recursive |
+| [`bd0fe74d3`](https://github.com/samsonliu11/typescript-eslint/commit/bd0fe74d384b0e442db65960668aa57712aaf880) | 12-22 22:48 | RV5 | the same limit, with a queue instead of recursion |
+
+Two sources of evidence are used and kept apart. The *study's* results come from this repository's scripts, run on `bd0fe74d3` and, as controls, on the baseline, v2.0.0 and `v2.0.0-allfixes` (`results/raw/post-review`). The results of the controls equal the record of release 1.0.0; the summary script stops if one differs. The *author's* checks were made while the corrections were written (`evidence/implementation/author-checks`). Both are the work of the same person, so neither is an independent review.
+
+<a id="sec-pr-causes"></a>
+
+### 14.2 Root causes and corrections
+
+[Table 19](#tab-pr-causes) summarizes the five defects. File names are relative to `packages/eslint-plugin/src`, and line numbers are those of `bd0fe74d3`.
+
+<a id="tab-pr-causes"></a>
+
+**Table 19.** The five defects reported by the reviewer: root cause and correction.
+
+|  | Symptom at v2.0.0 | Root cause | Correction |
+| --- | --- | --- | --- |
+| RV1 | `no-unnecessary-type-arguments` removes `<string>` from `typeof import('./mod').make<string>` and changes the type | The guard for type queries looks at the direct parent of the type arguments. With `import()`, a `TSImportType` node lies between them and the `TSTypeQuery`. | The guard also covers a `TSImportType` directly inside a `TSTypeQuery`. `import('./mod').Box<string>` without `typeof` is still reported (`rules/no-unnecessary-type-arguments.ts`, from line 122). |
+| RV2 | `new Box<void>(undefined, 'a')` is not reported if `Box` declares a constructor | The declaration of the resolved signature is the constructor, which has no type parameters. The fallback to the class only ran without a declaration. | A constructor is treated like a missing declaration, so the class that `new` names is used, also for inherited constructors (`util/getTypeParametersForTypeArguments.ts`, line 108). |
+| RV3 | `Getter<void>` is reported for a class with the field `get = (): T => this.value` | Fields were read through their type annotation only; initializers were skipped. | A field without annotation whose initializer is an arrow function or function expression is read as a method (`getTypeParameterUses.ts`, lines 184 to 206). |
+| RV4 | Whether `void` is reported depends on the order of members | The visited set held types. The checker uses one object for `T \| null` wherever it occurs, so the type was skipped in its second position. | The visited set holds pairs of a type and a position (`getTypeParameterUses.ts`, lines 340 to 370). |
+| RV5 | `Maximum call stack size exceeded`; the file gets no lint result | A recursive type yields a new type object at every level, so a visited set never repeats, and the walk is recursive. | A queue replaces recursion, and at most 50 types per declaration are expanded (`getTypeParameterUses.ts`, lines 340 to 490). |
+
+Two points need more detail.
+
+**RV2 and D2.** Both this study and the reviewer found this defect ([Section 11.4](#sec-d2)). The author's correction is not the study's prototype. The prototype also changes `no-unnecessary-type-arguments`, which shares the lookup. The author's correction keeps the old behavior there with an explicit guard, because the arguments of a constructor, rather than the defaults, may decide the type arguments. In `no-invalid-void-type` the two give the same results on the 97 cases.
+
+**RV3 covers a syntactic form.** Only an initializer that *is* an arrow function or function expression counts. [Section 14.8](#sec-pr-remaining) shows what this leaves out.
+
+<a id="sec-pr-queue"></a>
+
+### 14.3 Queue-based, position-sensitive traversal
+
+RV4 and RV5 lie in the same function, the walk of return types that the checker infers ([Section 7.4](#sec-uses-inferred)). The corrected walk searches a graph whose nodes are pairs $(t, p)$ of a type $t$ and a position $p$. A position is `return`, `parameter` (the last required one), `element`, `other`, or *passed on to* a type parameter, with one such position for each type parameter. [Listing 5](#lst-pr-queue) gives the search in pseudocode.
+
+<a id="lst-pr-queue"></a>
+
+**Listing 5.** The search of an inferred return type at `bd0fe74d3` (`visitInferredReturnType` and `visitNestedTypes`), simplified.
+
+```text
+search(R, T):                       // R: inferred return type, T: type parameter
+  queue := [(R, return)];  visited := {(R, return)}
+  while queue is not empty:
+    (t, p) := dequeue(queue)
+    if t = T:
+      if p makes void meaningful: return true
+      record the use of T in position p
+      continue
+    if t is an object type, but not an array, tuple, type reference or alias:
+      d := the symbol that declares t, or t itself if there is none
+      if t is not in expanded[d]:
+        if |expanded[d]| = 50:
+          record "passed on to an unknown type parameter"
+          continue                  // t is not expanded; the search goes on
+        add t to expanded[d]
+    for each (t', p') that t consists of, seen from p:
+      if (t', p') is not in visited:
+        add (t', p') to visited;  enqueue(queue, (t', p'))
+  return false
+```
+
+<a id="fig-pr-queue"></a>
+
+![Figure 13. Review finding RV4 on a small program: the walk before and after the correction](../figures/generated/fig13-queue-traversal.png)
+
+**Figure 13.** Review finding RV4 on a small program: the walk before and after the correction. Both builds were run on it. The checker uses one type object for `T | null` in both places. At `7e62194e0` the second visit is skipped and the return of `T` is missed; at `bd0fe74d3` the pair is new.
+
+**Position sensitivity (RV4).** What a type contributes depends on where it is used: `T | null` as the type of a non-final parameter is data, and as a return type it makes `void` meaningful. A set of types cannot express this. A set of pairs can, at the price of visiting a type once per position ([Figure 13](#fig-pr-queue)).
+
+**Termination and depth (RV5).** The queue keeps the pending work on the heap, so the depth of a type no longer matters to the stack. It does not make the search end, because a recursive type can yield new types forever. The budget does. Unions, arrays, references and aliases only lead to the finitely many types they are written with, so a search without end has to expand object types from declarations without end. A program has finitely many declarations, and each contributes at most 50 types. The argument has one gap: a type without a symbol counts as its own declaration. The only such type the author found is `{}`, a single fixed type, but that TypeScript never creates such types without end is an assumption, not a proof.
+
+**Independence of order.** The decision does not depend on the order in which types are visited. If no declaration reaches its budget, the search either finds a meaningful use or visits every reachable pair, whatever the order. If a declaration has more than 50 reachable types, every order either finds a meaningful use first or reaches the 51st type, and `void` is accepted in both cases.
+
+<a id="sec-pr-budget"></a>
+
+### 14.4 The budget of 50 expansions
+
+The budget counts, for one type parameter, the types of one declaration that the search expands. The 51st is not expanded. Instead the search records that `T` is passed on to a type parameter that cannot be resolved, a case the analysis already had, and which accepts `void` ([Section 7.2](#sec-unresolved)). The search continues with the other pairs. A budget can therefore hide an invalid `void`, but it cannot cause a report.
+
+The final design is the third. [Table 20](#tab-pr-designs) compares the three on the same programs. The first follows the reviewer's comment, which names the missing depth cap. It ends on every program, but it gives up on finite types that are nested three deep, and its result depends on order, the kind of defect that RV4 is about. Counting types instead of depth removes both problems but still overflows the stack, because the walk was still recursive. The queue removes that.
+
+<a id="tab-pr-designs"></a>
+
+**Table 20.** Three designs of the correction for RV5 (`experiments/scripts/bound-designs.mts`). In the finite programs, `T` is used only in a parameter that callers cannot leave out, so a report is expected. *Endless* programs contain types that expand without end; the analysis must end. Wrong results are in bold.
+
+| Program | Expected | v2.0.0, no bound | `83ae94a0b`, depth cap | `502bc0524`, count | `bd0fe74d3`, count, queue |
+| --- | --- | --- | --- | --- | --- |
+| two types nested | report | report | report | report | report |
+| three types nested | report | report | **accept** | report | report |
+| 50 types nested | report | report | **accept** | report | report |
+| `{ q: one, p: wrap(wrap(one)) }` | report | report | report | report | report |
+| the same, `p` before `q` | report | report | **accept** | report | report |
+| endless, 1 to 40 declarations | ends | **overflow** | ends | ends | ends |
+| endless, 80 and 160 declarations | ends | **overflow** | ends | **overflow** | ends |
+| endless, through 40 array levels | ends | **overflow** | ends | **overflow** | ends |
+
+[Figure 14](#fig-pr-evaluation)c and d show what the number means, measured on a build whose budget can be set (`experiments/regression/budget-counters.patch`, `experiments/scripts/budget-boundary.mts`). With a budget of 10, 50 or 200, the finite programs are judged correctly up to that number of types and not beyond, and an endless type costs exactly the budget for each declaration involved: with 50, rings of 1, 2, 10 and 40 declarations take 50, 100, 500 and 2,000 expansions. The size of the types that are judged exactly and the cost of the endless ones grow together, in proportion to the budget.
+
+The value 50 is a chosen constant. By the author's account it was the largest value tried that did not overflow a small stack while the walk was still recursive. With the queue, that reason no longer applies, and the choice only balances cost against missed reports. Nothing measured here argues for 50 in particular: apart from the programs written to cross the boundary, the largest use of the budget in [Table 22](#tab-pr-reach) is one type per declaration, in the rule's own tests.
+
+<a id="sec-pr-cases"></a>
+
+### 14.5 The 15 cases of the review
+
+For release 1.0.0, the study wrote 15 cases from the reviewer's comments: the reported examples, variations and controls ([Section 11.7](#sec-review)). They are unchanged. [Figure 14](#fig-pr-evaluation)a shows the results: `bd0fe74d3` gives the expected result on all 15.
+
+<a id="fig-pr-evaluation"></a>
+
+![Figure 14. Results after the review (results/summaries/post-review.md)](../figures/generated/fig14-post-review.png)
+
+**Figure 14.** Results after the review (`results/summaries/post-review.md`). (a) The 15 cases of the review. R1a to R5b are the identifiers in `results/raw/review`; they belong to RV1 to RV5, not to the rules R1 to R8 of the reference semantics. (b) The 12 probes of [Section 14.8](#sec-pr-remaining). (c) Decisions for finite types by budget. (d) Work on types that expand without end, by budget; v2.0.0 overflows on all of them.
+
+**Six or seven failures?** The working notes of this project say in one place that v2.0.0 fails six of the 15 cases and in another that it fails seven. The raw records of both runs, before and after the corrections, agree: **seven** cases do not have the expected result. Six are wrong decisions (R1a, R1b, R2a, R3a, R3c and R4a). The seventh, R5a, ends in a stack overflow and produces no decision at all. The count of six left it out. Two similar numbers belong to other sets: `v2.0.0-allfixes` fails six of the 15, because its D2 correction repairs R2a; and the author's own 13 examples also have seven failures at v2.0.0, of which two are overflows (`author-checks/threads.txt`).
+
+The baseline differs from the expected result on four cases (R1c, R2a, R2b and R3e). They are missing reports in type arguments that the baseline does not check.
+
+<a id="sec-pr-suite"></a>
+
+### 14.6 The 97 cases of the correctness suite
+
+[Table 21](#tab-pr-suite) extends [Table 12](#tab-correctness) by one build. One of the 97 cases changes: H8, `new` of a class with a declared constructor, is now reported (RV2, D2). Recall rises from 33 of 41 to 34 of 41, that is from 0.805 to 0.829. Precision stays at 1.000, and the results without type information are the same.
+
+<a id="tab-pr-suite"></a>
+
+**Table 21.** The correctness suite before and after the corrections, typed (93 decided cases). The first three rows repeat [Table 12](#tab-correctness).
+
+| Build | TP | FP | TN | FN | Precision | Recall | FN cases |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline | 13 | 11 | 37 | 27 | 0.542 | 0.325 | 27 cases |
+| v2.0.0 | 33 | 0 | 52 | 8 | 1.000 | 0.805 | C4 C5 C6 C8 C15 C19 H7 H8 |
+| `v2.0.0-allfixes` | 39 | 0 | 52 | 2 | 1.000 | 0.951 | C8 H7 |
+| `bd0fe74d3` | 34 | 0 | 52 | 7 | 1.000 | 0.829 | C4 C5 C6 C8 C15 C19 H7 |
+
+The gain is small because the suite has almost no case for the reported defects, a gap that [Section 11.7](#sec-review) already noted. The suite was not extended after the fact: adding cases that the new build is known to pass would raise the figures without measuring anything. C15 needs the corrections of D2 and D3 ([Section 11](#sec-correctness)), so it is still missed. The 18 shapes of the tuple rest experiment ([Section 11.3](#sec-d1)) give the same results as at v2.0.0, so D1 is unchanged.
+
+<a id="sec-pr-real"></a>
+
+### 14.7 The 1,377 uses in real code
+
+On the corpora of [Section 12](#sec-realworld), `bd0fe74d3` reports exactly what v2.0.0 reports, file by file: the 58 occurrences that must be reported, none of the 1,316 that must not, and none of the three ambiguous ones. The rule's own tests, 574 linted units, give no difference either.
+
+**This shows that nothing got worse. It does not show that the corrections work**, because the corpora do not reach the corrected code. All 1,377 occurrences are type references (1,371) or type parameter defaults (6). None is a `new` expression (RV2), and RV1 concerns another rule. A build that counts how often the changed code runs gives zero for the rest ([Table 22](#tab-pr-reach)): no function field and no inferred return type is examined for any of the 1,377. This is no accident: 1,373 of the occurrences are in declaration files, which have neither function bodies nor fields initialized with functions. Release 1.0.0 left open whether the corpora contain the patterns of the review. For `void` type arguments, they do not.
+
+<a id="tab-pr-reach"></a>
+
+**Table 22.** How much of the corrected code the experiments reach, counted by a build of `bd0fe74d3` (`experiments/scripts/budget-usage.sh`). *Largest* is the largest number of types expanded from one declaration for one type parameter; the budget is 50.
+
+| Run | Type parameters analyzed | Function fields | Inferred return types | Types expanded | Largest |
+| --- | --- | --- | --- | --- | --- |
+| suite, 97 cases | 87 | 0 | 0 | 0 | 0 |
+| corpus `sources` | 3 | 0 | 0 | 0 | 0 |
+| corpus `libs` | 6 | 0 | 0 | 0 | 0 |
+| corpus `packages` | 41 | 0 | 0 | 0 | 0 |
+| the rule's own tests | 285 | 0 | 11 | 5 | 1 |
+| probes ([Section 14.8](#sec-pr-remaining)) | 12 | 2 | 4 | 205 | 50 |
+
+The evidence for the corrections of RV1, RV3, RV4 and RV5 is therefore the 15 cases, the probes, the programs of [Section 14.4](#sec-pr-budget) and the author's tests, all of them written for these defects. How often the patterns occur in application code is unknown.
+
+<a id="sec-pr-remaining"></a>
+
+### 14.8 Remaining false positives and false negatives
+
+To look for limits of the corrections, 12 probes vary the corrected patterns (`experiments/scripts/post-review-probes.mts`). They were written after reading the corrections, with the aim of finding failures, so their failure rate says nothing about the rule in general, and they are not part of the 97 cases. All of them compile. `bd0fe74d3` decides six of the 12 wrongly ([Figure 14](#fig-pr-evaluation)b, [Table 23](#tab-pr-remaining)).
+
+<a id="tab-pr-remaining"></a>
+
+**Table 23.** Known wrong decisions at `bd0fe74d3`, under the reference semantics R.
+
+| Kind | Pattern | Cases | Status |
+| --- | --- | --- | --- |
+| false positive | a function field whose initializer is not itself a function: in parentheses, with a type assertion, passed through a call, or inside an object | P6, P9, P7, P8 | also wrong at v2.0.0, right at the baseline |
+| false negative | `new` of a class expression that a variable holds | P3 | also at v2.0.0 and the baseline |
+| false negative | more than 50 types from one declaration in an inferred return type | P12 | **new**: v2.0.0 reports it |
+| false negative | direct calls at which TypeScript does not perform the omission (D3) | C4, C5, C19, C15 | unchanged |
+| false negative | a required tuple rest parameter (D1) | C6 | unchanged |
+| false negative | limits of judging the declaration ([Section 15.2](#sec-limits-declaration)) | C8, H7 | unchanged |
+
+<a id="lst-pr-p6"></a>
+
+**Listing 6.** A false positive that remains (probe P6) and its accepted counterpart. The two classes have the same type.
+
+```ts
+class Reported<T> {
+  value!: T;
+  get = ((): T => this.value); // parentheses: the initializer is not read
+}
+class Accepted<T> {
+  value!: T;
+  get = (): T => this.value;
+}
+type A = Reported<void>; // reported, although get returns T
+type B = Accepted<void>; // accepted
+```
+
+The four false positives are regressions of the pull request against the released rule, which by default accepts every type argument of a type reference. They have one cause: the analysis reads the syntax of the initializer instead of the type that the checker infers for the field ([Listing 6](#lst-pr-p6)). Asking the checker, as the analysis already does for return types, should cover all four. This was not built or measured.
+
+D1 and D3 are not part of the corrections. The author keeps a correction for D1 on a separate local branch, outside the pull request. The rule still accepts the calls of D3, and some of its tests do not compile; its documentation listed such a call as correct until `e7d9df92c` ([Section 13.6](#sec-ci-newest)). **The corrections therefore do not resolve all known defects.**
+
+<a id="sec-pr-tradeoff"></a>
+
+### 14.9 Termination against recall
+
+An analysis that asks for inferred types can be handed types without end, and then it cannot both always end and always be exact. If it stops early, it has to decide about uses that it has not seen, and it can err towards a missed report or towards a false one.
+
+v2.0.0 does not stop. The cost is not a wrong decision but none: the exception leaves ESLint, so the file gets no result from any rule. `bd0fe74d3` stops at the budget and accepts `void` when it does not know. For a lint rule this is the better side to err on: a missed report leaves the code as it was, while a false report asks a developer to change correct code, and false reports are a known reason to ignore a tool [[15]](#ref-johnson2013), [[7]](#ref-bessey2010).
+
+The cost in recall can be described but not weighed. An invalid `void` is missed if the search has to expand more than 50 types of one declaration to see all uses (P12). v2.0.0 reported such cases as long as the types were finite and the stack sufficed. On the 97 cases and the 1,377 uses this costs nothing, but only because none of them reaches the search. A larger budget moves the boundary and raises the cost of endless types in proportion ([Figure 14](#fig-pr-evaluation)c and d). It does not remove the trade-off, because a finite number of levels does not show whether a type ends.
+
+<a id="sec-pr-tests"></a>
+
+### 14.10 The author's tests and CI
+
+The pull request gains 53 tests, 44 for `no-invalid-void-type` and 9 for `no-unnecessary-type-arguments` ([Table 24](#tab-pr-tests)). On v2.0.0, 23 of them fail, four with a stack overflow; the other 30 are controls. All 53 pass on `bd0fe74d3`, on the classic TypeScript 6.0.3 and 4.8.4 and on both native backends.
+
+<a id="tab-pr-tests"></a>
+
+**Table 24.** The author's new tests by finding (`author-checks/red-green.txt`, `regression-matrix.csv`).
+
+| Finding | New tests | Fail at `7e62194e0` | of these, overflow | Fail at `bd0fe74d3` |
+| --- | --- | --- | --- | --- |
+| RV1 | 7 | 5 | 0 | 0 |
+| RV2 | 9 | 4 | 0 | 0 |
+| RV3 | 14 | 5 | 0 | 0 |
+| RV4 | 8 | 5 | 0 | 0 |
+| RV5 | 15 | 4 | 4 | 0 |
+| Total | 53 | 23 | 4 | 0 |
+
+The author also reports that the whole test suite of the plugin passes locally (34,989 passed, 175 skipped), and that undoing or distorting any of 12 parts of the corrections makes at least one test fail or the test run crash (`author-checks/mutants.txt`). The project's own CI ran the new tests on the pushed commit ([Section 13.5](#sec-ci-updated)). The performance experiments of [Section 10](#sec-experiments) were not repeated for `bd0fe74d3`. The author's own timings show no slowdown on types that v2.0.0 could handle, but they were made on a loaded machine and would not show one below about 5 %, so this report makes no claim about the speed of the corrected build.
+
+<a id="sec-pr-threats"></a>
+
+### 14.11 Threats to validity and limitations
+
+**Construct validity.** The expected results follow the reference semantics R, which is the author's reading of the issue ([Section 5.6](#sec-threats)). That a function field counts like a method follows from R1, but R does not say how an initializer has to be written; P6 to P9 are false positives only under the reading that the inferred type of the field decides.
+
+**Internal validity.** The corrections, the author's tests, the 15 cases and the probes were written by one person, with AI-assisted tools. The cases of the review predate this evaluation and were not changed; the probes were written with knowledge of the corrected code. `bd0fe74d3` was measured on another day than the ten builds of [Section 11](#sec-correctness), but with three of them as controls, whose results did not change. The budget measurements of [Figure 14](#fig-pr-evaluation)c and d and Tables [20](#tab-pr-designs) and [22](#tab-pr-reach) used newer packages than the rest, because the shared checkout was updated in between ([Appendix H](#app-dependencies)). The experiments compare decisions, never times, so the load of the machine (1-minute averages of 16 to 58 for the main runs) does not affect them. A stack overflow, however, depends on the size of the stack: the numbers of declarations at which `502bc0524` overflows hold for the default stack of Node.js 25.9.0.
+
+**External validity.** The real-code comparison cannot detect a failure of the corrections, as [Section 14.7](#sec-pr-real) explains. Corpora of application code, with function bodies and class fields, would be needed. The suite's recall describes 41 chosen cases; one more detected case is no estimate of an improvement in practice.
+
+**Conclusion validity.** The absence of failures in 15 cases and 53 tests is not a proof of correctness. The probes found six wrong decisions within 12 attempts, so further ones should be expected. The termination argument rests on an unproven assumption about types without a symbol.
+
+**Status.** The corrections had not been reviewed when the pull request was last observed, at 07:33:04 UTC on 2026-12-23: the four review threads were still open, and three of them were marked as outdated because the code they refer to had changed. The pull request was open, under review and not merged.
 
 <a id="sec-limitations"></a>
 
-## 14 Limitations and future work
+## 15 Limitations and future work
 
 <a id="sec-open-questions"></a>
 
-### 14.1 Open semantic questions and differences from the proposal
+### 15.1 Open semantic questions and differences from the proposal
 
 [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) leaves several questions open. The implementation answers each of them in one way; the maintainers may prefer another.
 
@@ -1111,7 +1447,7 @@ No maintainer had approved or commented on the pull request at either time. Pass
 
 <a id="sec-limits-declaration"></a>
 
-### 14.2 Limits of judging the declaration
+### 15.2 Limits of judging the declaration
 
 The analysis judges the declaration that receives `void`, without instantiating it. This keeps it cheap and lets one answer serve every use of a declaration, but it cannot see what depends on the other type arguments or on the place of use.
 
@@ -1119,56 +1455,59 @@ The analysis judges the declaration that receives `void`, without instantiating 
 - *Callbacks called by generic code.* At `subscribe<void>(listener, 'label')`, the listener is called inside `subscribe`, where `T` is still generic, so nobody can leave the argument out (case H7). The analysis sees only that `T` is the last required parameter of the listener.
 - *Unresolved receivers.* A type argument whose receiver cannot be resolved is accepted ([Section 7.2](#sec-unresolved)). A missing dependency silently turns the check off for its types.
 - *Any return position counts.* R1 accepts a type parameter that occurs anywhere in a return type, even where `void` has the same effect as `undefined`. `AsyncSeriesHook` in [Section 12.2](#sec-rw-truth) is an example.
-- *Recursive inferred types.* The walk of inferred types has no bound other than its set of visited type objects, so a recursive type can exhaust the stack (RV5, [Section 11.7](#sec-review)). The error then propagates out of ESLint, so the file gets no lint results at all.
+- *Recursive inferred types.* At v2.0.0 the walk of inferred types has no bound other than its set of visited type objects, so a recursive type can exhaust the stack (RV5, [Section 11.7](#sec-review)). The error then propagates out of ESLint, so the file gets no lint results at all. At `bd0fe74d3` the walk ends, and a type parameter whose uses lie beyond 50 types of one declaration is accepted unchecked ([Section 14.9](#sec-pr-tradeoff)).
+- *Fields initialized with functions.* Since `bd0fe74d3` they are read like methods if the initializer is written as a function. In parentheses, behind a type assertion, in a call or in an object, the function is not seen and `void` is reported wrongly ([Section 14.8](#sec-pr-remaining)).
 
 <a id="sec-future"></a>
 
-### 14.3 Future work
+### 15.3 Future work
 
-None of the following is part of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) at the head studied here.
+None of the following is part of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) at `bd0fe74d3`.
 
-1. *Corrections in response to the review.* RV1 to RV5 need root-cause analysis, corrections and tests. That is the pull request author's work and separate from this report. If it leads to a further milestone, possibly `void-analysis-v2.1.0`, every result of Sections [10](#sec-experiments) to [12](#sec-realworld) has to be measured again for it. A visited set keyed by type and position, and a bound on the walk of inferred types, are the obvious candidates for RV4 and RV5; neither was built or measured here.
-2. *The defects D1 to D3.* The prototypes for D1 and D2 pass all existing tests and could be proposed as they are. For D3 the report recommends the smaller step: correct the documentation examples and tests that do not compile, and leave the distinction between a direct call and an instantiated type to the maintainers. If [TypeScript #29131](https://github.com/microsoft/TypeScript/issues/29131) is fixed, D3 disappears.
+1. *What the corrections leave open.* The type of a field could be taken from the checker instead of the syntax of its initializer, and the type parameters of a class expression from the class that a variable holds ([Table 23](#tab-pr-remaining)). The performance experiments of [Section 10](#sec-experiments) have not been repeated for the corrected commit.
+2. *The defects D1 and D3.* D2 is corrected at `bd0fe74d3`. The prototype for D1 passes all existing tests and could be proposed as it is. For D3 the report recommends the smaller step: correct the documentation examples (done in `e7d9df92c`) and tests that do not compile, and leave the distinction between a direct call and an instantiated type to the maintainers. If [TypeScript #29131](https://github.com/microsoft/TypeScript/issues/29131) is fixed, D3 disappears.
 3. *Search cost.* Caching the answer of every settled node, or computing it per strongly connected component [[12]](#ref-tarjan1972), would remove the quadratic behavior on hubs ([Section 9.6](#sec-hub)). It is worth doing only if such hubs occur in real code, which was not measured.
-4. *A stronger ground truth.* A second rater for the 27 receivers, corpora of application code, and suite cases for the patterns of the review would address the main threats of [Section 5.6](#sec-threats) and [Section 12.4](#sec-rw-threats). The corpora should also be searched for the patterns of RV1 to RV5.
+4. *A stronger ground truth.* A second rater for the 27 receivers, corpora of application code, and suite cases for the patterns of the review would address the main threats of [Section 5.6](#sec-threats) and [Section 12.4](#sec-rw-threats). Application code matters most: only code with function bodies can exercise the corrections of the review ([Section 14.7](#sec-pr-real)).
 5. *Developers' judgment.* Static analysis is useful only if its reports are acted on: unclear messages and false reports are known reasons for developers to ignore a tool [[15]](#ref-johnson2013), and experience with large deployments puts the tolerable share of false reports low [[7]](#ref-bessey2010), [[8]](#ref-sadowski2018). Whether developers agree that the 58 callback occurrences of [Section 12.3](#sec-rw-results) should use `undefined` is an open question that only they can answer.
 
 <a id="sec-conclusion"></a>
 
-## 15 Conclusion
+## 16 Conclusion
 
 A `void` type argument is as meaningful as the use its type parameter makes of it. A rule that sees only syntax cannot know that use: the baseline of `no-invalid-void-type` accepts `Container<void>` and reports `mx<void>()`, both wrongly. [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) implements the proposal of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) by looking at the declaration that receives the argument, and follows type parameters that are passed on to others until it finds a meaningful use or has seen them all.
 
-### 15.1 Answers to the research questions
+### 16.1 Answers to the research questions
 
 - **RQ1, RQ2: the original rule.** It decided from the parent and grandparent of the `void` keyword. On the curated suite, 11 of its 24 reports are false and it misses 27 of 40 required ones; on real code it finds none of the 58 occurrences the reference semantics rejects.
 - **RQ3, RQ4: the background.** Two TypeScript features shape the problem: conditional types, and the omission of trailing `void` arguments. Eight of the eleven issues of [Table 3](#tab-issues) concern `void` type arguments, which only the receiving declaration can settle.
-- **RQ5, RQ6: the proposal and the implementation.** [Table 16](#tab-objectives) lists the objectives. Seven are implemented in the pull request, with the gaps listed there. One, removing the boolean option, was replaced by its deprecation.
+- **RQ5, RQ6: the proposal and the implementation.** [Table 25](#tab-objectives) lists the objectives. Seven are implemented in the pull request, with the gaps listed there. One, removing the boolean option, was replaced by its deprecation.
 - **RQ7: the algorithm.** A summary per type parameter and a reachability search over the type-parameter graph. A query costs $O(n+m)$ map operations; all queries together $O(q(n+m))$ in the worst case, which a synthetic hub attains.
-- **RQ8: improvements.** On the suite, precision rises from 0.542 to 1.000 and recall from 0.325 to 0.805. On real code, recall rises from 0 to 1.000 with no false report, or 0.951 when the three ambiguous occurrences count as misses.
+- **RQ8: improvements.** On the suite, precision rises from 0.542 to 1.000 and recall from 0.325 to 0.805. On real code, recall rises from 0 to 1.000 with no false report, or 0.951 when the three ambiguous occurrences count as misses. With the corrections made after the review, recall on the suite is 0.829, and all 15 cases made from the review give the expected result, where v2.0.0 fails seven. The results on real code are the same and say nothing about the corrections, whose code they do not reach ([Section 14.7](#sec-pr-real)).
 - **RQ9: cost.** Nothing measurable without `void` type arguments or type information; 18 to 120 ms cold on the synthetic scenarios with `void` type arguments; 27 ms more than the baseline on the first lint of a process in the `calls` scenario. On 248 source files of the project itself, the difference is below the noise.
-- **RQ10: limits.** Three defects found by this study (D1 to D3), five reported by the reviewer (RV1 to RV5, of which RV2 is D2), and the limits of judging declarations ([Section 14](#sec-limitations)).
+- **RQ10: limits.** At v2.0.0, three defects found by this study (D1 to D3), five reported by the reviewer (RV1 to RV5, of which RV2 is D2), and the limits of judging declarations ([Section 15](#sec-limitations)). At `bd0fe74d3`, D1 and D3 remain, some class fields are still reported wrongly, and the budget that makes the walk end hides invalid uses beyond 50 types of one declaration ([Table 23](#tab-pr-remaining)).
 
 <a id="tab-objectives"></a>
 
-**Table 16.** Objectives of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) and its discussion ([Section 3.4](#sec-history-8113)). “Implemented” means implemented in [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), which is open, under review and not merged.
+**Table 25.** Objectives of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113) and its discussion ([Section 3.4](#sec-history-8113)). “Implemented” means implemented in [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), which is open, under review and not merged.
 
 | Objective | Baseline | Proposed solution | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| O1: decide type arguments by type information | parent and grandparent nodes only | uses of the receiving type parameter, search over the type-parameter graph | suite recall 0.325 to 0.805, precision 0.542 to 1.000; real-world recall 0 to 1.000 | implemented; RV1 and RV3 to RV5 open, D2 (RV2) open |
+| O1: decide type arguments by type information | parent and grandparent nodes only | uses of the receiving type parameter, search over the type-parameter graph | suite recall 0.325 to 0.805 (0.829 at `bd0fe74d3`), precision 0.542 to 1.000; real-world recall 0 to 1.000 | implemented; RV1 to RV5 corrected at `bd0fe74d3` for the reported cases, limits in [Table 23](#tab-pr-remaining) |
 | O2: remove `allowInGenericTypeArguments` | boolean or list of names | deprecated; `false` and lists keep the syntactic check | cases K9 to K11 | different: deprecated, not removed |
 | O3: `allow` in the common format | list compares source text | `TypeOrValueSpecifier`, matched against receiver and owner | cases K1 to K5; experiment K | implemented |
-| O4: correct documentation and options | examples follow the syntactic rule | rule page rewritten; schema and snapshots updated | CI documentation tests; case C19 | implemented; one documented example does not compile (D3) |
+| O4: correct documentation and options | examples follow the syntactic rule | rule page rewritten; schema and snapshots updated | CI documentation tests; case C19 | implemented; a documented example did not compile (D3) until `e7d9df92c` |
 | O5: `this` parameters | only `this: void` itself | `this: T` counts with `allowAsThisParameter` | cases K6 to K8 | implemented |
-| O6: `void` within a return type | type references accepted, calls reported | any depth of a written or inferred return type; branch of a conditional type | category A (14 of 14); cases B8, B9, E1 | implemented; RV3 and RV4 are false reports in this area |
+| O6: `void` within a return type | type references accepted, calls reported | any depth of a written or inferred return type; branch of a conditional type | category A (14 of 14); cases B8, B9, E1 | implemented; RV3 and RV4 were false reports in this area; some function fields still are (P6 to P9) |
 | O7: `Promise<void[]>`, `Promise<[void, void]>` | reported | `void` accepted as array and tuple element | category D (8 of 8) | implemented |
 | O8: omissible `void` parameters | accepted for type references, reported for calls | last required parameter of a signature | cases C1, C7, C14, C17, C18, F4; compiler witnesses | implemented; accepts too much at direct calls (D3) and before required tuple rests (D1) |
 
-### 15.2 Closing remarks
+### 16.2 Closing remarks
 
 The measurements support the core idea of [#8113](https://github.com/typescript-eslint/typescript-eslint/issues/8113): judging the receiving type parameter removes the false reports that users complained about and finds misuse that syntax cannot show, at a cost that program-scoped caches keep small. They do not show that the implementation is finished. The study found three defects by testing the implementation against a semantics written from the issue instead of from its own tests, and a reviewer found four more that the study had missed. All of them survived a test suite that covers every changed line, which is a reminder that line coverage measures which code was run, not whether its assumptions hold.
 
-On 2026-12-23, when its status was last recorded, [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) was open, under review and not merged, and carried the labels *DO NOT MERGE* and *breaking change*. The design has not been accepted by the maintainers, and this report does not claim that it will be.
+The work after the review adds a second reminder, about the study's own evidence. The corrected version gives identical results on 1,377 uses in real code, which sounds reassuring until one counts how many of them reach the corrected code: none. A comparison without differences says as much as the inputs exercise, and that has to be measured too. The same work shows what an analysis of inferred types has to give up: it can always end or always be exact, and the corrected version chooses to end and to stay silent about what it has not seen.
+
+On 2026-12-23, when its status was last recorded, [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433) was open, under review and not merged, and carried the labels *DO NOT MERGE* and *breaking change*. The corrections had not been reviewed, and known defects remain. The design has not been accepted by the maintainers, and this report does not claim that it will be.
 
 <a id="app-reproduction"></a>
 
@@ -1188,7 +1527,7 @@ Two environment variables point the scripts to the checkout and to a scratch dir
 
 <a id="lst-reproduce"></a>
 
-**Listing 5.** Reproducing the results, from the root of the repository.
+**Listing 7.** Reproducing the results, from the root of the repository.
 
 ```bash
 export TSESLINT_REPO=/path/to/typescript-eslint VOID_WORK=/path/to/scratch
@@ -1196,7 +1535,7 @@ S=experiments/scripts
 RUN="node --no-warnings --experimental-strip-types"
 ALL=baseline,v1.0.0,v1.1.0,v1.2.0,v1.3.0,v2.0.0,v2.0.0-restfix,v2.0.0-ctorfix,v2.0.0-usesitefix,v2.0.0-allfixes
 
-$S/build-variants.sh                                       # the eleven builds
+$S/build-variants.sh                                       # all builds
 $RUN $S/correctness.mts results/raw/correctness $ALL       # Section 11.2
 python3 $S/summarize-correctness.py results/raw/correctness/cases.json \
   results/processed/correctness-matrix.csv results/summaries/correctness.md
@@ -1208,6 +1547,18 @@ for c in sources libs packages tests; do                   # Chapter 12
   $RUN $S/realworld.mts $c $ALL results/raw/realworld/$c.json
 done
 $S/summarize-realworld.sh
+POST=baseline,v2.0.0,v2.0.0-allfixes,bd0fe74d3 P=results/raw/post-review
+$RUN $S/correctness.mts $P/correctness $POST                # Chapter 14
+$RUN $S/tuple-rest.mts $P/correctness/tuple-rest.json $POST
+$RUN $S/review-symptoms.mts tsc,baseline,v2.0.0,bd0fe74d3 $P/review/review-symptoms.json
+$RUN $S/post-review-probes.mts baseline,v2.0.0,bd0fe74d3 $P/review/probes.json
+for c in sources libs packages tests; do
+  $RUN $S/realworld.mts $c $POST $P/realworld/$c.json
+done
+$RUN $S/bound-designs.mts $P/budget/designs.json            # Section 14.4
+$RUN $S/budget-boundary.mts $P/budget/boundary.json
+$S/budget-usage.sh $P/budget/usage.json                     # Section 14.7
+python3 $S/summarize-post-review.py && python3 $S/summarize-post-review-ci.py
 $S/run-benchmarks.sh                                       # Chapter 10 (hours)
 $S/backends.sh 3 05c212380516fd1d20a0cbbbee95b5ae09e256f3 void-analysis-v2.0.0
 python3 $S/summarize-benchmarks.py
@@ -1226,11 +1577,11 @@ The correctness suite, the real-world corpora, the counters, the compiler witnes
 
 ### B.1 Options of the rule
 
-[Table 17](#tab-options) compares the options at the baseline and at v2.0.0.
+[Table 26](#tab-options) compares the options at the baseline and at v2.0.0.
 
 <a id="tab-options"></a>
 
-**Table 17.** Options of `no-invalid-void-type`.
+**Table 26.** Options of `no-invalid-void-type`.
 
 | Option | Baseline | v2.0.0 ([#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433)) |
 | --- | --- | --- |
@@ -1240,7 +1591,7 @@ The correctness suite, the real-world corpora, the counters, the compiler witnes
 
 <a id="lst-config"></a>
 
-**Listing 6.** A flat configuration that enables the type-aware behavior of v2.0.0 and allows one library type. It cannot be used with a released version of typescript-eslint, because the pull request is not merged.
+**Listing 8.** A flat configuration that enables the type-aware behavior of v2.0.0 and allows one library type. It cannot be used with a released version of typescript-eslint, because the pull request is not merged.
 
 ```ts
 export default tseslint.config(tseslint.configs.strictTypeChecked, {
@@ -1260,7 +1611,7 @@ The correctness suite and the benchmarks use in-memory files with `lib: ['lib.es
 
 ### B.3 Benchmark configuration
 
-[Table 8](#tab-experiments) gives the iterations per suite. The build order is shuffled with seed 12345 in every iteration. The nine configurations of experiment K are defined as presets in `experiments/scripts/bench.mts` and listed with their results in [Table 20](#tab-other-suites).
+[Table 8](#tab-experiments) gives the iterations per suite. The build order is shuffled with seed 12345 in every iteration. The nine configurations of experiment K are defined as presets in `experiments/scripts/bench.mts` and listed with their results in [Table 29](#tab-other-suites).
 
 <a id="app-tables"></a>
 
@@ -1272,7 +1623,7 @@ The tables of this appendix are generated from `results/processed` and `results/
 
 <a id="tab-synthetic-cold"></a>
 
-**Table 18.** Cold medians of the synthetic suite in milliseconds, with the width of the interquartile range below (experiments A and B; 15 iterations).
+**Table 27.** Cold medians of the synthetic suite in milliseconds, with the width of the interquartile range below (experiments A and B; 15 iterations).
 
 | Scenario | empty | baseline | v1.0.0 | v1.1.0 | v1.2.0 | v1.3.0 | v2.0.0 | allfixes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1313,7 +1664,7 @@ The tables of this appendix are generated from `results/processed` and `results/
 
 <a id="tab-synthetic-warm"></a>
 
-**Table 19.** Warm medians of the synthetic suite in milliseconds, with the width of the interquartile range below (experiments A and B; 15 iterations).
+**Table 28.** Warm medians of the synthetic suite in milliseconds, with the width of the interquartile range below (experiments A and B; 15 iterations).
 
 | Scenario | empty | baseline | v1.0.0 | v1.1.0 | v1.2.0 | v1.3.0 | v2.0.0 | allfixes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1356,7 +1707,7 @@ The tables of this appendix are generated from `results/processed` and `results/
 
 <a id="tab-other-suites"></a>
 
-**Table 20.** Experiments C, E to I and K: median [quartiles] in milliseconds. For experiment F a selection of sizes and builds is shown; all rows, with the 90th and 95th percentiles, means and memory, are in `results/processed/benchmarks.csv`.
+**Table 29.** Experiments C, E to I and K: median [quartiles] in milliseconds. For experiment F a selection of sizes and builds is shown; all rows, with the 90th and 95th percentiles, means and memory, are in `results/processed/benchmarks.csv`.
 
 | Exp. | Scenario | Build | Reports | Cold | Warm |
 | --- | --- | --- | --- | --- | --- |
@@ -1489,7 +1840,7 @@ The tables of this appendix are generated from `results/processed` and `results/
 
 <a id="tab-coldstart"></a>
 
-**Table 21.** Experiment D: first and second lint of a fresh process, median [quartiles] in milliseconds (15 processes per build).
+**Table 30.** Experiment D: first and second lint of a fresh process, median [quartiles] in milliseconds (15 processes per build).
 
 | Scenario | Build | Reports | First lint | Second lint |
 | --- | --- | --- | --- | --- |
@@ -1513,7 +1864,7 @@ The tables of this appendix are generated from `results/processed` and `results/
 
 <a id="tab-memory"></a>
 
-**Table 22.** Release of programs ([Section 9.3](#sec-gc)): programs collected before and after ESLint's last reference is replaced, and heap in MB relative to the start of each build. The lint without the rule (empty) was measured first in each process.
+**Table 31.** Release of programs ([Section 9.3](#sec-gc)): programs collected before and after ESLint's last reference is replaced, and heap in MB relative to the start of each build. The lint without the rule (empty) was measured first in each process.
 
 | Scenario | Build | Collected before | Collected after | With program | Released | After flush |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1543,7 +1894,7 @@ The tables of this appendix are generated from `results/processed` and `results/
 
 <a id="tab-machine-state"></a>
 
-**Table 23.** Machine state around the timed suites (`results/raw/benchmarks/machine-state.log`): load averages over 1, 5 and 15 minutes, and `CPU_Speed_Limit` in percent.
+**Table 32.** Machine state around the timed suites (`results/raw/benchmarks/machine-state.log`): load averages over 1, 5 and 15 minutes, and `CPU_Speed_Limit` in percent.
 
 | Point | Time (UTC) | Load averages | Speed limit |
 | --- | --- | --- | --- |
@@ -1572,11 +1923,11 @@ The tables of this appendix are generated from `results/processed` and `results/
 
 ## D Source excerpts
 
-These excerpts are copied from the fork at `7e62194e0` (v2.0.0) by `scripts/extract-excerpts.py`. The code is part of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), written by the author for typescript-eslint and available under the MIT license ([Appendix I](#app-licenses)). [Section 7](#sec-algorithm) explains it.
+These excerpts are copied from the fork by `scripts/extract-excerpts.py`, the first five at `7e62194e0` (v2.0.0) and the last two at `bd0fe74d3`. The code is part of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), written by the author for typescript-eslint and available under the MIT license ([Appendix I](#app-licenses)). [Section 7](#sec-algorithm) explains it.
 
 <a id="lst-src-caches"></a>
 
-**Listing 7.** The caches per program (`createTypeArgumentChecker.ts`, lines 41 to 75).
+**Listing 9.** The caches per program (`createTypeArgumentChecker.ts`, lines 41 to 75).
 
 ```ts
 interface ProgramCaches {
@@ -1618,7 +1969,7 @@ function getProgramCaches(
 
 <a id="lst-src-search"></a>
 
-**Listing 8.** The search (`createTypeArgumentChecker.ts`, lines 115 to 171); pseudocode in [Listing 1](#lst-search).
+**Listing 10.** The search (`createTypeArgumentChecker.ts`, lines 115 to 171); pseudocode in [Listing 1](#lst-search).
 
 ```ts
 /**
@@ -1682,7 +2033,7 @@ function typeParameterAcceptsVoid(typeParameter: ts.Symbol): boolean {
 
 <a id="lst-src-signature"></a>
 
-**Listing 9.** Uses in a signature (`getTypeParameterUses.ts`, lines 278 to 308).
+**Listing 11.** Uses in a signature (`getTypeParameterUses.ts`, lines 278 to 308).
 
 ```ts
 function visitSignature(node: ts.SignatureDeclaration): boolean {
@@ -1720,7 +2071,7 @@ function visitSignature(node: ts.SignatureDeclaration): boolean {
 
 <a id="lst-src-visit"></a>
 
-**Listing 10.** The start of the walk of inferred types (`getTypeParameterUses.ts`, lines 326 to 350). The set `visited` is the subject of the review findings RV4 and RV5.
+**Listing 12.** The start of the walk of inferred types (`getTypeParameterUses.ts`, lines 326 to 350). The set `visited` is the subject of the review findings RV4 and RV5.
 
 ```ts
 function visitType(
@@ -1752,7 +2103,7 @@ function visitType(
 
 <a id="lst-src-optional"></a>
 
-**Listing 11.** The last required parameter (`getTypeParameterUses.ts`, lines 492 to 521). The test of `dotDotDotToken` is the cause of D1.
+**Listing 13.** The last required parameter (`getTypeParameterUses.ts`, lines 492 to 521). The test of `dotDotDotToken` is the cause of D1.
 
 ```ts
 /**
@@ -1787,17 +2138,86 @@ function isOptionalParameter(node: ts.ParameterDeclaration): boolean {
 }
 ```
 
+<a id="lst-src-queue"></a>
+
+**Listing 14.** The walk of inferred types after the review (`getTypeParameterUses.ts` at `bd0fe74d3`, lines 335 to 371); pseudocode in [Listing 5](#lst-pr-queue).
+
+```ts
+/**
+ * Looks for the type parameter in the return type the checker inferred for a
+ * function, the way `visit` does in a type node. The types to visit wait in a
+ * queue, as they can be nested deeper than recursion can go.
+ */
+function visitInferredReturnType(node: ts.SignatureDeclaration): boolean {
+  const queue: [ts.Type, Position][] = [];
+  // The checker reuses types such as `T | null`, which can be used in a
+  // parameter and in a return type alike, so each position is visited.
+  const visited = new Map<ts.Type, Set<Position>>();
+
+  function enqueue(type: ts.Type, position: Position): void {
+    let positions = visited.get(type);
+    if (!positions) {
+      positions = new Set();
+      visited.set(type, positions);
+    }
+    if (!positions.has(position)) {
+      positions.add(position);
+      queue.push([type, position]);
+    }
+  }
+
+  const signature = checker.getSignatureFromDeclaration(node);
+  if (signature) {
+    enqueue(checker.getReturnTypeOfSignature(signature), 'return');
+  }
+
+  for (const [type, position] of queue) {
+    if (type !== typeParameterType) {
+      visitNestedTypes(type, position, enqueue);
+    } else if (use(position)) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+<a id="lst-src-budget"></a>
+
+**Listing 15.** The budget (`getTypeParameterUses.ts` at `bd0fe74d3`, lines 449 to 466). `expansionsPerDeclaration` is 50.
+
+```ts
+// Instantiating a generic type can make new types without end, which
+// `visited` can't tell apart: the property types of
+// `{ inner: ReturnType<typeof nest<[X]>> }` for `nest<X>`, for one. Past
+// a number of types from one declaration, how the others use the type
+// parameter is unknown, as it is for a type parameter that can't be
+// resolved. Counting types, not how deeply they are nested, gives the same
+// result whatever order they are visited in.
+const declaration = type.getSymbol() ?? type;
+let types = expanded.get(declaration);
+if (!types) {
+  types = new Set();
+  expanded.set(declaration, types);
+}
+if (types.size === expansionsPerDeclaration && !types.has(type)) {
+  passedTo.add(undefined);
+  return;
+}
+types.add(type);
+```
+
 <a id="app-regression"></a>
 
 ## E Correctness cases and patches
 
 ### E.1 The 97 cases
 
-[Table 24](#tab-cases) lists every case of the suite with the results of six builds; the code of the cases is in `experiments/regression/correctness-cases.mts` and all builds are in `results/processed/correctness-matrix.csv`. v1.3.0 gives the same results as v1.2.0. The case identifiers D1 to D8 (category *element*) have nothing to do with the defects D1 to D3.
+[Table 33](#tab-cases) lists every case of the suite with the results of six builds; the code of the cases is in `experiments/regression/correctness-cases.mts` and all builds are in `results/processed/correctness-matrix.csv`. v1.3.0 gives the same results as v1.2.0. The case identifiers D1 to D8 (category *element*) have nothing to do with the defects D1 to D3.
 
 <a id="tab-cases"></a>
 
-**Table 24.** The correctness suite with type information. *Basis*: the rule of R that decides. *Probe*: what TypeScript says about the case's probe program with `void` / `undefined`. Bold: disagreement with R; – : the build rejects the options; rep./acc.: ambiguous case reported or accepted.
+**Table 33.** The correctness suite with type information. *Basis*: the rule of R that decides. *Probe*: what TypeScript says about the case's probe program with `void` / `undefined`. Bold: disagreement with R; – : the build rejects the options; rep./acc.: ambiguous case reported or accepted.
 
 | Case | Content | Basis | R | Probe | base | v1.0.0 | v1.1.0 | v1.2.0 | v2.0.0 | allfixes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1903,17 +2323,18 @@ function isOptionalParameter(node: ts.ParameterDeclaration): boolean {
 
 ### E.2 Patches
 
-Five patches apply to `7e62194e0`. None of them has been proposed or applied to the pull request. `verify-correction.sh` tests a correction in a disposable copy: the existing tests must pass, the new tests must fail without the correction and pass with it, on all three backends, and the changed files must type-check and be formatted.
+Five patches apply to `7e62194e0`, and one to `bd0fe74d3`. None of them has been proposed or applied to the pull request. `verify-correction.sh` tests a correction in a disposable copy: the existing tests must pass, the new tests must fail without the correction and pass with it, on all three backends, and the changed files must type-check and be formatted.
 
 - **`regression/counters.patch`** adds event counters to `createTypeArgumentChecker`: queries, cache hits, computed uses, dequeued nodes, followed edges and unresolved type parameters. They only count; no decision depends on them. The build supplies the counts of [Section 10](#sec-experiments) and is never timed.
 - **`regression/tuple-rest/proposed-fix.patch` (D1)** treats a rest parameter as optional unless its type is a tuple with a required element, or a union of only such tuples.
-- **`regression/constructor-type-parameters/proposed-fix.patch` (D2)** takes the type parameters of a constructor from its class ([Listing 12](#lst-d2-fix)).
+- **`regression/constructor-type-parameters/proposed-fix.patch` (D2)** takes the type parameters of a constructor from its class ([Listing 16](#lst-d2-fix)).
 - **`regression/use-site-omission/proposed-fix.patch` (D3)** records the use as the last required parameter of a function's own signature separately and ignores it at direct calls and for its own defaults. 11 existing tests then fail; it documents the distinction and is not recommended.
 - **`regression/all-corrections/proposed-fix.patch`** is the three together.
+- **`regression/budget-counters.patch`** applies to `bd0fe74d3`. It counts how much of the budget is used and lets an environment variable set the budget ([Section 14.4](#sec-pr-budget)).
 
 <a id="lst-d2-fix"></a>
 
-**Listing 12.** The prototype correction of D2.
+**Listing 16.** The prototype correction of D2.
 
 ```diff
 --- a/packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts
@@ -1936,11 +2357,11 @@ Five patches apply to `7e62194e0`. None of them has been proposed or applied to 
 
 ## F Git history
 
-[Table 25](#tab-commits) lists the commits this report refers to. The five milestone commits carry the author's GitHub identity and form a linear history on the baseline (`evidence/implementation/milestones.json`). The rule's upstream history up to the baseline is in `evidence/baseline/rule-history.txt`.
+[Table 34](#tab-commits) lists the commits this report refers to. The five milestone commits carry the author's GitHub identity and form a linear history on the baseline (`evidence/implementation/milestones.json`). The seven corrections made after the review continue it; [Table 18](#tab-pr-commits) lists them, and `evidence/implementation/post-review-commits.json` has their details. The rule's upstream history up to the baseline is in `evidence/baseline/rule-history.txt`.
 
 <a id="tab-commits"></a>
 
-**Table 25.** Commits. Dates of the milestones are UTC−6.
+**Table 34.** Commits. Dates of the milestones are UTC−6.
 
 | Commit | Name, date | Subject |
 | --- | --- | --- |
@@ -1951,31 +2372,39 @@ Five patches apply to `7e62194e0`. None of them has been proposed or applied to 
 | [`68d76d56d`](https://github.com/samsonliu11/typescript-eslint/commit/68d76d56d15fd4e33b4b648e00bd79df7604b511) | v1.2.0, 2026-12-19 12:30 | feat(eslint-plugin): [no-invalid-void-type] allow trailing parameters and propagate allow |
 | [`686695f3f`](https://github.com/samsonliu11/typescript-eslint/commit/686695f3fc89cc9631b081a4ee900c1151e3e9a5) | v1.3.0, 2026-12-19 13:48 | perf(eslint-plugin): [no-invalid-void-type] share analysis across a program's files |
 | [`7e62194e0`](https://github.com/samsonliu11/typescript-eslint/commit/7e62194e0f5b3c62c510092b26286acbb96424b5) | v2.0.0, 2026-12-19 13:58 | feat(eslint-plugin): [no-invalid-void-type] use type information when available |
+| [`bd0fe74d3`](https://github.com/samsonliu11/typescript-eslint/commit/bd0fe74d384b0e442db65960668aa57712aaf880) | last correction, 2026-12-22 22:48 | fix(eslint-plugin): [no-invalid-void-type] search inferred types with a queue |
+| [`e7d9df92c`](https://github.com/samsonliu11/typescript-eslint/commit/e7d9df92c961ae09c3cbf8f09a8924d3d64a7701) | head when last observed, 2026-12-23 01:12 | docs(eslint-plugin): [no-invalid-void-type] fix examples that don't compile |
+| [`6a7b0eaaa`](https://github.com/typescript-eslint/typescript-eslint/commit/6a7b0eaaadc98efa44f277f72b64b8263ec93d63) | `main` that CI merged with `bd0fe74d3` | upstream commit; from the logs of run 51253326205 |
 
 <a id="app-evidence"></a>
 
 ## G Evidence manifest
 
-All claims of this report rest on files in the repository. `SHA256SUMS` lists the checksum of every file. GitHub data was fetched with the read-only API; nothing was posted. It is saved unchanged, except that e-mail addresses of other people and one unrelated session link are redacted in three timelines (`evidence/README.md`).
+All claims of this report rest on files in the repository. `SHA256SUMS` lists the checksum of every file. GitHub data was fetched with the read-only API; nothing was posted. It is saved unchanged, except that personal e-mail addresses and one unrelated session link are redacted in four files (`evidence/README.md`).
 
 <a id="tab-evidence"></a>
 
-**Table 26.** Where the evidence is, and which sections use it.
+**Table 35.** Where the evidence is, and which sections use it.
 
 | Path | Content | Used in |
 | --- | --- | --- |
 | `evidence/github/raw` | issues, pull requests, comments, timelines, check runs; observed 2026-12-20T09:21:13Z | [Section 3](#sec-history), [Section 13](#sec-ci) |
 | `evidence/github/raw/ci-logs` | logs of 20 of the 29 CI jobs | [Section 13](#sec-ci) |
 | `evidence/github/raw/review-snapshot-2026-12-20T18-11Z` | the review of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433), its comments and threads | [Section 11.7](#sec-review) |
-| `evidence/github/raw/status-recheck` | state, labels, threads and timeline of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433); 2026-12-23T02:10:53Z | [Section 13.4](#sec-status) |
+| `evidence/github/raw/status-recheck` | state, labels, threads and timeline of [#13433](https://github.com/typescript-eslint/typescript-eslint/pull/13433); 2026-12-23T02:10:53Z | [Section 13.7](#sec-status) |
+| `evidence/github/raw/post-review-2026-12-23` | pull request, reviews, threads and check runs of both heads, CI run 51253326205 and 19 job logs; 2026-12-23T05:18:53Z | [Section 13.4](#sec-ci-timeline), [Section 13.5](#sec-ci-updated) |
 | `evidence/github/raw/typescript` | TypeScript issues, pull request 27522, releases | [Section 3.1](#sec-history-ts) |
 | `evidence/baseline` | commits that changed the rule upstream | [Section 3](#sec-history) |
-| `evidence/implementation` | the five milestones: commits, tags, diffs | [Section 8](#sec-milestones) |
+| `evidence/implementation` | the five milestones: commits, tags, diffs; the seven correction commits and their patch | [Section 8](#sec-milestones), [Section 14.1](#sec-pr-versions) |
+| `evidence/github/raw/new-head-2026-12-23` | the same for the head `e7d9df92c`, without job logs; 2026-12-23T07:33:04Z | [Section 13.6](#sec-ci-newest) |
+| `evidence/implementation/later-commits.json` | the two commits after `bd0fe74d3` and the unchanged files | [Section 13.6](#sec-ci-newest) |
+| `evidence/implementation/author-checks` | the author's own checks of the corrections: new tests, four environments, whole suite, mutants, budget | [Section 14.10](#sec-pr-tests) |
 | `evidence/validation` | logs of the validation of this repository | [Appendix A](#app-reproduction) |
 | `experiments/regression` | correctness cases, patches, defect descriptions | [Section 11](#sec-correctness) |
 | `experiments/datasets` | test files of the rule, ground truth and witnesses of the corpora, probe programs | [Section 11](#sec-correctness), [Section 12](#sec-realworld) |
 | `results/raw/correctness` | outcomes per case and build; logs of the corrections | [Section 11](#sec-correctness) |
 | `results/raw/review` | reproduction of the review's findings | [Section 11.7](#sec-review) |
+| `results/raw/post-review` | cases, corpora, review cases, probes and budget measurements for `bd0fe74d3`, with controls | [Section 14](#sec-postreview) |
 | `results/raw/realworld` | occurrences and reports per corpus; witnesses | [Section 12](#sec-realworld) |
 | `results/raw/benchmarks` | every timed sample, machine state, memory runs | [Section 9](#sec-performance), [Section 10](#sec-experiments) |
 | `results/raw/backends` | test results per parser backend | [Section 10.10](#sec-exp-backends) |
@@ -1988,7 +2417,7 @@ All claims of this report rest on files in the repository. `SHA256SUMS` lists th
 
 <a id="tab-versions"></a>
 
-**Table 27.** Versions used for the experiments and the report. None of these packages is part of the repository.
+**Table 36.** Versions used for the experiments and the report. None of these packages is part of the repository.
 
 | Software | Version | License |
 | --- | --- | --- |
@@ -2003,7 +2432,7 @@ All claims of this report rest on files in the repository. `SHA256SUMS` lists th
 | Python | 3.12.9 | PSF |
 | TeX Live (pdfTeX 1.40.29) | 2026 | various |
 
-The experiments use the packages installed in the typescript-eslint checkout according to its lock file at `7e62194e0`. The Python scripts use the standard library only.
+The experiments use the packages installed in the typescript-eslint checkout according to its lock file at `7e62194e0`. During the work on release 1.1.0 the checkout moved to `e7d9df92c`, with ESLint 10.17.0 and `@typescript-eslint/parser` 8.77.0. The files in `results/raw/post-review/budget` and the validation rerun of release 1.1.0 used those. The Python scripts use the standard library only.
 
 <a id="app-licenses"></a>
 
@@ -2013,7 +2442,7 @@ The experiments use the packages installed in the typescript-eslint checkout acc
 - typescript-eslint is copyright (c) 2019 typescript-eslint and other contributors, MIT license. The repository contains two of its test files (`experiments/datasets/*.test.ts`), short excerpts, and patches against its source. The excerpts of [Appendix D](#app-source) come from the author's contribution to it.
 - The report template [[18]](#ref-norlabTemplate) is copyright (c) 2018 Northern Robotics Laboratory, MIT license (`report/latex/LICENSE`), with its `latexGoodPractices` submodule, copyright (c) 2017, MIT license. Changes are listed in `technicalReportStyle.tex`.
 - Comments, issues and pull requests saved in `evidence/github` belong to their authors. They are kept as evidence, with their authors' names and links. CI logs are output of the project's own workflows.
-- TypeScript and the other packages of [Table 27](#tab-versions) are not redistributed. The results name declarations of installed packages by path and line only.
+- TypeScript and the other packages of [Table 36](#tab-versions) are not redistributed. The results name declarations of installed packages by path and line only.
 
 `LICENSES.md` repeats this list with the license texts.
 
@@ -2036,6 +2465,6 @@ The experiments use the packages installed in the typescript-eslint checkout acc
 13. <a id="ref-reps1995"></a>Thomas Reps, Susan Horwitz, Mooly Sagiv. “Precise Interprocedural Dataflow Analysis via Graph Reachability.” *Proceedings of the 22nd ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL '95)*, pp. 49–61, 1995. [doi:10.1145/199448.199462](https://doi.org/10.1145/199448.199462)
 14. <a id="ref-cousot1977"></a>Patrick Cousot, Radhia Cousot. “Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints.” *Proceedings of the 4th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL '77)*, pp. 238–252, 1977. [doi:10.1145/512950.512973](https://doi.org/10.1145/512950.512973)
 15. <a id="ref-johnson2013"></a>Brittany Johnson, Yoonki Song, Emerson Murphy-Hill, Robert Bowdidge. “Why Don't Software Developers Use Static Analysis Tools to Find Bugs?” *35th International Conference on Software Engineering (ICSE)*, pp. 672–681, 2013. [doi:10.1109/ICSE.2013.6606613](https://doi.org/10.1109/ICSE.2013.6606613)
-16. <a id="ref-fork"></a>Samson Liu. “Fork of typescript-eslint, tags void-analysis-v1.0.0 to void-analysis-v2.0.0.” <https://github.com/samsonliu11/typescript-eslint> (accessed 2026-12-23)
+16. <a id="ref-fork"></a>Samson Liu. “Fork of typescript-eslint, tags void-analysis-v1.0.0 to void-analysis-v2.0.0 and branch feat/advanced-void-analysis at bd0fe74d3.” <https://github.com/samsonliu11/typescript-eslint> (accessed 2026-12-23)
 17. <a id="ref-specifierDocs"></a>typescript-eslint. “TypeOrValueSpecifier.” <https://typescript-eslint.io/packages/type-utils/type-or-value-specifier/> (accessed 2026-12-20)
 18. <a id="ref-norlabTemplate"></a>Northern Robotics Laboratory. “Template for Technical Reports.” <https://github.com/norlab-ulaval/template-technicalReport> (accessed 2026-12-20)

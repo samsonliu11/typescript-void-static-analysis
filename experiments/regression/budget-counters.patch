@@ -1,0 +1,82 @@
+--- a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
++++ b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
+@@ -51,8 +51,22 @@
+  * parameter: enough for a declaration instantiated dozens of times, few enough
+  * that types which expand without end take little time.
+  */
+-const expansionsPerDeclaration = 50;
++const expansionsPerDeclaration = Number(process.env.VOID_BUDGET ?? 50);
+ 
++// EXPERIMENT INSTRUMENTATION (not part of the rule): counts how much of the
++// budget is used. Apart from the budget, which VOID_BUDGET can change, no
++// decision depends on it.
++const budgetCounters = ((globalThis as Record<string, unknown>)
++  .__voidBudgetCounters ??= {
++  analyses: 0,
++  cutOffs: 0,
++  expandedTypes: 0,
++  functionFields: 0,
++  inferredReturnTypes: 0,
++  mostPerDeclaration: 0,
++  visitedPairs: 0,
++}) as Record<string, number>;
++
+ /**
+  * Once `void` is meaningful for a type parameter, nothing else about how it
+  * is used matters, so all such type parameters share one result.
+@@ -82,6 +96,7 @@
+   const passedOnPositions = new Map<ts.Symbol | undefined, PassedOn>();
+   // The types from each declaration that `visitNestedTypes` has expanded.
+   const expanded = new Map<ts.Symbol | ts.Type, Set<ts.Type>>();
++  budgetCounters.analyses++;
+ 
+   /** Records a use, and returns whether to stop looking. */
+   function use(position: Position): boolean {
+@@ -197,6 +212,13 @@
+       const initializer = ts.isPropertyDeclaration(node)
+         ? node.initializer
+         : undefined;
++      if (
++        initializer != null &&
++        (ts.isArrowFunction(initializer) ||
++          ts.isFunctionExpression(initializer))
++      ) {
++        budgetCounters.functionFields++;
++      }
+       return (
+         initializer != null &&
+         (ts.isArrowFunction(initializer) ||
+@@ -338,6 +360,7 @@
+    * queue, as they can be nested deeper than recursion can go.
+    */
+   function visitInferredReturnType(node: ts.SignatureDeclaration): boolean {
++    budgetCounters.inferredReturnTypes++;
+     const queue: [ts.Type, Position][] = [];
+     // The checker reuses types such as `T | null`, which can be used in a
+     // parameter and in a return type alike, so each position is visited.
+@@ -352,6 +375,7 @@
+       if (!positions.has(position)) {
+         positions.add(position);
+         queue.push([type, position]);
++        budgetCounters.visitedPairs++;
+       }
+     }
+ 
+@@ -461,9 +485,17 @@
+     }
+     if (types.size === expansionsPerDeclaration && !types.has(type)) {
+       passedTo.add(undefined);
++      budgetCounters.cutOffs++;
+       return;
+     }
++    if (!types.has(type)) {
++      budgetCounters.expandedTypes++;
++    }
+     types.add(type);
++    budgetCounters.mostPerDeclaration = Math.max(
++      budgetCounters.mostPerDeclaration,
++      types.size,
++    );
+ 
+     for (const signature of [
+       ...type.getCallSignatures(),

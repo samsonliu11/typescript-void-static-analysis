@@ -1,0 +1,139 @@
+{
+ "reviewedHead": "7e62194e0f5b3c62c510092b26286acbb96424b5",
+ "head": "bd0fe74d384b0e442db65960668aa57712aaf880",
+ "mergeBaseWithUpstream": "05c212380516fd1d20a0cbbbee95b5ae09e256f3",
+ "pushed": {
+  "at": "2026-12-23T05:08:18Z",
+  "kind": "fast-forward",
+  "source": "author-checks (push log of the author)"
+ },
+ "testedMergeBase": "6a7b0eaaadc98efa44f277f72b64b8263ec93d63",
+ "diffFromReviewed": "6 files changed, 917 insertions(+), 72 deletions(-)",
+ "filesChangedFromReviewed": [
+  "1\t0\tpackages/eslint-plugin/docs/rules/no-invalid-void-type.mdx",
+  "135\t68\tpackages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+  "25\t3\tpackages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts",
+  "3\t1\tpackages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts",
+  "656\t0\tpackages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts",
+  "97\t0\tpackages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts"
+ ],
+ "diffFromBaseline": "19 files changed, 5613 insertions(+), 770 deletions(-)",
+ "commits": [
+  {
+   "sha": "070a1c070462b47cf4b994e3442068d208214fa2",
+   "author": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "authorDate": "2026-12-20T12:29:18-06:00",
+   "committer": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "commitDate": "2026-12-20T12:29:18-06:00",
+   "subject": "fix(eslint-plugin): [no-unnecessary-type-arguments] keep type arguments of typeof import() queries",
+   "parent": "7e62194e0f5b3c62c510092b26286acbb96424b5",
+   "tree": "94a212d3f8068cb4fc899b9696c1a6e62c7d838c",
+   "finding": "RV1",
+   "diffFromPrevious": "2 files changed, 62 insertions(+), 2 deletions(-)",
+   "filesChangedFromPrevious": [
+    "packages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts",
+    "packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts"
+   ]
+  },
+  {
+   "sha": "8df967bbfa70f92b02dba4f83b06714b7bf55592",
+   "author": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "authorDate": "2026-12-20T12:29:42-06:00",
+   "committer": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "commitDate": "2026-12-20T12:29:42-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] check type arguments of new for classes with constructors",
+   "parent": "070a1c070462b47cf4b994e3442068d208214fa2",
+   "tree": "1c3fbc7d34d3e85ecb9cfcb4e29bad5a7486cc0d",
+   "finding": "RV2",
+   "diffFromPrevious": "4 files changed, 141 insertions(+), 2 deletions(-)",
+   "filesChangedFromPrevious": [
+    "packages/eslint-plugin/src/rules/no-unnecessary-type-arguments.ts",
+    "packages/eslint-plugin/src/util/getTypeParametersForTypeArguments.ts",
+    "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts",
+    "packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts"
+   ]
+  },
+  {
+   "sha": "a792b998b675534f6b74e614ccd2857541653658",
+   "author": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "authorDate": "2026-12-20T12:29:58-06:00",
+   "committer": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "commitDate": "2026-12-20T12:29:58-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] treat fields initialized with functions as methods",
+   "parent": "8df967bbfa70f92b02dba4f83b06714b7bf55592",
+   "tree": "3b49cd10f8df1a377e2d352228c92a1e615f6017",
+   "finding": "RV3",
+   "diffFromPrevious": "3 files changed, 135 insertions(+), 2 deletions(-)",
+   "filesChangedFromPrevious": [
+    "packages/eslint-plugin/docs/rules/no-invalid-void-type.mdx",
+    "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+    "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts"
+   ]
+  },
+  {
+   "sha": "0b556e09979ae60a12e73883a2581c182a7d1900",
+   "author": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "authorDate": "2026-12-20T12:30:15-06:00",
+   "committer": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "commitDate": "2026-12-20T12:30:15-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] visit inferred types in every position they are used in",
+   "parent": "a792b998b675534f6b74e614ccd2857541653658",
+   "tree": "50142aefb84d82285d4170f54f3d7f6d6784b372",
+   "finding": "RV4",
+   "diffFromPrevious": "2 files changed, 114 insertions(+), 13 deletions(-)",
+   "filesChangedFromPrevious": [
+    "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+    "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts"
+   ]
+  },
+  {
+   "sha": "83ae94a0b2eb8d5b4ece062a0e502606aa52e63f",
+   "author": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "authorDate": "2026-12-20T12:30:40-06:00",
+   "committer": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "commitDate": "2026-12-20T12:30:40-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] stop expanding deeply nested inferred types",
+   "parent": "0b556e09979ae60a12e73883a2581c182a7d1900",
+   "tree": "9e3afca60db0939f43d24478f6caaff3340739bb",
+   "finding": "RV5",
+   "diffFromPrevious": "2 files changed, 138 insertions(+), 26 deletions(-)",
+   "filesChangedFromPrevious": [
+    "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+    "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts"
+   ]
+  },
+  {
+   "sha": "502bc05242d1c28b81391f14f55620294b7dbb06",
+   "author": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "authorDate": "2026-12-20T17:10:21-06:00",
+   "committer": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "commitDate": "2026-12-20T17:10:21-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] bound expansion of inferred types by count, not depth",
+   "parent": "83ae94a0b2eb8d5b4ece062a0e502606aa52e63f",
+   "tree": "b51c3c1a75212cb2aceca529cb0a168f5a84baa8",
+   "finding": "RV5",
+   "diffFromPrevious": "2 files changed, 111 insertions(+), 42 deletions(-)",
+   "filesChangedFromPrevious": [
+    "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+    "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts"
+   ]
+  },
+  {
+   "sha": "bd0fe74d384b0e442db65960668aa57712aaf880",
+   "author": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "authorDate": "2026-12-22T22:48:09-06:00",
+   "committer": "Samson Liu <242548413+samsonliu11@users.noreply.github.com>",
+   "commitDate": "2026-12-22T22:48:09-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] search inferred types with a queue",
+   "parent": "502bc05242d1c28b81391f14f55620294b7dbb06",
+   "tree": "cf62c752f8de8bb35deb33de6590f7cb3378c42e",
+   "finding": "RV5",
+   "diffFromPrevious": "3 files changed, 311 insertions(+), 80 deletions(-)",
+   "filesChangedFromPrevious": [
+    "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+    "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts",
+    "packages/eslint-plugin/tests/rules/no-unnecessary-type-arguments.test.ts"
+   ]
+  }
+ ]
+}

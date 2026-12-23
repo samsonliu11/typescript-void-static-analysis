@@ -1,0 +1,411 @@
+{
+ "first_observed_at": "2026-12-20T09:21:13Z",
+ "observed_at": "2026-12-23T05:18:53Z",
+ "reviewed_head": {
+  "sha": "7e62194e0f5b3c62c510092b26286acbb96424b5",
+  "first": {
+   "check_runs": 37,
+   "conclusions": {
+    "success": 37
+   }
+  },
+  "later": {
+   "check_runs": 44,
+   "conclusions": {
+    "success": 41,
+    "failure": 2,
+    "skipped": 1
+   }
+  },
+  "added": [
+   {
+    "id": 156224313248,
+    "name": "Record Review Intent",
+    "conclusion": "skipped",
+    "started_at": "2026-12-20T13:09:23Z"
+   },
+   {
+    "id": 156224312778,
+    "name": "OctoGuide",
+    "conclusion": "success",
+    "started_at": "2026-12-20T13:09:29Z"
+   },
+   {
+    "id": 156224313737,
+    "name": "OctoGuide",
+    "conclusion": "success",
+    "started_at": "2026-12-20T13:09:30Z"
+   },
+   {
+    "id": 156224313046,
+    "name": "OctoGuide",
+    "conclusion": "success",
+    "started_at": "2026-12-20T13:09:30Z"
+   },
+   {
+    "id": 156224313671,
+    "name": "OctoGuide",
+    "conclusion": "success",
+    "started_at": "2026-12-20T13:09:31Z"
+   },
+   {
+    "id": 156769279056,
+    "name": "Validate Breaking Change PR",
+    "conclusion": "failure",
+    "started_at": "2026-12-21T12:20:55Z"
+   },
+   {
+    "id": 156769278349,
+    "name": "Validate Breaking Change PR",
+    "conclusion": "failure",
+    "started_at": "2026-12-21T12:20:56Z"
+   },
+   {
+    "id": 156769897965,
+    "name": "codecov/project",
+    "conclusion": "success",
+    "started_at": "2026-12-21T12:21:53Z"
+   },
+   {
+    "id": 156769904885,
+    "name": "codecov/patch",
+    "conclusion": "success",
+    "started_at": "2026-12-21T12:21:54Z"
+   }
+  ],
+  "replaced": [
+   "codecov/project",
+   "codecov/patch"
+  ]
+ },
+ "labels_added_by_people": [
+  {
+   "label": "DO NOT MERGE",
+   "at": "2026-12-21T12:20:45Z",
+   "by": "StyleShit"
+  },
+  {
+   "label": "breaking change",
+   "at": "2026-12-21T12:20:45Z",
+   "by": "StyleShit"
+  }
+ ],
+ "updated_head": {
+  "sha": "bd0fe74d384b0e442db65960668aa57712aaf880",
+  "check_runs": 34,
+  "conclusions": {
+   "success": 33,
+   "failure": 1
+  },
+  "not_successful": [
+   "Validate Breaking Change PR"
+  ],
+  "outside_the_ci_run": [
+   "codecov/project",
+   "codecov/patch",
+   "zizmor",
+   "Validate Breaking Change PR",
+   "OctoGuide"
+  ],
+  "codecov": {
+   "codecov/project": "91.08% (-0.26%) compared to 05c2123",
+   "codecov/patch": "99.75% of diff hit (target 90.00%)"
+  }
+ },
+ "ci_run": {
+  "id": 51253326205,
+  "head_sha": "bd0fe74d384b0e442db65960668aa57712aaf880",
+  "conclusion": "success",
+  "attempt": 1,
+  "jobs": 29,
+  "job_conclusions": {
+   "success": 29
+  },
+  "updated_at": "2026-12-23T05:12:14Z"
+ },
+ "tested_merges": [
+  {
+   "head": "bd0fe74d384b0e442db65960668aa57712aaf880",
+   "base": "6a7b0eaaadc98efa44f277f72b64b8263ec93d63"
+  }
+ ],
+ "breaking_change_errors": {
+  "156769278349": "Unhandled error: Error: Breaking change PR body should start with \"BREAKING CHANGE:\". See https://typescript-eslint.io/maintenance/releases/#2-merging-breaking-changes.",
+  "156769279056": "Unhandled error: Error: Breaking change PR body should start with \"BREAKING CHANGE:\". See https://typescript-eslint.io/maintenance/releases/#2-merging-breaking-changes.",
+  "158317720738": "Unhandled error: Error: Breaking change PR body should start with \"BREAKING CHANGE:\". See https://typescript-eslint.io/maintenance/releases/#2-merging-breaking-changes."
+ },
+ "rule_test_runs": [
+  {
+   "job": "Run Unit Tests with Project Service (eslint-plugin, tsgo, 3/4)",
+   "job_id": 158318338012,
+   "file": "no-unnecessary-type-arguments",
+   "tests": "82 tests"
+  },
+  {
+   "job": "Run Unit Tests with Project Service (eslint-plugin, tsgo, 4/4)",
+   "job_id": 158318338044,
+   "file": "no-invalid-void-type",
+   "tests": "355 tests | 4 skipped"
+  },
+  {
+   "job": "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=4/4)",
+   "job_id": 158318338105,
+   "file": "no-invalid-void-type",
+   "tests": "355 tests"
+  },
+  {
+   "job": "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=4/4)",
+   "job_id": 158318338150,
+   "file": "no-invalid-void-type",
+   "tests": "355 tests"
+  },
+  {
+   "job": "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=3/4)",
+   "job_id": 158318338213,
+   "file": "no-unnecessary-type-arguments",
+   "tests": "82 tests"
+  },
+  {
+   "job": "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=3/4)",
+   "job_id": 158318338253,
+   "file": "no-unnecessary-type-arguments",
+   "tests": "82 tests"
+  },
+  {
+   "job": "Run Unit Tests (eslint-plugin, oldest TypeScript, 2/2)",
+   "job_id": 158318338388,
+   "file": "no-invalid-void-type",
+   "tests": "355 tests | 2 skipped"
+  },
+  {
+   "job": "Run Unit Tests (eslint-plugin, oldest TypeScript, 2/2)",
+   "job_id": 158318338388,
+   "file": "no-unnecessary-type-arguments",
+   "tests": "82 tests"
+  }
+ ],
+ "test_totals": {
+  "Run Unit Tests (eslint-plugin, oldest TypeScript, 1/2)": [
+   {
+    "failed": 0,
+    "passed": 11368,
+    "skipped": 116
+   }
+  ],
+  "Run Unit Tests with Project Service (eslint-plugin, tsgo, 3/4)": [
+   {
+    "failed": 0,
+    "passed": 12049,
+    "skipped": 0
+   }
+  ],
+  "Run Unit Tests (windows-latest, eslint-plugin, type-utils)": [],
+  "Run Unit Tests with Project Service (eslint-plugin, tsgo, 4/4)": [
+   {
+    "failed": 0,
+    "passed": 7773,
+    "skipped": 5
+   }
+  ],
+  "Run Unit Tests with Project Service (eslint-plugin, tsgo, 1/4)": [
+   {
+    "failed": 0,
+    "passed": 7544,
+    "skipped": 174
+   }
+  ],
+  "Run Unit Tests with Project Service (tsrs, ubuntu-latest)": [],
+  "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=4/4)": [
+   {
+    "failed": 0,
+    "passed": 7777,
+    "skipped": 1
+   }
+  ],
+  "Run Unit Tests with Project Service (eslint-plugin, tsgo, 2/4)": [
+   {
+    "failed": 0,
+    "passed": 7643,
+    "skipped": 1
+   }
+  ],
+  "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=2/4)": [
+   {
+    "failed": 0,
+    "passed": 7643,
+    "skipped": 1
+   }
+  ],
+  "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=4/4)": [
+   {
+    "failed": 0,
+    "passed": 7777,
+    "skipped": 1
+   }
+  ],
+  "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=2/4)": [
+   {
+    "failed": 0,
+    "passed": 7644,
+    "skipped": 0
+   }
+  ],
+  "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=1/4)": [
+   {
+    "failed": 0,
+    "passed": 7544,
+    "skipped": 174
+   }
+  ],
+  "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=3/4)": [
+   {
+    "failed": 0,
+    "passed": 12049,
+    "skipped": 0
+   }
+  ],
+  "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=1/4)": [
+   {
+    "failed": 0,
+    "passed": 7544,
+    "skipped": 174
+   }
+  ],
+  "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=3/4)": [
+   {
+    "failed": 0,
+    "passed": 12049,
+    "skipped": 0
+   }
+  ],
+  "Run Unit Tests (eslint-plugin, oldest TypeScript, 2/2)": [
+   {
+    "failed": 0,
+    "passed": 18000,
+    "skipped": 123
+   }
+  ]
+ },
+ "pull_request": {
+  "state": "open",
+  "draft": false,
+  "merged": false,
+  "commits": 12,
+  "changed_files": 19,
+  "additions": 5613,
+  "deletions": 770,
+  "review_decision": "REVIEW_REQUIRED",
+  "labels": [
+   "enhancement",
+   "DO NOT MERGE",
+   "package: eslint-plugin",
+   "enhancement: plugin rule option",
+   "breaking change"
+  ],
+  "body_starts_with": "## PR Checklist",
+  "threads": [
+   {
+    "resolved": false,
+    "outdated": true,
+    "comments": 1
+   },
+   {
+    "resolved": false,
+    "outdated": true,
+    "comments": 1
+   },
+   {
+    "resolved": false,
+    "outdated": false,
+    "comments": 1
+   },
+   {
+    "resolved": false,
+    "outdated": true,
+    "comments": 1
+   }
+  ]
+ },
+ "newest_head": {
+  "observed_at": "2026-12-23T07:33:04Z",
+  "sha": "e7d9df92c961ae09c3cbf8f09a8924d3d64a7701",
+  "commits_after_updated_head": [
+   {
+    "sha": "9fc768dfea897a879c68ec79ceac899f223a8229",
+    "parents": [
+     "bd0fe74d384b0e442db65960668aa57712aaf880",
+     "6a7b0eaaadc98efa44f277f72b64b8263ec93d63"
+    ],
+    "subject": "Merge branch 'main' into feat/advanced-void-analysis",
+    "date": "2026-12-23T06:03:22Z"
+   },
+   {
+    "sha": "e7d9df92c961ae09c3cbf8f09a8924d3d64a7701",
+    "parents": [
+     "9fc768dfea897a879c68ec79ceac899f223a8229"
+    ],
+    "subject": "docs(eslint-plugin): [no-invalid-void-type] fix examples that don't compile",
+    "date": "2026-12-23T07:12:54Z"
+   }
+  ],
+  "check_runs": 37,
+  "conclusions": {
+   "success": 37
+  },
+  "codecov": {
+   "codecov/patch": "99.75% of diff hit (target 90.00%)",
+   "codecov/project": "91.75% (+0.13%) compared to 6a7b0ea"
+  },
+  "ci_run": {
+   "id": 51275532839,
+   "head_sha": "e7d9df92c961ae09c3cbf8f09a8924d3d64a7701",
+   "conclusion": "success",
+   "attempt": 1,
+   "jobs": 29,
+   "job_conclusions": {
+    "success": 29
+   },
+   "updated_at": "2026-12-23T07:27:54Z"
+  },
+  "pull_request": {
+   "state": "open",
+   "draft": false,
+   "merged": false,
+   "commits": 14,
+   "changed_files": 19,
+   "additions": 5613,
+   "deletions": 770,
+   "review_decision": "REVIEW_REQUIRED",
+   "labels": [
+    "enhancement",
+    "DO NOT MERGE",
+    "package: eslint-plugin",
+    "enhancement: plugin rule option",
+    "breaking change"
+   ],
+   "body_starts_with": "BREAKING CHANGE:",
+   "threads": [
+    {
+     "resolved": false,
+     "outdated": true,
+     "comments": 1
+    },
+    {
+     "resolved": false,
+     "outdated": true,
+     "comments": 1
+    },
+    {
+     "resolved": false,
+     "outdated": false,
+     "comments": 1
+    },
+    {
+     "resolved": false,
+     "outdated": true,
+     "comments": 1
+    }
+   ]
+  }
+ }
+}

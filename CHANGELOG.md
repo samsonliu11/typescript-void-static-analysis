@@ -4,6 +4,32 @@ Versions of the report and its data. The tags `void-analysis-v1.0.0` to
 `void-analysis-v2.0.0` belong to the implementation in the author's fork of
 typescript-eslint, not to this repository.
 
+## 1.1.0 (2026-12-23)
+
+Adds the corrections that the author made after the review. The results,
+evidence and validation records of 1.0.0 are kept unchanged.
+
+- New Section 14, *Post-Review Algorithmic Refinement and Empirical Evaluation*,
+  about commit `bd0fe74d3`: root causes and corrections of RV1 to RV5, the queue
+  and the budget of 50 expansions, and what the corrections leave open. The
+  limitations and the conclusion are now Sections 15 and 16.
+- New results in `results/raw/post-review`: the 97 cases, the tuple rest shapes,
+  the 15 cases from the review and the 1,377 uses in real code, with three builds of
+  1.0.0 as controls; 12 probes for remaining errors; measurements of the budget; a
+  count of how much of the corrected code the experiments reach.
+- CI (Section 13): the state of the checks at four observations, among them the
+  failures after the *breaking change* label and the 29 jobs of the corrected
+  revision. Release 1.0.0 gave only the first.
+- Section 14.5 settles how many of the 15 review cases fail at `7e62194e0`: seven,
+  of which one is a stack overflow. Working notes had also said six.
+- Figures 13 and 14 are new; Figures 7, 8 and 12 have the new commit in addition.
+
+### Not included
+
+- Performance measurements of `bd0fe74d3`.
+- An independent review of the corrections. The pull request was open, under review
+  and not merged when it was last observed (2026-12-23T07:33:04Z).
+
 ## 1.0.0 (2026-12-23)
 
 First release.

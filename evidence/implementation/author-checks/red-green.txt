@@ -1,0 +1,9 @@
+published 7e62194e0, fixed bd0fe74d3
+finding  new tests  fail on published  (stack overflow)  pass on fixed
+A                7                  5                 0              7
+B                9                  4                 0              9
+C               14                  5                 0             14
+D                8                  5                 0              8
+E               15                  4                 4             15
+total           53                 23                 4             53
+failures on the fixed code: 0; older tests failing in the published tree: 0; older tests removed: 0

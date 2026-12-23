@@ -13,7 +13,7 @@ have nothing to do with the defects D1 to D3.
 
 \subsection{Patches}
 \label{app:patches}
-Five patches apply to \sha{7e62194e0}. None of them has been proposed or applied
+Five patches apply to \sha{7e62194e0}, and one to \sha{bd0fe74d3}. None of them has been proposed or applied
 to the pull request. \file{verify-correction.sh} tests a correction in a
 disposable copy: the existing tests must pass, the new tests must fail without
 the correction and pass with it, on all three backends, and the changed files
@@ -36,6 +36,9 @@ ignores it at direct calls and for its own defaults. 11 existing tests then
 fail; it documents the distinction and is not recommended.
 \item[\file{regression/all-corrections/proposed-fix.patch}] is the three
 together.
+\item[\file{regression/budget-counters.patch}] applies to \sha{bd0fe74d3}. It counts
+how much of the budget is used and lets an environment variable set the budget
+(\autoref{sec:pr-budget}).
 \end{description}
 
 \lstinputlisting[style=diff, basicstyle=\ttfamily\scriptsize, caption={The prototype correction of D2.}, label={lst:d2-fix}]{../../experiments/regression/constructor-type-parameters/proposed-fix.patch}

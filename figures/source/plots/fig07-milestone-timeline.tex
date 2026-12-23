@@ -1,5 +1,6 @@
 % Figure 7. Dates from evidence/github/raw (issues, comments, TypeScript releases),
-% evidence/baseline/rule-history.txt and evidence/implementation/milestones.json.
+% evidence/baseline/rule-history.txt, evidence/implementation/milestones.json and
+% evidence/implementation/post-review-commits.json.
 \begin{tikzpicture}[font=\footnotesize]
 \definecolor{figblack}{HTML}{000000}
 \definecolor{figorange}{HTML}{E69F00}
@@ -10,16 +11,16 @@
 \definecolor{figvermilion}{HTML}{D55E00}
 \definecolor{figpurple}{HTML}{CC79A7}
 \definecolor{figgrey}{HTML}{8C8C8C}
-\draw[black!10, line width=0.3pt] (0,0) -- (0,5.25);
-\draw[black!10, line width=0.3pt] (1.739,0) -- (1.739,5.25);
-\draw[black!10, line width=0.3pt] (3.478,0) -- (3.478,5.25);
-\draw[black!10, line width=0.3pt] (5.217,0) -- (5.217,5.25);
-\draw[black!10, line width=0.3pt] (6.957,0) -- (6.957,5.25);
-\draw[black!10, line width=0.3pt] (8.696,0) -- (8.696,5.25);
-\draw[black!10, line width=0.3pt] (10.435,0) -- (10.435,5.25);
-\draw[black!10, line width=0.3pt] (12.174,0) -- (12.174,5.25);
-\draw[black!10, line width=0.3pt] (13.913,0) -- (13.913,5.25);
-\draw[black!10, line width=0.3pt] (15.652,0) -- (15.652,5.25);
+\draw[black!10, line width=0.3pt] (0,0) -- (0,5.93);
+\draw[black!10, line width=0.3pt] (1.739,0) -- (1.739,5.93);
+\draw[black!10, line width=0.3pt] (3.478,0) -- (3.478,5.93);
+\draw[black!10, line width=0.3pt] (5.217,0) -- (5.217,5.93);
+\draw[black!10, line width=0.3pt] (6.957,0) -- (6.957,5.93);
+\draw[black!10, line width=0.3pt] (8.696,0) -- (8.696,5.93);
+\draw[black!10, line width=0.3pt] (10.435,0) -- (10.435,5.93);
+\draw[black!10, line width=0.3pt] (12.174,0) -- (12.174,5.93);
+\draw[black!10, line width=0.3pt] (13.913,0) -- (13.913,5.93);
+\draw[black!10, line width=0.3pt] (15.652,0) -- (15.652,5.93);
 \draw[black!70, line width=0.5pt] (0,0) -- (16,0);
 \draw[black!70, line width=0.4pt] (0,0) -- ++(0,-0.08) node[below, inner sep=1.5pt] {2018};
 \draw[black!70, line width=0.4pt] (1.739,0) -- ++(0,-0.08) node[below, inner sep=1.5pt] {2019};
@@ -31,51 +32,57 @@
 \draw[black!70, line width=0.4pt] (12.174,0) -- ++(0,-0.08) node[below, inner sep=1.5pt] {2025};
 \draw[black!70, line width=0.4pt] (13.913,0) -- ++(0,-0.08) node[below, inner sep=1.5pt] {2026};
 \draw[black!70, line width=0.4pt] (15.652,0) -- ++(0,-0.08) node[below, inner sep=1.5pt] {2027};
-\draw[figvermilion, line width=0.3pt, densely dotted] (0.405,0) -- (0.405,4.98);
-\fill[figvermilion] (0.405,4.98) circle (1.6pt);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (0.525,4.98) {2018-03-27~TS 2.8: conditional types};
-\draw[figvermilion, line width=0.3pt, densely dotted] (1.581,0) -- (1.581,4.64);
-\fill[figvermilion] (1.581,4.64) circle (1.6pt);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (1.701,4.64) {2018-11-29~TS 3.2: trailing \texttt{void} arguments omissible (TS\,\#27522)};
-\draw[figvermilion, line width=0.3pt, densely dotted] (1.695,0) -- (1.695,4.3);
-\fill[figvermilion] (1.695,4.3) circle (1.6pt);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (1.815,4.3) {2018-12-23~TS\,\#29131 (open): not at generic calls};
-\draw[figgrey, line width=0.3pt, densely dotted] (4.031,0) -- (4.031,3.96);
-\fill[figgrey] (4.031,3.96) circle (1.6pt);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (4.151,3.96) {2020-04-26~rule created (\#1847), a TSLint port};
-\draw[figgrey, line width=0.3pt, densely dotted] (4.769,0) -- (4.769,3.62);
-\fill[figgrey] (4.769,3.62) circle (1.6pt);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (4.889,3.62) {2020-09-28~\texttt{allowAsThisParameter} (\#2481)};
-\draw[figgrey, line width=0.3pt, densely dotted] (8.261,0) -- (8.261,3.28);
-\fill[figgrey] (8.261,3.28) circle (1.6pt);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (8.381,3.28) {2022-10-02~\texttt{<T = void>} defaults (\#5671)};
-\draw[figsky, line width=0.3pt, densely dotted] (8.972,0) -- (8.972,2.94);
-\fill[figsky] (8.972,2.94) circle (1.6pt);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (9.092,2.94) {2023-02-28~\#6547 reported};
-\draw[figsky, line width=0.3pt, densely dotted] (9.619,0) -- (9.619,2.6);
-\fill[figsky] (9.619,2.6) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (9.499,2.6) {2023-07-14~\#7227: \texttt{f<void>()} reported};
-\draw[figsky, line width=0.3pt, densely dotted] (10.386,0) -- (10.386,2.26);
-\fill[figsky] (10.386,2.26) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (10.266,2.26) {2023-12-22~\#8113 opened};
-\draw[figsky, line width=0.3pt, densely dotted] (11.301,0) -- (11.301,1.92);
-\fill[figsky] (11.301,1.92) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (11.181,1.92) {2024-07-01~\#9463 \texttt{Promise<void[]>}};
-\draw[figgrey, line width=0.3pt, densely dotted] (12.431,0) -- (12.431,1.58);
-\fill[figgrey] (12.431,1.58) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (12.311,1.58) {2025-02-24~overload unions (\#10422)};
-\draw[figsky, line width=0.3pt, densely dotted] (14.832,0) -- (14.832,1.24);
-\fill[figsky] (14.832,1.24) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (14.712,1.24) {2026-07-13~\#8113: \texttt{void} parameters (TanStack)};
-\draw[figblue, line width=0.3pt, densely dotted] (15.584,0) -- (15.584,0.9);
-\fill[figblue] (15.584,0.9) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.464,0.9) {2026-12-18~\#8113: the author offers an implementation};
-\draw[figblue, line width=0.3pt, densely dotted] (15.594,0) -- (15.594,0.56);
-\fill[figblue] (15.594,0.56) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.474,0.56) {2026-12-20~PR \#13433 opened};
-\draw[figgreen, line width=0.3pt, densely dotted] (15.594,0) -- (15.594,0.22);
-\fill[figgreen] (15.594,0.22) circle (1.6pt);
-\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.474,0.22) {2026-12-20~review of \#13433: 4 comments, 5 reported defects};
+\draw[figvermilion, line width=0.3pt, densely dotted] (0.405,0) -- (0.405,5.66);
+\fill[figvermilion] (0.405,5.66) circle (1.6pt);
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (0.525,5.66) {2018-03-27~TS 2.8: conditional types};
+\draw[figvermilion, line width=0.3pt, densely dotted] (1.581,0) -- (1.581,5.32);
+\fill[figvermilion] (1.581,5.32) circle (1.6pt);
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (1.701,5.32) {2018-11-29~TS 3.2: trailing \texttt{void} arguments omissible (TS\,\#27522)};
+\draw[figvermilion, line width=0.3pt, densely dotted] (1.695,0) -- (1.695,4.98);
+\fill[figvermilion] (1.695,4.98) circle (1.6pt);
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (1.815,4.98) {2018-12-23~TS\,\#29131 (open): not at generic calls};
+\draw[figgrey, line width=0.3pt, densely dotted] (4.031,0) -- (4.031,4.64);
+\fill[figgrey] (4.031,4.64) circle (1.6pt);
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (4.151,4.64) {2020-04-26~rule created (\#1847), a TSLint port};
+\draw[figgrey, line width=0.3pt, densely dotted] (4.769,0) -- (4.769,4.3);
+\fill[figgrey] (4.769,4.3) circle (1.6pt);
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (4.889,4.3) {2020-09-28~\texttt{allowAsThisParameter} (\#2481)};
+\draw[figgrey, line width=0.3pt, densely dotted] (8.261,0) -- (8.261,3.96);
+\fill[figgrey] (8.261,3.96) circle (1.6pt);
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (8.381,3.96) {2022-10-02~\texttt{<T = void>} defaults (\#5671)};
+\draw[figsky, line width=0.3pt, densely dotted] (8.972,0) -- (8.972,3.62);
+\fill[figsky] (8.972,3.62) circle (1.6pt);
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (9.092,3.62) {2023-02-28~\#6547 reported};
+\draw[figsky, line width=0.3pt, densely dotted] (9.619,0) -- (9.619,3.28);
+\fill[figsky] (9.619,3.28) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (9.499,3.28) {2023-07-14~\#7227: \texttt{f<void>()} reported};
+\draw[figsky, line width=0.3pt, densely dotted] (10.386,0) -- (10.386,2.94);
+\fill[figsky] (10.386,2.94) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (10.266,2.94) {2023-12-22~\#8113 opened};
+\draw[figsky, line width=0.3pt, densely dotted] (11.301,0) -- (11.301,2.6);
+\fill[figsky] (11.301,2.6) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (11.181,2.6) {2024-07-01~\#9463 \texttt{Promise<void[]>}};
+\draw[figgrey, line width=0.3pt, densely dotted] (12.431,0) -- (12.431,2.26);
+\fill[figgrey] (12.431,2.26) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (12.311,2.26) {2025-02-24~overload unions (\#10422)};
+\draw[figsky, line width=0.3pt, densely dotted] (14.832,0) -- (14.832,1.92);
+\fill[figsky] (14.832,1.92) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (14.712,1.92) {2026-07-13~\#8113: \texttt{void} parameters (TanStack)};
+\draw[figblue, line width=0.3pt, densely dotted] (15.584,0) -- (15.584,1.58);
+\fill[figblue] (15.584,1.58) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.464,1.58) {2026-12-18~\#8113: the author offers an implementation};
+\draw[figblue, line width=0.3pt, densely dotted] (15.594,0) -- (15.594,1.24);
+\fill[figblue] (15.594,1.24) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.474,1.24) {2026-12-20~PR \#13433 opened};
+\draw[figgreen, line width=0.3pt, densely dotted] (15.594,0) -- (15.594,0.9);
+\fill[figgreen] (15.594,0.9) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.474,0.9) {2026-12-20~review of \#13433: 4 comments, 5 reported defects};
+\draw[figgreen, line width=0.3pt, densely dotted] (15.599,0) -- (15.599,0.56);
+\fill[figgreen] (15.599,0.56) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.479,0.56) {2026-12-21~\#13433 labeled DO NOT MERGE, breaking change};
+\draw[figblue, line width=0.3pt, densely dotted] (15.608,0) -- (15.608,0.22);
+\fill[figblue] (15.608,0.22) circle (1.6pt);
+\node[anchor=east, inner sep=1pt, font=\scriptsize] at (15.488,0.22) {2026-12-23~seven corrections pushed (\texttt{bd0fe74d3})};
 \fill[figvermilion, draw=figvermilion!60!black, line width=0.3pt] (0.1,-0.95) rectangle (0.45,-0.75);
 \node[anchor=west, inner sep=1pt, font=\scriptsize] at (0.7,-0.85) {TypeScript};
 \fill[figgrey, draw=figgrey!60!black, line width=0.3pt] (5.5,-0.95) rectangle (5.85,-0.75);
@@ -85,8 +92,8 @@
 \fill[figblue, draw=figblue!60!black, line width=0.3pt] (0.1,-1.37) rectangle (0.45,-1.17);
 \node[anchor=west, inner sep=1pt, font=\scriptsize] at (0.7,-1.27) {this work};
 \fill[figgreen, draw=figgreen!60!black, line width=0.3pt] (5.5,-1.37) rectangle (5.85,-1.17);
-\node[anchor=west, inner sep=1pt, font=\scriptsize] at (6.1,-1.27) {review};
-\node[anchor=west, font=\small\bfseries] at (-0.2,5.6) {(a) History, 2018--2026};
+\node[anchor=west, inner sep=1pt, font=\scriptsize] at (6.1,-1.27) {review and labels};
+\node[anchor=west, font=\small\bfseries] at (-0.2,6.28) {(a) History, 2018--2026};
 \draw[black!12, line width=0.3pt] (0,-6) -- (10.5,-6);
 \draw[black!12, line width=0.3pt] (0,-5.467) -- (10.5,-5.467);
 \draw[black!12, line width=0.3pt] (0,-4.933) -- (10.5,-4.933);

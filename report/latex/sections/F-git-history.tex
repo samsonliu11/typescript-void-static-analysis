@@ -4,6 +4,9 @@
 \autoref{tab:commits} lists the commits this report refers to. The five
 milestone commits carry the author's GitHub identity and form a
 linear history on the baseline (\file{evidence/implementation/milestones.json}).
+The seven corrections made after the review continue it; \autoref{tab:pr-commits}
+lists them, and \file{evidence/implementation/post-review-commits.json} has their
+details.
 The rule's upstream history up to the baseline is in
 \file{evidence/baseline/rule-history.txt}.
 
@@ -29,5 +32,8 @@ Commit & Name, date & Subject\\
 \forkcommit{\shaVC}{68d76d56d} & \ms{v1.2.0}, 2026-12-19 12:30 & feat(eslint-plugin): [no-invalid-void-type] allow trailing parameters and propagate allow\\
 \forkcommit{\shaVD}{686695f3f} & \ms{v1.3.0}, 2026-12-19 13:48 & perf(eslint-plugin): [no-invalid-void-type] share analysis across a program's files\\
 \forkcommit{\shaVE}{7e62194e0} & \ms{v2.0.0}, 2026-12-19 13:58 & feat(eslint-plugin): [no-invalid-void-type] use type information when available\\
+\forkcommit{\shaPost}{bd0fe74d3} & last correction, 2026-12-22 22:48 & fix(eslint-plugin): [no-invalid-void-type] search inferred types with a queue\\
+\forkcommit{\shaNewest}{e7d9df92c} & head when last observed, 2026-12-23 01:12 & docs(eslint-plugin): [no-invalid-void-type] fix examples that don't compile\\
+\commitlink{\shaPostMain}{6a7b0eaaa} & \code{main} that CI merged with \sha{bd0fe74d3} & upstream commit; from the logs of run 51253326205\\
 \end{longtable}
 }

@@ -1,0 +1,193 @@
+{
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3"
+ },
+ "results": [
+  {
+   "id": "O1",
+   "description": "one last: { p: wrap(wrap(one)), q: one }",
+   "expect": "report",
+   "code": "declare function sink<U, K>(value: U, key: K): { set: (value: U, key: K) => void };\ndeclare function wrap<U>(inner: U): { inner: U };\nfunction make<T>(value: T, label: string) {\n  const one = wrap(sink(value, 0));\n  return { p: wrap(wrap(one)), q: one };\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "accept",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   }
+  },
+  {
+   "id": "O2",
+   "description": "one first: { q: one, p: wrap(wrap(one)) }",
+   "expect": "report",
+   "code": "declare function sink<U, K>(value: U, key: K): { set: (value: U, key: K) => void };\ndeclare function wrap<U>(inner: U): { inner: U };\nfunction make<T>(value: T, label: string) {\n  const one = wrap(sink(value, 0));\n  return { q: one, p: wrap(wrap(one)) };\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "report",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   }
+  },
+  {
+   "id": "N2",
+   "description": "two types nested",
+   "expect": "report",
+   "code": "declare function sink<U, K>(value: U, key: K): { set: (value: U, key: K) => void };\ndeclare function wrap<U>(inner: U): { inner: U };\nfunction make<T>(value: T, label: string) {\n  const one = wrap(sink(value, 0));\n  return wrap(one);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "report",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   }
+  },
+  {
+   "id": "N3",
+   "description": "three types nested",
+   "expect": "report",
+   "code": "declare function sink<U, K>(value: U, key: K): { set: (value: U, key: K) => void };\ndeclare function wrap<U>(inner: U): { inner: U };\nfunction make<T>(value: T, label: string) {\n  const one = wrap(sink(value, 0));\n  return wrap(wrap(one));\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "accept",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   }
+  },
+  {
+   "id": "N50",
+   "description": "50 types nested",
+   "expect": "report",
+   "code": "declare function sink<U, K>(value: U, key: K): { set: (value: U, key: K) => void };\ndeclare function wrap<U>(inner: U): { inner: U };\nfunction make<T>(value: T, label: string) {\n  const one = wrap(sink(value, 0));\n  return wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(wrap(one)))))))))))))))))))))))))))))))))))))))))))))))));\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "83ae94a0b": "accept",
+    "502bc0524": "report",
+    "bd0fe74d3": "report"
+   }
+  },
+  {
+   "id": "E1",
+   "description": "endless, 1 declaration in a ring",
+   "expect": "ends",
+   "code": "declare function f0<X>(value: X): { [K in 'inner']: ReturnType<typeof f0<[X]>> };\nfunction make<T>(value: T, label: string) {\n  return f0(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "E2",
+   "description": "endless, 2 declarations in a ring",
+   "expect": "ends",
+   "code": "declare function f0<X>(value: X): { [K in 'inner']: ReturnType<typeof f1<[X]>> };\ndeclare function f1<X>(value: X): { [K in 'inner']: ReturnType<typeof f0<[X]>> };\nfunction make<T>(value: T, label: string) {\n  return f0(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "E10",
+   "description": "endless, 10 declarations in a ring",
+   "expect": "ends",
+   "code": "declare function f0<X>(value: X): { [K in 'inner']: ReturnType<typeof f1<[X]>> };\ndeclare function f1<X>(value: X): { [K in 'inner']: ReturnType<typeof f2<[X]>> };\ndeclare function f2<X>(value: X): { [K in 'inner']: ReturnType<typeof f3<[X]>> };\ndeclare function f3<X>(value: X): { [K in 'inner']: ReturnType<typeof f4<[X]>> };\ndeclare function f4<X>(value: X): { [K in 'inner']: ReturnType<typeof f5<[X]>> };\ndeclare function f5<X>(value: X): { [K in 'inner']: ReturnType<typeof f6<[X]>> };\ndeclare function f6<X>(value: X): { [K in 'inner']: ReturnType<typeof f7<[X]>> };\ndeclare function f7<X>(value: X): { [K in 'inner']: ReturnType<typeof f8<[X]>> };\ndeclare function f8<X>(value: X): { [K in 'inner']: ReturnType<typeof f9<[X]>> };\ndeclare function f9<X>(value: X): { [K in 'inner']: ReturnType<typeof f0<[X]>> };\nfunction make<T>(value: T, label: string) {\n  return f0(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "E20",
+   "description": "endless, 20 declarations in a ring",
+   "expect": "ends",
+   "code": "declare function f0<X>(value: X): { [K in 'inner']: ReturnType<typeof f1<[X]>> };\ndeclare function f1<X>(value: X): { [K in 'inner']: ReturnType<typeof f2<[X]>> };\ndeclare function f2<X>(value: X): { [K in 'inner']: ReturnType<typeof f3<[X]>> };\ndeclare function f3<X>(value: X): { [K in 'inner']: ReturnType<typeof f4<[X]>> };\ndeclare function f4<X>(value: X): { [K in 'inner']: ReturnType<typeof f5<[X]>> };\ndeclare function f5<X>(value: X): { [K in 'inner']: ReturnType<typeof f6<[X]>> };\ndeclare function f6<X>(value: X): { [K in 'inner']: ReturnType<typeof f7<[X]>> };\ndeclare function f7<X>(value: X): { [K in 'inner']: ReturnType<typeof f8<[X]>> };\ndeclare function f8<X>(value: X): { [K in 'inner']: ReturnType<typeof f9<[X]>> };\ndeclare function f9<X>(value: X): { [K in 'inner']: ReturnType<typeof f10<[X]>> };\ndeclare function f10<X>(value: X): { [K in 'inner']: ReturnType<typeof f11<[X]>> };\ndeclare function f11<X>(value: X): { [K in 'inner']: ReturnType<typeof f12<[X]>> };\ndeclare function f12<X>(value: X): { [K in 'inner']: ReturnType<typeof f13<[X]>> };\ndeclare function f13<X>(value: X): { [K in 'inner']: ReturnType<typeof f14<[X]>> };\ndeclare function f14<X>(value: X): { [K in 'inner']: ReturnType<typeof f15<[X]>> };\ndeclare function f15<X>(value: X): { [K in 'inner']: ReturnType<typeof f16<[X]>> };\ndeclare function f16<X>(value: X): { [K in 'inner']: ReturnType<typeof f17<[X]>> };\ndeclare function f17<X>(value: X): { [K in 'inner']: ReturnType<typeof f18<[X]>> };\ndeclare function f18<X>(value: X): { [K in 'inner']: ReturnType<typeof f19<[X]>> };\ndeclare function f19<X>(value: X): { [K in 'inner']: ReturnType<typeof f0<[X]>> };\nfunction make<T>(value: T, label: string) {\n  return f0(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "E40",
+   "description": "endless, 40 declarations in a ring",
+   "expect": "ends",
+   "code": "declare function f0<X>(value: X): { [K in 'inner']: ReturnType<typeof f1<[X]>> };\ndeclare function f1<X>(value: X): { [K in 'inner']: ReturnType<typeof f2<[X]>> };\ndeclare function f2<X>(value: X): { [K in 'inner']: ReturnType<typeof f3<[X]>> };\ndeclare function f3<X>(value: X): { [K in 'inner']: ReturnType<typeof f4<[X]>> };\ndeclare function f4<X>(value: X): { [K in 'inner']: ReturnType<typeof f5<[X]>> };\ndeclare function f5<X>(value: X): { [K in 'inner']: ReturnType<typeof f6<[X]>> };\ndeclare function f6<X>(value: X): { [K in 'inner']: ReturnType<typeof f7<[X]>> };\ndeclare function f7<X>(value: X): { [K in 'inner']: ReturnType<typeof f8<[X]>> };\ndeclare function f8<X>(value: X): { [K in 'inner']: ReturnType<typeof f9<[X]>> };\ndeclare function f9<X>(value: X): { [K in 'inner']: ReturnType<typeof f10<[X]>> };\ndeclare function f10<X>(value: X): { [K in 'inner']: ReturnType<typeof f11<[X]>> };\ndeclare function f11<X>(value: X): { [K in 'inner']: ReturnType<typeof f12<[X]>> };\ndeclare function f12<X>(value: X): { [K in 'inner']: ReturnType<typeof f13<[X]>> };\ndeclare function f13<X>(value: X): { [K in 'inner']: ReturnType<typeof f14<[X]>> };\ndeclare function f14<X>(value: X): { [K in 'inner']: ReturnType<typeof f15<[X]>> };\ndeclare function f15<X>(value: X): { [K in 'inner']: ReturnType<typeof f16<[X]>> };\ndeclare function f16<X>(value: X): { [K in 'inner']: ReturnType<typeof f17<[X]>> };\ndeclare function f17<X>(value: X): { [K in 'inner']: ReturnType<typeof f18<[X]>> };\ndeclare function f18<X>(value: X): { [K in 'inner']: ReturnType<typeof f19<[X]>> };\ndeclare function f19<X>(value: X): { [K in 'inner']: ReturnType<typeof f20<[X]>> };\ndeclare function f20<X>(value: X): { [K in 'inner']: ReturnType<typeof f21<[X]>> };\ndeclare function f21<X>(value: X): { [K in 'inner']: ReturnType<typeof f22<[X]>> };\ndeclare function f22<X>(value: X): { [K in 'inner']: ReturnType<typeof f23<[X]>> };\ndeclare function f23<X>(value: X): { [K in 'inner']: ReturnType<typeof f24<[X]>> };\ndeclare function f24<X>(value: X): { [K in 'inner']: ReturnType<typeof f25<[X]>> };\ndeclare function f25<X>(value: X): { [K in 'inner']: ReturnType<typeof f26<[X]>> };\ndeclare function f26<X>(value: X): { [K in 'inner']: ReturnType<typeof f27<[X]>> };\ndeclare function f27<X>(value: X): { [K in 'inner']: ReturnType<typeof f28<[X]>> };\ndeclare function f28<X>(value: X): { [K in 'inner']: ReturnType<typeof f29<[X]>> };\ndeclare function f29<X>(value: X): { [K in 'inner']: ReturnType<typeof f30<[X]>> };\ndeclare function f30<X>(value: X): { [K in 'inner']: ReturnType<typeof f31<[X]>> };\ndeclare function f31<X>(value: X): { [K in 'inner']: ReturnType<typeof f32<[X]>> };\ndeclare function f32<X>(value: X): { [K in 'inner']: ReturnType<typeof f33<[X]>> };\ndeclare function f33<X>(value: X): { [K in 'inner']: ReturnType<typeof f34<[X]>> };\ndeclare function f34<X>(value: X): { [K in 'inner']: ReturnType<typeof f35<[X]>> };\ndeclare function f35<X>(value: X): { [K in 'inner']: ReturnType<typeof f36<[X]>> };\ndeclare function f36<X>(value: X): { [K in 'inner']: ReturnType<typeof f37<[X]>> };\ndeclare function f37<X>(value: X): { [K in 'inner']: ReturnType<typeof f38<[X]>> };\ndeclare function f38<X>(value: X): { [K in 'inner']: ReturnType<typeof f39<[X]>> };\ndeclare function f39<X>(value: X): { [K in 'inner']: ReturnType<typeof f0<[X]>> };\nfunction make<T>(value: T, label: string) {\n  return f0(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "E80",
+   "description": "endless, 80 declarations in a ring",
+   "expect": "ends",
+   "code": "declare function f0<X>(value: X): { [K in 'inner']: ReturnType<typeof f1<[X]>> };\ndeclare function f1<X>(value: X): { [K in 'inner']: ReturnType<typeof f2<[X]>> };\ndeclare function f2<X>(value: X): { [K in 'inner']: ReturnType<typeof f3<[X]>> };\ndeclare function f3<X>(value: X): { [K in 'inner']: ReturnType<typeof f4<[X]>> };\ndeclare function f4<X>(value: X): { [K in 'inner']: ReturnType<typeof f5<[X]>> };\ndeclare function f5<X>(value: X): { [K in 'inner']: ReturnType<typeof f6<[X]>> };\ndeclare function f6<X>(value: X): { [K in 'inner']: ReturnType<typeof f7<[X]>> };\ndeclare function f7<X>(value: X): { [K in 'inner']: ReturnType<typeof f8<[X]>> };\ndeclare function f8<X>(value: X): { [K in 'inner']: ReturnType<typeof f9<[X]>> };\ndeclare function f9<X>(value: X): { [K in 'inner']: ReturnType<typeof f10<[X]>> };\ndeclare function f10<X>(value: X): { [K in 'inner']: ReturnType<typeof f11<[X]>> };\ndeclare function f11<X>(value: X): { [K in 'inner']: ReturnType<typeof f12<[X]>> };\ndeclare function f12<X>(value: X): { [K in 'inner']: ReturnType<typeof f13<[X]>> };\ndeclare function f13<X>(value: X): { [K in 'inner']: ReturnType<typeof f14<[X]>> };\ndeclare function f14<X>(value: X): { [K in 'inner']: ReturnType<typeof f15<[X]>> };\ndeclare function f15<X>(value: X): { [K in 'inner']: ReturnType<typeof f16<[X]>> };\ndeclare function f16<X>(value: X): { [K in 'inner']: ReturnType<typeof f17<[X]>> };\ndeclare function f17<X>(value: X): { [K in 'inner']: ReturnType<typeof f18<[X]>> };\ndeclare function f18<X>(value: X): { [K in 'inner']: ReturnType<typeof f19<[X]>> };\ndeclare function f19<X>(value: X): { [K in 'inner']: ReturnType<typeof f20<[X]>> };\ndeclare function f20<X>(value: X): { [K in 'inner']: ReturnType<typeof f21<[X]>> };\ndeclare function f21<X>(value: X): { [K in 'inner']: ReturnType<typeof f22<[X]>> };\ndeclare function f22<X>(value: X): { [K in 'inner']: ReturnType<typeof f23<[X]>> };\ndeclare function f23<X>(value: X): { [K in 'inner']: ReturnType<typeof f24<[X]>> };\ndeclare function f24<X>(value: X): { [K in 'inner']: ReturnType<typeof f25<[X]>> };\ndeclare function f25<X>(value: X): { [K in 'inner']: ReturnType<typeof f26<[X]>> };\ndeclare function f26<X>(value: X): { [K in 'inner']: ReturnType<typeof f27<[X]>> };\ndeclare function f27<X>(value: X): { [K in 'inner']: ReturnType<typeof f28<[X]>> };\ndeclare function f28<X>(value: X): { [K in 'inner']: ReturnType<typeof f29<[X]>> };\ndeclare function f29<X>(value: X): { [K in 'inner']: ReturnType<typeof f30<[X]>> };\ndeclare function f30<X>(value: X): { [K in 'inner']: ReturnType<typeof f31<[X]>> };\ndeclare function f31<X>(value: X): { [K in 'inner']: ReturnType<typeof f32<[X]>> };\ndeclare function f32<X>(value: X): { [K in 'inner']: ReturnType<typeof f33<[X]>> };\ndeclare function f33<X>(value: X): { [K in 'inner']: ReturnType<typeof f34<[X]>> };\ndeclare function f34<X>(value: X): { [K in 'inner']: ReturnType<typeof f35<[X]>> };\ndeclare function f35<X>(value: X): { [K in 'inner']: ReturnType<typeof f36<[X]>> };\ndeclare function f36<X>(value: X): { [K in 'inner']: ReturnType<typeof f37<[X]>> };\ndeclare function f37<X>(value: X): { [K in 'inner']: ReturnType<typeof f38<[X]>> };\ndeclare function f38<X>(value: X): { [K in 'inner']: ReturnType<typeof f39<[X]>> };\ndeclare function f39<X>(value: X): { [K in 'inner']: ReturnType<typeof f40<[X]>> };\ndeclare function f40<X>(value: X): { [K in 'inner']: ReturnType<typeof f41<[X]>> };\ndeclare function f41<X>(value: X): { [K in 'inner']: ReturnType<typeof f42<[X]>> };\ndeclare function f42<X>(value: X): { [K in 'inner']: ReturnType<typeof f43<[X]>> };\ndeclare function f43<X>(value: X): { [K in 'inner']: ReturnType<typeof f44<[X]>> };\ndeclare function f44<X>(value: X): { [K in 'inner']: ReturnType<typeof f45<[X]>> };\ndeclare function f45<X>(value: X): { [K in 'inner']: ReturnType<typeof f46<[X]>> };\ndeclare function f46<X>(value: X): { [K in 'inner']: ReturnType<typeof f47<[X]>> };\ndeclare function f47<X>(value: X): { [K in 'inner']: ReturnType<typeof f48<[X]>> };\ndeclare function f48<X>(value: X): { [K in 'inner']: ReturnType<typeof f49<[X]>> };\ndeclare function f49<X>(value: X): { [K in 'inner']: ReturnType<typeof f50<[X]>> };\ndeclare function f50<X>(value: X): { [K in 'inner']: ReturnType<typeof f51<[X]>> };\ndeclare function f51<X>(value: X): { [K in 'inner']: ReturnType<typeof f52<[X]>> };\ndeclare function f52<X>(value: X): { [K in 'inner']: ReturnType<typeof f53<[X]>> };\ndeclare function f53<X>(value: X): { [K in 'inner']: ReturnType<typeof f54<[X]>> };\ndeclare function f54<X>(value: X): { [K in 'inner']: ReturnType<typeof f55<[X]>> };\ndeclare function f55<X>(value: X): { [K in 'inner']: ReturnType<typeof f56<[X]>> };\ndeclare function f56<X>(value: X): { [K in 'inner']: ReturnType<typeof f57<[X]>> };\ndeclare function f57<X>(value: X): { [K in 'inner']: ReturnType<typeof f58<[X]>> };\ndeclare function f58<X>(value: X): { [K in 'inner']: ReturnType<typeof f59<[X]>> };\ndeclare function f59<X>(value: X): { [K in 'inner']: ReturnType<typeof f60<[X]>> };\ndeclare function f60<X>(value: X): { [K in 'inner']: ReturnType<typeof f61<[X]>> };\ndeclare function f61<X>(value: X): { [K in 'inner']: ReturnType<typeof f62<[X]>> };\ndeclare function f62<X>(value: X): { [K in 'inner']: ReturnType<typeof f63<[X]>> };\ndeclare function f63<X>(value: X): { [K in 'inner']: ReturnType<typeof f64<[X]>> };\ndeclare function f64<X>(value: X): { [K in 'inner']: ReturnType<typeof f65<[X]>> };\ndeclare function f65<X>(value: X): { [K in 'inner']: ReturnType<typeof f66<[X]>> };\ndeclare function f66<X>(value: X): { [K in 'inner']: ReturnType<typeof f67<[X]>> };\ndeclare function f67<X>(value: X): { [K in 'inner']: ReturnType<typeof f68<[X]>> };\ndeclare function f68<X>(value: X): { [K in 'inner']: ReturnType<typeof f69<[X]>> };\ndeclare function f69<X>(value: X): { [K in 'inner']: ReturnType<typeof f70<[X]>> };\ndeclare function f70<X>(value: X): { [K in 'inner']: ReturnType<typeof f71<[X]>> };\ndeclare function f71<X>(value: X): { [K in 'inner']: ReturnType<typeof f72<[X]>> };\ndeclare function f72<X>(value: X): { [K in 'inner']: ReturnType<typeof f73<[X]>> };\ndeclare function f73<X>(value: X): { [K in 'inner']: ReturnType<typeof f74<[X]>> };\ndeclare function f74<X>(value: X): { [K in 'inner']: ReturnType<typeof f75<[X]>> };\ndeclare function f75<X>(value: X): { [K in 'inner']: ReturnType<typeof f76<[X]>> };\ndeclare function f76<X>(value: X): { [K in 'inner']: ReturnType<typeof f77<[X]>> };\ndeclare function f77<X>(value: X): { [K in 'inner']: ReturnType<typeof f78<[X]>> };\ndeclare function f78<X>(value: X): { [K in 'inner']: ReturnType<typeof f79<[X]>> };\ndeclare function f79<X>(value: X): { [K in 'inner']: ReturnType<typeof f0<[X]>> };\nfunction make<T>(value: T, label: string) {\n  return f0(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "stack overflow",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "E160",
+   "description": "endless, 160 declarations in a ring",
+   "expect": "ends",
+   "code": "declare function f0<X>(value: X): { [K in 'inner']: ReturnType<typeof f1<[X]>> };\ndeclare function f1<X>(value: X): { [K in 'inner']: ReturnType<typeof f2<[X]>> };\ndeclare function f2<X>(value: X): { [K in 'inner']: ReturnType<typeof f3<[X]>> };\ndeclare function f3<X>(value: X): { [K in 'inner']: ReturnType<typeof f4<[X]>> };\ndeclare function f4<X>(value: X): { [K in 'inner']: ReturnType<typeof f5<[X]>> };\ndeclare function f5<X>(value: X): { [K in 'inner']: ReturnType<typeof f6<[X]>> };\ndeclare function f6<X>(value: X): { [K in 'inner']: ReturnType<typeof f7<[X]>> };\ndeclare function f7<X>(value: X): { [K in 'inner']: ReturnType<typeof f8<[X]>> };\ndeclare function f8<X>(value: X): { [K in 'inner']: ReturnType<typeof f9<[X]>> };\ndeclare function f9<X>(value: X): { [K in 'inner']: ReturnType<typeof f10<[X]>> };\ndeclare function f10<X>(value: X): { [K in 'inner']: ReturnType<typeof f11<[X]>> };\ndeclare function f11<X>(value: X): { [K in 'inner']: ReturnType<typeof f12<[X]>> };\ndeclare function f12<X>(value: X): { [K in 'inner']: ReturnType<typeof f13<[X]>> };\ndeclare function f13<X>(value: X): { [K in 'inner']: ReturnType<typeof f14<[X]>> };\ndeclare function f14<X>(value: X): { [K in 'inner']: ReturnType<typeof f15<[X]>> };\ndeclare function f15<X>(value: X): { [K in 'inner']: ReturnType<typeof f16<[X]>> };\ndeclare function f16<X>(value: X): { [K in 'inner']: ReturnType<typeof f17<[X]>> };\ndeclare function f17<X>(value: X): { [K in 'inner']: ReturnType<typeof f18<[X]>> };\ndeclare function f18<X>(value: X): { [K in 'inner']: ReturnType<typeof f19<[X]>> };\ndeclare function f19<X>(value: X): { [K in 'inner']: ReturnType<typeof f20<[X]>> };\ndeclare function f20<X>(value: X): { [K in 'inner']: ReturnType<typeof f21<[X]>> };\ndeclare function f21<X>(value: X): { [K in 'inner']: ReturnType<typeof f22<[X]>> };\ndeclare function f22<X>(value: X): { [K in 'inner']: ReturnType<typeof f23<[X]>> };\ndeclare function f23<X>(value: X): { [K in 'inner']: ReturnType<typeof f24<[X]>> };\ndeclare function f24<X>(value: X): { [K in 'inner']: ReturnType<typeof f25<[X]>> };\ndeclare function f25<X>(value: X): { [K in 'inner']: ReturnType<typeof f26<[X]>> };\ndeclare function f26<X>(value: X): { [K in 'inner']: ReturnType<typeof f27<[X]>> };\ndeclare function f27<X>(value: X): { [K in 'inner']: ReturnType<typeof f28<[X]>> };\ndeclare function f28<X>(value: X): { [K in 'inner']: ReturnType<typeof f29<[X]>> };\ndeclare function f29<X>(value: X): { [K in 'inner']: ReturnType<typeof f30<[X]>> };\ndeclare function f30<X>(value: X): { [K in 'inner']: ReturnType<typeof f31<[X]>> };\ndeclare function f31<X>(value: X): { [K in 'inner']: ReturnType<typeof f32<[X]>> };\ndeclare function f32<X>(value: X): { [K in 'inner']: ReturnType<typeof f33<[X]>> };\ndeclare function f33<X>(value: X): { [K in 'inner']: ReturnType<typeof f34<[X]>> };\ndeclare function f34<X>(value: X): { [K in 'inner']: ReturnType<typeof f35<[X]>> };\ndeclare function f35<X>(value: X): { [K in 'inner']: ReturnType<typeof f36<[X]>> };\ndeclare function f36<X>(value: X): { [K in 'inner']: ReturnType<typeof f37<[X]>> };\ndeclare function f37<X>(value: X): { [K in 'inner']: ReturnType<typeof f38<[X]>> };\ndeclare function f38<X>(value: X): { [K in 'inner']: ReturnType<typeof f39<[X]>> };\ndeclare function f39<X>(value: X): { [K in 'inner']: ReturnType<typeof f40<[X]>> };\ndeclare function f40<X>(value: X): { [K in 'inner']: ReturnType<typeof f41<[X]>> };\ndeclare function f41<X>(value: X): { [K in 'inner']: ReturnType<typeof f42<[X]>> };\ndeclare function f42<X>(value: X): { [K in 'inner']: ReturnType<typeof f43<[X]>> };\ndeclare function f43<X>(value: X): { [K in 'inner']: ReturnType<typeof f44<[X]>> };\ndeclare function f44<X>(value: X): { [K in 'inner']: ReturnType<typeof f45<[X]>> };\ndeclare function f45<X>(value: X): { [K in 'inner']: ReturnType<typeof f46<[X]>> };\ndeclare function f46<X>(value: X): { [K in 'inner']: ReturnType<typeof f47<[X]>> };\ndeclare function f47<X>(value: X): { [K in 'inner']: ReturnType<typeof f48<[X]>> };\ndeclare function f48<X>(value: X): { [K in 'inner']: ReturnType<typeof f49<[X]>> };\ndeclare function f49<X>(value: X): { [K in 'inner']: ReturnType<typeof f50<[X]>> };\ndeclare function f50<X>(value: X): { [K in 'inner']: ReturnType<typeof f51<[X]>> };\ndeclare function f51<X>(value: X): { [K in 'inner']: ReturnType<typeof f52<[X]>> };\ndeclare function f52<X>(value: X): { [K in 'inner']: ReturnType<typeof f53<[X]>> };\ndeclare function f53<X>(value: X): { [K in 'inner']: ReturnType<typeof f54<[X]>> };\ndeclare function f54<X>(value: X): { [K in 'inner']: ReturnType<typeof f55<[X]>> };\ndeclare function f55<X>(value: X): { [K in 'inner']: ReturnType<typeof f56<[X]>> };\ndeclare function f56<X>(value: X): { [K in 'inner']: ReturnType<typeof f57<[X]>> };\ndeclare function f57<X>(value: X): { [K in 'inner']: ReturnType<typeof f58<[X]>> };\ndeclare function f58<X>(value: X): { [K in 'inner']: ReturnType<typeof f59<[X]>> };\ndeclare function f59<X>(value: X): { [K in 'inner']: ReturnType<typeof f60<[X]>> };\ndeclare function f60<X>(value: X): { [K in 'inner']: ReturnType<typeof f61<[X]>> };\ndeclare function f61<X>(value: X): { [K in 'inner']: ReturnType<typeof f62<[X]>> };\ndeclare function f62<X>(value: X): { [K in 'inner']: ReturnType<typeof f63<[X]>> };\ndeclare function f63<X>(value: X): { [K in 'inner']: ReturnType<typeof f64<[X]>> };\ndeclare function f64<X>(value: X): { [K in 'inner']: ReturnType<typeof f65<[X]>> };\ndeclare function f65<X>(value: X): { [K in 'inner']: ReturnType<typeof f66<[X]>> };\ndeclare function f66<X>(value: X): { [K in 'inner']: ReturnType<typeof f67<[X]>> };\ndeclare function f67<X>(value: X): { [K in 'inner']: ReturnType<typeof f68<[X]>> };\ndeclare function f68<X>(value: X): { [K in 'inner']: ReturnType<typeof f69<[X]>> };\ndeclare function f69<X>(value: X): { [K in 'inner']: ReturnType<typeof f70<[X]>> };\ndeclare function f70<X>(value: X): { [K in 'inner']: ReturnType<typeof f71<[X]>> };\ndeclare function f71<X>(value: X): { [K in 'inner']: ReturnType<typeof f72<[X]>> };\ndeclare function f72<X>(value: X): { [K in 'inner']: ReturnType<typeof f73<[X]>> };\ndeclare function f73<X>(value: X): { [K in 'inner']: ReturnType<typeof f74<[X]>> };\ndeclare function f74<X>(value: X): { [K in 'inner']: ReturnType<typeof f75<[X]>> };\ndeclare function f75<X>(value: X): { [K in 'inner']: ReturnType<typeof f76<[X]>> };\ndeclare function f76<X>(value: X): { [K in 'inner']: ReturnType<typeof f77<[X]>> };\ndeclare function f77<X>(value: X): { [K in 'inner']: ReturnType<typeof f78<[X]>> };\ndeclare function f78<X>(value: X): { [K in 'inner']: ReturnType<typeof f79<[X]>> };\ndeclare function f79<X>(value: X): { [K in 'inner']: ReturnType<typeof f80<[X]>> };\ndeclare function f80<X>(value: X): { [K in 'inner']: ReturnType<typeof f81<[X]>> };\ndeclare function f81<X>(value: X): { [K in 'inner']: ReturnType<typeof f82<[X]>> };\ndeclare function f82<X>(value: X): { [K in 'inner']: ReturnType<typeof f83<[X]>> };\ndeclare function f83<X>(value: X): { [K in 'inner']: ReturnType<typeof f84<[X]>> };\ndeclare function f84<X>(value: X): { [K in 'inner']: ReturnType<typeof f85<[X]>> };\ndeclare function f85<X>(value: X): { [K in 'inner']: ReturnType<typeof f86<[X]>> };\ndeclare function f86<X>(value: X): { [K in 'inner']: ReturnType<typeof f87<[X]>> };\ndeclare function f87<X>(value: X): { [K in 'inner']: ReturnType<typeof f88<[X]>> };\ndeclare function f88<X>(value: X): { [K in 'inner']: ReturnType<typeof f89<[X]>> };\ndeclare function f89<X>(value: X): { [K in 'inner']: ReturnType<typeof f90<[X]>> };\ndeclare function f90<X>(value: X): { [K in 'inner']: ReturnType<typeof f91<[X]>> };\ndeclare function f91<X>(value: X): { [K in 'inner']: ReturnType<typeof f92<[X]>> };\ndeclare function f92<X>(value: X): { [K in 'inner']: ReturnType<typeof f93<[X]>> };\ndeclare function f93<X>(value: X): { [K in 'inner']: ReturnType<typeof f94<[X]>> };\ndeclare function f94<X>(value: X): { [K in 'inner']: ReturnType<typeof f95<[X]>> };\ndeclare function f95<X>(value: X): { [K in 'inner']: ReturnType<typeof f96<[X]>> };\ndeclare function f96<X>(value: X): { [K in 'inner']: ReturnType<typeof f97<[X]>> };\ndeclare function f97<X>(value: X): { [K in 'inner']: ReturnType<typeof f98<[X]>> };\ndeclare function f98<X>(value: X): { [K in 'inner']: ReturnType<typeof f99<[X]>> };\ndeclare function f99<X>(value: X): { [K in 'inner']: ReturnType<typeof f100<[X]>> };\ndeclare function f100<X>(value: X): { [K in 'inner']: ReturnType<typeof f101<[X]>> };\ndeclare function f101<X>(value: X): { [K in 'inner']: ReturnType<typeof f102<[X]>> };\ndeclare function f102<X>(value: X): { [K in 'inner']: ReturnType<typeof f103<[X]>> };\ndeclare function f103<X>(value: X): { [K in 'inner']: ReturnType<typeof f104<[X]>> };\ndeclare function f104<X>(value: X): { [K in 'inner']: ReturnType<typeof f105<[X]>> };\ndeclare function f105<X>(value: X): { [K in 'inner']: ReturnType<typeof f106<[X]>> };\ndeclare function f106<X>(value: X): { [K in 'inner']: ReturnType<typeof f107<[X]>> };\ndeclare function f107<X>(value: X): { [K in 'inner']: ReturnType<typeof f108<[X]>> };\ndeclare function f108<X>(value: X): { [K in 'inner']: ReturnType<typeof f109<[X]>> };\ndeclare function f109<X>(value: X): { [K in 'inner']: ReturnType<typeof f110<[X]>> };\ndeclare function f110<X>(value: X): { [K in 'inner']: ReturnType<typeof f111<[X]>> };\ndeclare function f111<X>(value: X): { [K in 'inner']: ReturnType<typeof f112<[X]>> };\ndeclare function f112<X>(value: X): { [K in 'inner']: ReturnType<typeof f113<[X]>> };\ndeclare function f113<X>(value: X): { [K in 'inner']: ReturnType<typeof f114<[X]>> };\ndeclare function f114<X>(value: X): { [K in 'inner']: ReturnType<typeof f115<[X]>> };\ndeclare function f115<X>(value: X): { [K in 'inner']: ReturnType<typeof f116<[X]>> };\ndeclare function f116<X>(value: X): { [K in 'inner']: ReturnType<typeof f117<[X]>> };\ndeclare function f117<X>(value: X): { [K in 'inner']: ReturnType<typeof f118<[X]>> };\ndeclare function f118<X>(value: X): { [K in 'inner']: ReturnType<typeof f119<[X]>> };\ndeclare function f119<X>(value: X): { [K in 'inner']: ReturnType<typeof f120<[X]>> };\ndeclare function f120<X>(value: X): { [K in 'inner']: ReturnType<typeof f121<[X]>> };\ndeclare function f121<X>(value: X): { [K in 'inner']: ReturnType<typeof f122<[X]>> };\ndeclare function f122<X>(value: X): { [K in 'inner']: ReturnType<typeof f123<[X]>> };\ndeclare function f123<X>(value: X): { [K in 'inner']: ReturnType<typeof f124<[X]>> };\ndeclare function f124<X>(value: X): { [K in 'inner']: ReturnType<typeof f125<[X]>> };\ndeclare function f125<X>(value: X): { [K in 'inner']: ReturnType<typeof f126<[X]>> };\ndeclare function f126<X>(value: X): { [K in 'inner']: ReturnType<typeof f127<[X]>> };\ndeclare function f127<X>(value: X): { [K in 'inner']: ReturnType<typeof f128<[X]>> };\ndeclare function f128<X>(value: X): { [K in 'inner']: ReturnType<typeof f129<[X]>> };\ndeclare function f129<X>(value: X): { [K in 'inner']: ReturnType<typeof f130<[X]>> };\ndeclare function f130<X>(value: X): { [K in 'inner']: ReturnType<typeof f131<[X]>> };\ndeclare function f131<X>(value: X): { [K in 'inner']: ReturnType<typeof f132<[X]>> };\ndeclare function f132<X>(value: X): { [K in 'inner']: ReturnType<typeof f133<[X]>> };\ndeclare function f133<X>(value: X): { [K in 'inner']: ReturnType<typeof f134<[X]>> };\ndeclare function f134<X>(value: X): { [K in 'inner']: ReturnType<typeof f135<[X]>> };\ndeclare function f135<X>(value: X): { [K in 'inner']: ReturnType<typeof f136<[X]>> };\ndeclare function f136<X>(value: X): { [K in 'inner']: ReturnType<typeof f137<[X]>> };\ndeclare function f137<X>(value: X): { [K in 'inner']: ReturnType<typeof f138<[X]>> };\ndeclare function f138<X>(value: X): { [K in 'inner']: ReturnType<typeof f139<[X]>> };\ndeclare function f139<X>(value: X): { [K in 'inner']: ReturnType<typeof f140<[X]>> };\ndeclare function f140<X>(value: X): { [K in 'inner']: ReturnType<typeof f141<[X]>> };\ndeclare function f141<X>(value: X): { [K in 'inner']: ReturnType<typeof f142<[X]>> };\ndeclare function f142<X>(value: X): { [K in 'inner']: ReturnType<typeof f143<[X]>> };\ndeclare function f143<X>(value: X): { [K in 'inner']: ReturnType<typeof f144<[X]>> };\ndeclare function f144<X>(value: X): { [K in 'inner']: ReturnType<typeof f145<[X]>> };\ndeclare function f145<X>(value: X): { [K in 'inner']: ReturnType<typeof f146<[X]>> };\ndeclare function f146<X>(value: X): { [K in 'inner']: ReturnType<typeof f147<[X]>> };\ndeclare function f147<X>(value: X): { [K in 'inner']: ReturnType<typeof f148<[X]>> };\ndeclare function f148<X>(value: X): { [K in 'inner']: ReturnType<typeof f149<[X]>> };\ndeclare function f149<X>(value: X): { [K in 'inner']: ReturnType<typeof f150<[X]>> };\ndeclare function f150<X>(value: X): { [K in 'inner']: ReturnType<typeof f151<[X]>> };\ndeclare function f151<X>(value: X): { [K in 'inner']: ReturnType<typeof f152<[X]>> };\ndeclare function f152<X>(value: X): { [K in 'inner']: ReturnType<typeof f153<[X]>> };\ndeclare function f153<X>(value: X): { [K in 'inner']: ReturnType<typeof f154<[X]>> };\ndeclare function f154<X>(value: X): { [K in 'inner']: ReturnType<typeof f155<[X]>> };\ndeclare function f155<X>(value: X): { [K in 'inner']: ReturnType<typeof f156<[X]>> };\ndeclare function f156<X>(value: X): { [K in 'inner']: ReturnType<typeof f157<[X]>> };\ndeclare function f157<X>(value: X): { [K in 'inner']: ReturnType<typeof f158<[X]>> };\ndeclare function f158<X>(value: X): { [K in 'inner']: ReturnType<typeof f159<[X]>> };\ndeclare function f159<X>(value: X): { [K in 'inner']: ReturnType<typeof f0<[X]>> };\nfunction make<T>(value: T, label: string) {\n  return f0(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "stack overflow",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "A10",
+   "description": "endless, through 10 levels of arrays",
+   "expect": "ends",
+   "code": "declare function f<X>(value: X): { [K in 'inner']: ReturnType<typeof f<[X]>>[][][][][][][][][][] };\nfunction make<T>(value: T, label: string) {\n  return f(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "accept",
+    "bd0fe74d3": "accept"
+   }
+  },
+  {
+   "id": "A40",
+   "description": "endless, through 40 levels of arrays",
+   "expect": "ends",
+   "code": "declare function f<X>(value: X): { [K in 'inner']: ReturnType<typeof f<[X]>>[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][] };\nfunction make<T>(value: T, label: string) {\n  return f(value);\n}\nexport const made = make<void>(undefined, 'a');\n",
+   "diagnostics": [],
+   "outcomes": {
+    "v2.0.0": "stack overflow",
+    "83ae94a0b": "accept",
+    "502bc0524": "stack overflow",
+    "bd0fe74d3": "accept"
+   }
+  }
+ ]
+}

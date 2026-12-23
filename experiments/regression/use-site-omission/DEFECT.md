@@ -134,4 +134,4 @@ it.
 
 The report recommends option 1 for the PR, and records option 2 as future
 work that depends on #29131 and on the maintainers' view (report
-Section 14.3).
+Section 15.3).
