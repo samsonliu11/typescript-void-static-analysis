@@ -4,6 +4,11 @@ Versions of the report and its data. The tags `void-analysis-v1.0.0` to
 `void-analysis-v2.0.0` belong to the implementation in the author's fork of
 typescript-eslint, not to this repository.
 
+## After 1.1.0
+
+- README: the abstract, short reproduction steps, a BibTeX entry and a table of the
+  two kinds of versions. The report, its data and its scripts are those of 1.1.0.
+
 ## 1.1.0 (2026-12-23)
 
 Adds the corrections that the author made after the review. The results,
