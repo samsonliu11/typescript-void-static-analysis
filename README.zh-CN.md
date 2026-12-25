@@ -15,6 +15,7 @@
   <a href="#datasets">数据集</a> |
   <a href="#evaluation">实验评估</a> |
   <a href="#reproduction">复现</a> |
+  <a href="#downloads">下载</a> |
   <a href="#citation">引用</a>
 </p>
 
@@ -26,7 +27,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
-  <a href="https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.1.0"><img alt="Release: v1.1.0" src="https://img.shields.io/badge/Release-v1.1.0-blue"></a>
+  <a href="https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.2.0"><img alt="Release: v1.2.0" src="https://img.shields.io/badge/Release-v1.2.0-blue"></a>
   <a href="REPRODUCIBILITY.md"><img alt="Reproducibility: documented" src="https://img.shields.io/badge/Reproducibility-documented-blue"></a>
 </p>
 
@@ -73,7 +74,7 @@ create<void>(); //           已发布的规则：报告    类型感知规则�
 | 简体中文版 | [PDF](report/technical-report.zh-CN.pdf)（120 页）· [在线版](report/technical-report.zh-CN.md) |
 | 繁体中文版 | [PDF](report/technical-report.zh-TW.pdf)（122 页）· [在线版](report/technical-report.zh-TW.md) |
 | 范围 | 已发布的规则、提议、实现、对实现的评估及其尚存的缺陷 |
-| 发表状态 | 独立技术报告，未经同行评审；最近一次公开发布的版本为 [v1.1.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.1.0) |
+| 发表状态 | 独立技术报告，未经同行评审；发布版本为 [v1.2.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.2.0) |
 
 以英文版为准。两个中文版是完整译本，其章节、表格、插图和数值均与英文版相同。
 
@@ -210,7 +211,7 @@ v2.0.0 在评审用例上的七次失败中，六次是错误判定，第七次�
 
 这些数值不能与上文的时间比较；指令数包括加载该规则。时间在很大程度上取决于机器的负载：选择性上限较早在负载下的单次运行用时 6.7 s；若以 100 个方法代替字段，则为 10.0 s（在空闲的机器上为 2.7 s）。`bd0fe74d3` 能发现无效的 `void`，是因为它不查看字段；出于同样的原因，它会错误地报告有效的类。按成员上限以涵盖整个类的第二个上限避免了选择性上限的代价，但它漏掉无效的 `void`，漏掉 `fc90becff` 能够报告的某些含有超过 5,000 个类型的类，并且在许多成员具有同一类型时不限制时间。没有任何变体在每个方面都优于 `fc90becff`。在所检查的源代码中，没有任何类接近这些上限中的任何一个。按成员上限已作为 `cbd1deb0a` 公开；其余变体均未公开。
 
-在提交之前，又在 712 个程序上将按成员上限与 `fc90becff` 作了一次比较。它修正了 145 个漏报，并丢失九个报告，后者均出现在需要超过 5,000 个不同类型的类中。在真实代码中的 1,377 处用法上没有任何变化，因为其中没有一处触及有差异的代码。
+在提交之前，又在 712 个程序上将按成员上限与 `fc90becff` 作了一次比较。它修正了 145 个漏报，并丢失九个报告，后者均出现在需要超过 5,000 个不同类型的类中。在参考语义能够判定的 677 个程序上，两个构建版本都没有误报。在真实代码中的 1,377 处用法上没有任何变化，因为其中没有一处触及有差异的代码。
 
 <a id="requirements"></a>
 
@@ -493,6 +494,7 @@ python3 scripts/compare-results.py <recorded>/results/raw results/raw
 
 | 公开发布的版本 | 文件 |
 | --- | --- |
+| [v1.2.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.2.0)，三种语言 | 报告（PDF）：[英文版，120 页](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/technical-report.pdf)、[简体中文版，120 页](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/technical-report.zh-CN.pdf)、[繁体中文版，122 页](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/technical-report.zh-TW.pdf)；[含数据与脚本的归档（ZIP）](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/typescript-void-static-analysis-v1.2.0.zip)、[归档的校验和](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/typescript-void-static-analysis-v1.2.0.zip.sha256)、[归档内各文件的校验和](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/SHA256SUMS) |
 | [v1.1.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.1.0)，仅英文 | [报告（PDF，91 页）](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.1.0/technical-report.pdf)、[含数据与脚本的归档（ZIP）](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.1.0/typescript-void-static-analysis-v1.1.0.zip)、[校验和](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.1.0/SHA256SUMS) |
 
 报告的版本与实现的版本不同：报告正文中的 v1.0.0 至 v2.0.0 是该代码检查规则的版本。

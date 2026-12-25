@@ -15,6 +15,7 @@
   <a href="#datasets">Dataset</a> |
   <a href="#evaluation">Evaluation</a> |
   <a href="#reproduction">Reproduction</a> |
+  <a href="#downloads">Downloads</a> |
   <a href="#citation">Citation</a>
 </p>
 
@@ -26,7 +27,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
-  <a href="https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.1.0"><img alt="Release: v1.1.0" src="https://img.shields.io/badge/Release-v1.1.0-blue"></a>
+  <a href="https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.2.0"><img alt="Release: v1.2.0" src="https://img.shields.io/badge/Release-v1.2.0-blue"></a>
   <a href="REPRODUCIBILITY.md"><img alt="Reproducibility: documented" src="https://img.shields.io/badge/Reproducibility-documented-blue"></a>
 </p>
 
@@ -73,7 +74,7 @@ create<void>(); //           released rule: reported    type-aware rule: accepte
 | Simplified Chinese | [PDF](report/technical-report.zh-CN.pdf) (120 pages) · [online edition](report/technical-report.zh-CN.md) |
 | Traditional Chinese | [PDF](report/technical-report.zh-TW.pdf) (122 pages) · [online edition](report/technical-report.zh-TW.md) |
 | Scope | the released rule, the proposal, the implementation, its evaluation and its remaining defects |
-| Publication status | independent technical report, not peer reviewed; the latest published release is [v1.1.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.1.0) |
+| Publication status | independent technical report, not peer reviewed; released as [v1.2.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.2.0) |
 
 The English edition is authoritative. The Chinese editions are complete translations with the same sections, tables, figures and values.
 
@@ -210,7 +211,7 @@ Classes with many members show this ([Section 8.7.4](report/technical-report.md#
 
 The figures cannot be compared with the times above; the instructions include loading the rule. The time depends strongly on the load of the machine: earlier single runs of the selective limit under load had taken 6.7 s, and 10.0 s for 100 methods instead of fields (2.7 s on the idle machine). `bd0fe74d3` finds the invalid `void` because it does not look into fields; for the same reason it reports valid classes wrongly. The member limit avoids the cost of the selective limit by a second limit for the whole class, but it misses the invalid `void`, misses some classes with more than 5,000 types that `fc90becff` reports, and does not bound the time if many members have the same type. No variant is better than `fc90becff` in every respect. In the source code that was examined, no class comes near any of the limits. The member limit is published as `cbd1deb0a`; the other variants are not published.
 
-Before it was submitted, the member limit was compared with `fc90becff` once more, on 712 programs. It corrects 145 missed reports and loses nine, all in classes that need more than 5,000 different types. On the 1,377 uses in real code nothing changes, because none of them reaches the code that differs.
+Before it was submitted, the member limit was compared with `fc90becff` once more, on 712 programs. It corrects 145 missed reports and loses nine, all in classes that need more than 5,000 different types. Among the 677 programs that the reference semantics decides, neither build reports a valid use. On the 1,377 uses in real code nothing changes, because none of them reaches the code that differs.
 
 <a id="requirements"></a>
 
@@ -493,6 +494,7 @@ The baseline rule, the proposal and many of the ideas are the work of the typesc
 
 | Published release | Files |
 | --- | --- |
+| [v1.2.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.2.0), three languages | report (PDF): [English, 120 pages](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/technical-report.pdf), [Simplified Chinese, 120 pages](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/technical-report.zh-CN.pdf), [Traditional Chinese, 122 pages](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/technical-report.zh-TW.pdf); [archive with data and scripts (ZIP)](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/typescript-void-static-analysis-v1.2.0.zip), [checksum of the archive](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/typescript-void-static-analysis-v1.2.0.zip.sha256), [checksums of its files](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.2.0/SHA256SUMS) |
 | [v1.1.0](https://github.com/samsonliu11/typescript-void-static-analysis/releases/tag/v1.1.0), English only | [report (PDF, 91 pages)](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.1.0/technical-report.pdf), [archive with data and scripts (ZIP)](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.1.0/typescript-void-static-analysis-v1.1.0.zip), [checksums](https://github.com/samsonliu11/typescript-void-static-analysis/releases/download/v1.1.0/SHA256SUMS) |
 
 The versions of the report are not those of the implementation: v1.0.0 to v2.0.0 in the text of the report are versions of the lint rule.
