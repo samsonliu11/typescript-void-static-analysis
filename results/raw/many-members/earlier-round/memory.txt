@@ -1,0 +1,33 @@
+peak heap growth during the lint call, MB (median of 3, E once)
+| case | A | B | E | T | ET |
+| 51 fields | 1 | 5 | 5 | 5 | 5 |
+| 1000 fields | 15 | 60 | 63 | 63 | 63 |
+| 1000 fields, two refs each | 17 | 22 | 27 | 27 | 27 |
+| 1000 methods | 63 | 63 | 66 | 66 | 66 |
+| 1000 endless fields | 15 | 61 | 17 | 17 | 17 |
+| 100 fields, fan of 32 over 100 | 5 | 43 | 811 | 26 | 27 |
+| 300 fields, line of 300 | 13 | 41 | 263 | 47 | 48 |
+| ring of 160 | 41 | 41 | 66 | 32 | 32 |
+| 100 classes | 34 | 34 | 52 | 35 | 35 |
+heap kept afterwards, MB
+| case | A | B | E | T | ET |
+| 51 fields | 0 | 2 | 2 | 2 | 2 |
+| 1000 fields | 5 | 10 | 10 | 10 | 10 |
+| 1000 fields, two refs each | 6 | 12 | 13 | 13 | 13 |
+| 1000 methods | 12 | 12 | 12 | 12 | 12 |
+| 1000 endless fields | 5 | 10 | 6 | 6 | 6 |
+| 100 fields, fan of 32 over 100 | 1 | 13 | 516 | 9 | 9 |
+| 300 fields, line of 300 | 4 | 36 | 162 | 14 | 14 |
+| ring of 160 | 14 | 14 | 24 | 11 | 11 |
+| 100 classes | 11 | 11 | 17 | 11 | 11 |
+peak resident set of the whole process, MB
+| case | A | B | E | T | ET |
+| 51 fields | 202 | 203 | 204 | 204 | 202 |
+| 1000 fields | 230 | 261 | 268 | 265 | 262 |
+| 1000 fields, two refs each | 244 | 271 | 281 | 272 | 274 |
+| 1000 methods | 282 | 282 | 289 | 287 | 289 |
+| 1000 endless fields | 222 | 255 | 223 | 221 | 221 |
+| 100 fields, fan of 32 over 100 | 212 | 227 | 1210 | 216 | 215 |
+| 300 fields, line of 300 | 218 | 306 | 574 | 244 | 241 |
+| ring of 160 | 225 | 227 | 258 | 217 | 217 |
+| 100 classes | 219 | 220 | 241 | 221 | 221 |

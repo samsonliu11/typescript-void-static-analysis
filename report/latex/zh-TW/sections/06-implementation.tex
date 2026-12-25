@@ -1,0 +1,381 @@
+\section{實作}
+\label{sec:implementation}
+
+\subsection{架構}
+
+\label{sec:architecture}
+
+本小節描述 \pr{13433} 在受審查提交 \ms{v2.0.0}（\forkcommit{\shaVE}{7e62194e0}）處的程式碼；\autoref{sec:milestones}描述該程式碼在此前和此後的演變。
+相對於基線 \cBaseline{}，該拉取請求變更了 19 個檔案，增加 4,768 行，刪除 770 行（\file{evidence/github/raw/pr-13433.json}）。
+增加的行大多是測試：該規則的測試檔增加了 3,149 行變更。\autoref{tab:modules} 列出原始檔，\autoref{fig:architecture} 顯示它們之間的相依關係。
+在 \sha{fc90becff} 處，該拉取請求變更的仍是這 19 個檔案，增加 5,881 行，刪除 770 行。
+
+\begin{table}[htbp]
+\centering\small
+\caption{\pr{13433} 在 \ms{v2.0.0} 處的原始檔。行數為該檔案在 \sha{7e62194e0} 處的長度；路徑相對於 \file{packages/}。}
+\label{tab:modules}
+\begin{tabular}{@{}L{0.47}R{0.08}L{0.45}@{}}
+\toprule
+檔案 & 行數 & 作用\\
+\midrule
+\file{eslint-plugin/src/rules/no-invalid-void-type.ts} & 343 & 規則本身：選項、語法檢查、型別引數與預設值的分派\\
+\file{\dots/no-invalid-void-type-utils/createTypeArgumentChecker.ts} & 354 & 新增：選項、程式層級快取、型別參數上的搜尋、\code{allow}\\
+\file{\dots/no-invalid-void-type-utils/getTypeParameterUses.ts} & 603 & 新增：單個型別參數在其宣告中如何被使用\\
+\file{\dots/no-invalid-void-type-utils/index.ts} & 10 & 新增：匯出\\
+\file{eslint-plugin/src/util/getTypeParametersForTypeArguments.ts} & 240 & 由 \code{no-unnecessary-type-arguments} 移入並擴充\\
+\file{eslint-plugin/src/rules/no-unnecessary-type-arguments.ts} & & 改為匯入移出的輔助函式（變更 157 行）\\
+\file{type-utils/src/TypeOrValueSpecifier.ts} & & 增加 \code{symbolMatchesSpecifier}（30 行）\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{\figdir/fig02-proposed-architecture.pdf}
+\caption{\pr{13433} 在 \ms{v2.0.0} 處的模組，以及各模組向其他模組提供的內容。帶底色：該拉取請求新增；實線框：移動或擴充的上游程式碼；虛線框：TypeScript 編譯器 API。}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{TypeScript 編譯器 API}
+\label{sec:compiler-api}
+該分析只使用公開的編譯器 API。\autoref{tab:api} 列出解析宣告與型別的呼叫。檢查器依需要計算其結果並予以保留，因此對某個節點的首次呼叫可能會檢查整個函式主體，而後續呼叫的代價很低。
+
+\begin{table}[htbp]
+\centering\small
+\caption{該分析所呼叫的 TypeScript 型別檢查器函式。}
+\label{tab:api}
+\begin{tabular}{@{}L{0.36}L{0.64}@{}}
+\toprule
+函式 & 在該分析中的用途\\
+\midrule
+\code{getSymbolAtLocation} & 把接收方的名稱解析到其宣告\\
+\code{getResolvedSignature} & 選擇呼叫所對應的簽章，從而確定接收型別引數的宣告\\
+\code{getDeclaredTypeOfSymbol} & 給出表示型別參數的型別\\
+\code{getReturnTypeOfSignature} & 推論未寫出的回傳型別\\
+\code{getTypeAtLocation} & 給出運算式、參數或欄位的型別\\
+\code{getTypeArguments} & 給出型別參考的型別引數\\
+\code{isTypeAssignableTo} & 選擇 \code{void} 所進入的條件型別分支\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{接收型別參數。}
+\phantomsection
+
+\label{sec:arch-receivers}
+\code{getTypeParametersForTypeArguments(node, checker)} 回傳某個節點的型別引數所傳遞給的已宣告型別參數。
+在上游，它是 \code{no-unnecessary-type-arguments} 的私有函式，適用於型別參考、呼叫、\code{new} 和繼承子句。
+該拉取請求將其移至 \file{util}，供兩條規則共用，並擴充到實例化運算式（\code{make<string>}）、\code{typeof} 查詢、\code{import()} 型別以及由 JSDoc \code{@template} 標籤宣告的型別參數。
+對於呼叫，它使用解析所得簽章的宣告，這與上游函式的做法相同。
+缺陷 D2（\autoref{sec:d2}）和審查發現 RV1（\autoref{sec:review}）都位於這段共用程式碼中，因此影響兩條規則。
+兩者均已在審查之後修正（\autoref{sec:pr-causes}）。
+
+\subsection{演算法實作}
+
+\label{sec:arch-checker}
+\code{createTypeArgumentChecker(services, options)} 回傳一個具有兩個方法的物件。\code{acceptsTypeArgument(node, typeArguments)} 把 ESTree 的型別引數列表映射到對應的 TypeScript 節點，找出接收該引數的型別參數；
+若該參數接受 \code{void}，或 \code{allow} 符合接收型別引數的對象，則接受。\code{acceptsTypeParameterDefault(typeParameter)} 對宣告中帶 \code{void} 預設值的型別參數提出同樣的問題。
+若找不到接收型別參數（名稱無法解析，或型別引數多於宣告的型別參數），則接受該型別引數（\autoref{sec:unresolved}）。
+
+該檢查器擁有兩個快取，均按 \code{ts.Program} 保存在模組層級的 \code{WeakMap} 中（\autoref{sec:caches}）。
+映射 \code{uses} 為每個型別參數符號記錄 \code{getTypeParameterUses} 的結果，不取決於選項。
+映射 \code{acceptingVoid} 為每個型別參數記錄最終答案，並按選項鍵（\code{JSON.stringify([allow, allowAsThisParameter])}）分別保存，因為同一型別參數可能在一種組態下被允許，而在另一種組態下不被允許。
+
+搜尋本身見\autoref{lst:search}，對推論型別的搜尋見\autoref{lst:pr-queue}。\autoref{app:source} 包含兩者的原始碼摘錄。
+
+\subsection{與 typescript-eslint 的整合}
+
+\label{sec:arch-rule}
+該規則保留基線中針對 \code{TSVoidKeyword} 的監聽器及其語法測試~2 至~7（\autoref{sec:baseline-procedure}）。
+針對型別引數的測試~1 以及測試~6 中的呼叫情形，現在交由 \code{checkTypeArgument} 處理，後者以三種模式之一作出判定：
+\begin{enumerate}
+\item 若設定了 \code{allowInGenericTypeArguments: false} 或名稱列表，則完全按照基線的方式執行這一已棄用的選項。此時該規則不請求型別資訊，因此設定了該選項的組態保持其原有報告（R8）。
+\item 否則，若解析器提供了程式，則由 \code{TypeArgumentChecker} 判定（\autoref{sec:arch-checker}）。
+\item 若沒有程式，則不檢查型別引數和型別參數預設值。
+在 \ms{v1.3.0} 及更早版本中，該規則則要求型別資訊（\code{requiresTypeChecking: true}），並被移入 \code{strict-type-checked-only} 組態；\ms{v2.0.0} 將其移回 \code{strict}（\autoref{sec:milestones}）。
+\end{enumerate}
+該規則在呼叫 \code{getParserServices} 之前先讀取 \code{context.sourceCode.parserServices?.program}，因此在使用不提供服務的解析器時也能執行。
+被拒絕的型別引數以新訊息 \code{invalidVoidForTypeParameter}（設定了 \code{allowAsThisParameter} 時為 \code{\dots OrThisParam}）報告，該訊息列出能使 \code{void} 有效的用途。
+該拉取請求還依照 \issue{146} 和 \pr{5384} 的術語重新命名了三個訊息識別碼：\code{invalidVoidForGeneric} 改為 \code{invalidVoidForType}，另外兩個中的 \code{\dots OrGeneric} 改為 \code{\dots OrTypeArgument}。
+比對訊息識別碼的工具會受到這一變更的影響（\autoref{sec:limitations}）。
+
+\paragraph{\texorpdfstring{\code{allow}}{allow} 選項。} 該選項採用 \discussion{6017} 中共用的 \code{TypeOrValueSpecifier} 格式（O3），並在兩處進行檢查。
+若型別參數的\emph{所有者}（即宣告它的宣告）符合某個說明符，則該型別參數接受 \code{void}（\code{isAllowedTypeParameter}）。
+這使答案能夠沿傳遞邊傳播：對於 \code{interface Box<T> \{ value: T \}} 和 \code{type Alias<T> = Box<T>}，允許 \code{Box} 也會接受 \code{Alias<void>}。
+若\emph{接收方}符合，則同樣接受該型別引數；
+接收方是型別參考或繼承子句中的型別，或某個值的被呼叫者、標籤、JSX 元素或實例化運算式（\code{isAllowedReceiver}）。
+對接收方的比對既依據其型別，也依據其符號，包括匯入別名所指向的符號。
+為此，\code{type-utils} 增加了 \code{symbolMatchesSpecifier}；
+其原有的 \code{typeMatchesSpecifier} 只適用於型別。
+
+\paragraph{文件與測試。}
+
+該規則的文件（\file{docs/rules/no-invalid-void-type.mdx}，變更 183 行）描述了型別感知的判定、\code{allow} 選項以及 \code{allowInGenericTypeArguments} 的棄用。
+文件輸出快照和選項結構描述快照已相應更新。
+該規則的測試增至 311 個，\code{no-unnecessary-type-arguments} 的測試增至 73 個（\autoref{sec:ci-tests}）。
+一個包含使用 JSDoc 範本的 JavaScript 檔案的測試專案（\file{tests/fixtures/jsdoc-template}）用於檢驗在 JavaScript 中宣告的型別參數。
+其中四個測試在原生後端上被跳過（\autoref{sec:exp-backends}）。
+
+\subsection{實作變體}
+\label{sec:milestones}
+該實作的開發分為三個階段：拉取請求建立之前的五個里程碑版本、審查之後的七項修正，以及後續修訂；後續修訂中兩個是公開的，三個是本地實驗。
+
+\paragraph{版本號。}
+\phantomsection
+
+\label{sec:pr-versions}
+本報告區分三類版本號。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[實作標籤。] \ms{v1.0.0} 至 \ms{v2.0.0} 是作者的 typescript-eslint 衍生儲存庫中的標籤。
+\item[審查之後的狀態。] 這些狀態沒有標籤，以其提交引用：\forkcommit{\shaPost}{bd0fe74d3} 是最後一項修正，\forkcommit{\shaHead}{fc90becff} 推論欄位的型別，\forkcommit{\shaSubmitted}{cbd1deb0a} 是所提交的候選版本，也是最後一次檢視時該拉取請求的頭部提交。
+作者的筆記把其中第一個稱為里程碑「v2.1.0」，但並不存在這樣的標籤。
+\item[本報告的發布版本。] 版本 1.0.0（報告儲存庫的標籤 \code{v1.0.0}）只評估 \sha{7e62194e0}，版本 1.1.0 增加 \sha{bd0fe74d3}，當前版本 1.2.0 增加後續修訂。這些版本號與實作的版本號無關。
+\end{description}
+
+\subsubsection{審查之前的里程碑版本}
+\label{sec:milestones-before}
+
+該實作於 2026-12-19 以五個提交完成，每個提交在作者的衍生儲存庫中都有標籤 \code{void-analysis-v\emph{x.y.z}}（\autoref{tab:milestones}、\autoref{fig:timeline}b、\file{evidence/implementation/milestones.json}）。
+每個提交都以基線或前一個里程碑版本作為唯一的父提交。
+該拉取請求原樣包含這五個提交，其後是\autoref{tab:pr-commits} 中的提交。
+它在 GitHub 上的基底提交 \sha{923f34778} 是一個較晚的上游提交；
+在合併 \code{main} 之前（\autoref{sec:ci-newest}），頭部提交與上游的合併基底是基線 \cBaseline{}。
+這些標籤只存在於衍生儲存庫中：它們是作者的標記，而不是上游的發布版本。
+
+\begin{table}[htbp]
+\centering\small
+\caption{五個里程碑版本。
+時間為提交時間（UTC$-$6）；
+差異相對於前一個里程碑版本。
+最後四欄為正確性案例集在有型別資訊時的結果，以及 1,377 處真實程式碼出現中的誤報數（\FP）與漏報數（\FN）（\autoref{sec:suite-results}、\autoref{sec:realworld}）。}
+\label{tab:milestones}
+\begin{tabular}{@{}L{0.115}L{0.125}L{0.07}L{0.14}L{0.24}R{0.08}R{0.08}R{0.075}R{0.075}@{}}
+\toprule
+里程碑版本 & 提交 & 時間 & 差異 & 內容 & 案例集 \TP/\FP & 案例集 \FN & 真實程式碼 \FP & 真實程式碼 \FN\\
+\midrule
+基線 & \sha{05c212380} & & & 僅語法 & 13/11 & 27 & 0 & 58\\
+\ms{v1.0.0} & \sha{6833de1ca} & 11:25 & 16 個檔案，+1,619/$-$577 & 依據型別資訊判定型別引數與預設值；\code{allow}；要求型別檢查 & 34/14 & 5 & 40 & 0\\
+\ms{v1.1.0} & \sha{182411da3} & 11:50 & 12 個檔案，+1,124/$-$188 & 推論的回傳型別、條件型別、JSDoc 範本 & 37/11 & 2 & 40 & 0\\
+\ms{v1.2.0} & \sha{68d76d56d} & 12:30 & 11 個檔案，+1,244/$-$289 & 最後一個必要參數；\code{void[]} 和 \code{[void]}；\code{allow} 沿傳遞邊傳播 & 31/0 & 8 & 0 & 0\\
+\ms{v1.3.0} & \sha{686695f3f} & 13:48 & 3 個檔案，+402/$-$13 & 程式層級快取；延遲推論 & 31/0 & 8 & 0 & 0\\
+\ms{v2.0.0} & \sha{7e62194e0} & 13:58 & 13 個檔案，+1,014/$-$338 & 型別資訊可選；保留已棄用的選項 & 33/0 & 8 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\texorpdfstring{\ms{v1.0.0}}{v1.0.0}：依據型別資訊判定型別引數。}
+
+第一個里程碑版本以\autoref{sec:search}的搜尋取代對型別引數的語法測試，搜尋依據寫出的型別中找到的用途進行。
+它涵蓋型別參考、呼叫、\code{new}、繼承子句和型別參數預設值，並引入 \code{allow}（O1、O3）。
+它設定了 \code{requiresTypeChecking: true}，這使該規則從 \code{strict} 組態移至 \code{strict-type-checked-only}，並被加入 \code{disable-type-checked}。
+它把 \code{no-unnecessary-type-arguments} 的型別參數查找功能移至 \file{util}。
+此時已棄用的選項已從選項結構描述中移除，因此設定該選項的三個正確性案例無法執行（在\autoref{tab:correctness} 中為\emph{未執行}）。
+
+在正確性案例集上，召回率由 0.325 提高到 0.872：分類~B 的資料位置現在會被報告。
+精確率為 0.708。14 個誤報中的大多數，是該里程碑版本尚不能識別其有意義用途的案例：推論的回傳型別（A7）、參數（C1、C7 等）以及 \code{void} 陣列元素（分類~D）。
+
+\paragraph{\texorpdfstring{\ms{v1.1.0}}{v1.1.0}：推論型別、條件型別與 JSDoc 型別。}
+
+第二個里程碑版本增加了對推論回傳型別的走訪（\autoref{sec:uses-inferred}）、對 \code{void} 所進入的條件型別分支的選擇，以及由 JSDoc \code{@template} 標籤宣告的型別參數，並為後者提供了一個測試專案。
+它快取每個型別參數的用途，從而消除了 \ms{v1.0.0} 在共用宣告上的超二次代價（\autoref{sec:hub}）。
+召回率達到 0.949，精確率達到 0.771：B8 和 B9 的條件型別以及 JSDoc 案例 L1 現在會被報告，A7 的推論回傳型別則被接受。
+
+\paragraph{\texorpdfstring{\ms{v1.2.0}}{v1.2.0}：參數、陣列以及 \texorpdfstring{\code{allow}}{allow} 的傳播。}
+
+第三個里程碑版本增加了參數規則 R3（O8）：若型別參數被用作最後一個必要參數的型別，則 \code{void} 對其有意義。
+它在所有位置接受 \code{void[]} 和 \code{[void]}，與基線接受 \code{Array<void>} 一致（O7）；
+它還使 \code{allow} 既符合接收方，也符合型別參數的所有者，從而使被允許宣告的答案沿傳遞邊傳播。
+為此，\code{type-utils} 增加了 \code{symbolMatchesSpecifier}。
+
+案例集上的誤報由 11 個降為零，真實程式碼中 \code{IEvent} 上的 40 個誤報消失（\autoref{sec:realworld}）。
+召回率由 0.949 降至 0.795。
+參數規則還接受了 R 所拒絕的六個案例：TypeScript 不執行省略的三處直接呼叫（C4、C5 和 C19，缺陷 D3）、一個必要的元組其餘參數（C6，缺陷 D1）、一個型別為型別參數的其餘參數（C8，評判宣告這一方法的局限），以及直接呼叫處的一個回呼參數（H7）。
+加上 \ms{v1.0.0} 和 \ms{v1.1.0} 原已漏掉的 C15 和 H8（D2；C15 還涉及 D3），共構成八個漏報（\autoref{sec:false-negatives}）。
+
+\paragraph{\texorpdfstring{\ms{v1.3.0}}{v1.3.0}：依程式快取。}
+
+第四個里程碑版本不改變任何結果。
+它把兩個快取保存在以 \code{ts.Program} 為鍵的 \code{WeakMap} 中，使以同一程式檢查的所有檔案共用快取（\autoref{sec:caches}），並把回傳型別的推論推遲到寫出的型別不足以得出結論時才進行。
+在 \code{cross-file-forwarding} 上，冷檢查耗時為 86.1~ms，而 \ms{v1.2.0} 為 439.5~ms；
+在 \code{trailing-with-bodies} 上為 92.8~ms，而此前為 438.5~ms（\autoref{sec:exp-b}）。
+
+\paragraph{\texorpdfstring{\ms{v2.0.0}}{v2.0.0}：型別資訊可選。}
+
+最後一個里程碑版本是 \pr{13433} 接受審查時的頭部提交，它使型別資訊重新成為可選項。
+沒有程式時，不檢查型別引數和預設值，其他檢查均與基線相同。
+當已棄用的選項設為 \code{false} 或列表時，該規則的行為與基線相同。
+該規則回到 \code{strict} 組態，因此 \code{strict} 的使用者無論是否啟用型別資訊都會保留該規則。
+檢查器移入獨立模組 \file{createTypeArgumentChecker.ts}。
+設定已棄用選項的三個案例現在可以執行，並與 R8 一致，因此有型別資訊的案例集得到 33 個真陽性，且沒有無法執行的案例。
+
+\subsubsection{審查之後的修正}
+
+五個缺陷由審查者 hoanle0126 發現，修正由作者完成（\autoref{tab:pr-commits}）。
+這些修正於 2026-12-23 05:08:18~UTC 以快轉方式推送，因此受審查的提交仍在歷史中。
+從 \sha{7e62194e0} 到 \sha{bd0fe74d3}，共變更六個檔案，增加 917 行，刪除 72 行；
+增加的行中有 753 行是測試。
+最後一次檢視該拉取請求時，尚無審查者對這些修正作出回應（\autoref{sec:status}）。\autoref{tab:pr-commits} 還列出其後的提交。
+
+\begin{table}[htbp]
+\centering\small
+\caption{審查之後該拉取請求的提交。
+時間為 UTC$-$6。
+七項修正的資料來自 \file{evidence/implementation/post-review-commits.json}（完整變更見同目錄下的 \file{post-review.patch}），後續提交的資料來自 \file{evidence/github/raw/head-fc90becff-2026-12-23}。}
+\label{tab:pr-commits}
+\begin{tabular}{@{}L{0.13}L{0.14}L{0.09}L{0.64}@{}}
+\toprule
+提交 & 日期與時間 & 發現 & 變更\\
+\midrule
+\forkcommit{070a1c070462b47cf4b994e3442068d208214fa2}{070a1c070} & 12-20 12:29 & RV1 & 保留 \code{typeof import()} 查詢的型別引數\\
+\forkcommit{8df967bbfa70f92b02dba4f83b06714b7bf55592}{8df967bbf} & 12-20 12:29 & RV2 & 對帶建構函式的類別檢查 \code{new} 的型別引數\\
+\forkcommit{a792b998b675534f6b74e614ccd2857541653658}{a792b998b} & 12-20 12:29 & RV3 & 把以函式初始化的欄位視為方法\\
+\forkcommit{0b556e09979ae60a12e73883a2581c182a7d1900}{0b556e099} & 12-20 12:30 & RV4 & 在推論型別被使用的每個位置走訪該型別\\
+\forkcommit{83ae94a0b2eb8d5b4ece062a0e502606aa52e63f}{83ae94a0b} & 12-20 12:30 & RV5 & 第一次嘗試：對巢狀深度設上限\\
+\forkcommit{502bc05242d1c28b81391f14f55620294b7dbb06}{502bc0524} & 12-20 17:10 & RV5 & 第二次嘗試：限制型別數量，仍為遞迴\\
+\forkcommit{\shaPost}{bd0fe74d3} & 12-22 22:48 & RV5 & 相同的限制，以佇列代替遞迴\\
+\midrule
+\forkcommit{\shaMerge}{9fc768dfe} & 12-23 00:03 & -- & 合併 \code{main}（\sha{6a7b0eaaa}）；規則未變\\
+\forkcommit{\shaNewest}{e7d9df92c} & 12-23 01:12 & D3 & 僅文件：三個不能通過編譯的範例\\
+\forkcommit{\shaHead}{fc90becff} & 12-23 02:38 & RV3 & 推論已初始化欄位的型別\\
+\forkcommit{\shaSubmitted}{cbd1deb0a} & 12-25 02:00 & -- & 對每個成員分別計數，合計最多 5,000 個型別\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\phantomsection
+
+\label{sec:pr-causes}
+\autoref{tab:pr-causes} 概述這五個缺陷。檔案名相對於 \file{packages/eslint-plugin/src}，行號為 \sha{bd0fe74d3} 處的行號。
+
+{\small
+\begin{longtable}{@{}L{0.06}L{0.20}L{0.37}L{0.37}@{}}
+\caption{審查者報告的五個缺陷：根本原因與修正。}
+\label{tab:pr-causes}\\
+\toprule
+& 在 \ms{v2.0.0} 處的表現 & 根本原因 & 修正\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\emph{\autoref{tab:pr-causes}，續}}\\
+\toprule
+& 在 \ms{v2.0.0} 處的表現 & 根本原因 & 修正\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RV1 & \code{no-unnecessary-type-arguments} 從 \code{typeof import('./mod').make<string>} 中移除 \code{<string>}，從而改變了型別 & 針對型別查詢的保護條件只檢查型別引數的直接父節點。使用 \code{import()} 時，二者與 \code{TSTypeQuery} 之間隔著一個 \code{TSImportType} 節點。 & 該保護條件也涵蓋直接位於 \code{TSTypeQuery} 內的 \code{TSImportType}。
+不帶 \code{typeof} 的 \code{import('./mod').Box<string>} 仍會被報告（\file{rules/no-unnecessary-type-arguments.ts}，自第 122 行起）。\\
+RV2 & 若 \code{Box} 宣告了建構函式，則 \code{new Box<void>(undefined, 'a')} 不會被報告 & 解析所得簽章的宣告是建構函式，而建構函式沒有型別參數。僅當沒有宣告時才會回退到類別。 & 把建構函式視同缺少宣告，從而使用 \code{new} 所指名的類；對繼承的建構函式也是如此（\file{util/getTypeParametersForTypeArguments.ts}，第 108 行）。\\
+RV3 & 對含有欄位 \code{get = (): T => this.value} 的類別，\code{Getter<void>} 會被報告 & 僅透過型別標註讀取欄位；初始化運算式被跳過。 & 若沒有型別標註的欄位以箭頭函式或函式運算式初始化，則將其作為方法讀取（\file{getTypeParameterUses.ts}，第 184 至 206 行）。\\
+RV4 & \code{void} 是否被報告取決於成員的順序 & 已走訪集合保存的是型別。檢查器在 \code{T | null} 出現的各處使用同一個物件，因此該型別在第二個位置被跳過。 & 已走訪集合保存型別與位置的二元組（\file{getTypeParameterUses.ts}，第 340 至 370 行）。\\
+RV5 & \code{Maximum call stack size exceeded}；該檔案得不到任何檢查結果 & 遞迴型別在每一層產生新的型別物件，因此已走訪集合中從不出現重複，而走訪又是遞迴的。 & 以佇列代替遞迴，並對每個宣告最多展開 50 個型別（\file{getTypeParameterUses.ts}，第 340 至 490 行）。\\
+\end{longtable}
+}
+
+有兩點需要進一步說明。
+
+\paragraph{RV2 與 D2。} 本研究和審查者均發現了該缺陷（\autoref{sec:d2}）。
+作者的修正不同於本研究的原型。
+原型還變更了共用該查找功能的 \code{no-unnecessary-type-arguments}。
+作者的修正則透過顯式的保護條件保留該處的原有行為，因為決定型別引數的可能是建構函式的引數，而不是預設值。
+在 \code{no-invalid-void-type} 中，兩者對 97 個案例給出相同的結果。
+
+\paragraph{RV3 涵蓋的是一種語法形式。} 在 \sha{bd0fe74d3} 處，只有\emph{本身就是}箭頭函式或函式運算式的初始化運算式才計入。\sha{fc90becff} 取消了這一限制（\autoref{sec:field-types}）。
+
+\paragraph{RV5 的三種設計。}
+
+\sha{bd0fe74d3} 的設計是作者針對 RV5 的第三種設計。\autoref{tab:pr-designs} 在相同的程式上比較這三種設計。
+第一種依據審查者指出缺少深度上限的評論。
+它在每個程式上都能終止，但對巢狀僅三層的有限型別也會放棄，而且其結果取決於順序，這正是 RV4 所涉及的那類缺陷。
+改為統計型別數量而不是深度，可以消除這兩個問題，但由於走訪仍是遞迴的，堆疊仍會溢位。
+佇列消除了這一問題。
+
+\subsubsection{後續修訂與研究變體}
+\label{sec:later-revisions}
+本報告評估五個更晚的變體。其中兩個已公開，三個是本地實驗。本報告在給出其結果之處均予以說明。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[\forkcommit{\shaHead}{fc90becff}（公開，未經審查）。] 2026-12-23 至 2026-12-25 期間該拉取請求的頭部提交。
+它推論已初始化欄位的型別（\autoref{sec:field-types}），除此之外與 \sha{bd0fe74d3} 的規則相同。
+該提交於 2026-12-23 推送；
+持續整合在其上通過（\autoref{sec:ci-newest}）。
+\item[共用上限（本地，未公開）。] 在 \sha{fc90becff} 之上的一個提交，即作者本地儲存庫中的 \sha{6a02639a7}，取代了每個宣告 50 個型別的預算。
+它始終展開每個宣告的第一個型別，在針對一個型別參數的搜尋中，所有其餘型別則共用 1,000 個的上限。
+\item[選擇性上限（本地，未公開）。] 第二種設計 \sha{46521b69b} 允許每個宣告展開 100 個型別。
+其餘型別合計最多 1,000 個，並且僅當某個宣告的型別的巢狀深度不超過該宣告的第一個型別時才予以展開，因為無限展開的型別會產生巢狀層次越來越深的型別。
+達到上限時，搜尋結束。
+兩種限制均對類別的每個推論成員分別計數。沒有任何上限涵蓋整個類別，這一點對代價有影響（\autoref{sec:pr-tradeoff}）。
+\item[依成員上限（公開，未經審查）：所提交的候選版本。] 第三種設計 \forkcommit{\shaSubmitted}{cbd1deb0a} 保留 \sha{fc90becff} 每個宣告 50 個型別的上限，但對每個推論成員分別計數。
+第二個上限涵蓋整個類別：對所有成員合計，搜尋最多展開 5,000 個不同的型別。達到上限時，搜尋結束，並接受 \code{void}。
+該提交於 2026-12-25 推送，是最後一次檢視時該拉取請求的頭部提交；
+持續整合在其上通過（\autoref{sec:ci-newest}）。
+各項實驗使用的是最初的實驗性提交 \sha{a30589dd9}。兩個提交具有相同的父提交和相同的原始碼樹 \code{8bfe3db74}，因此所有檔案完全相同；
+僅提交說明和日期不同（\file{evidence/implementation/submitted-candidate.json}）。
+因此，以建置版本 \code{fc90becff-member} 的名義為 \sha{a30589dd9} 記錄的結果也適用於 \sha{cbd1deb0a}。
+\item[選擇性依成員上限（本地，未公開）。] 即帶有選擇性上限之例外的依成員上限，\sha{3b4194e56}：巢狀深度不超過其宣告的第一個型別的型別，在超出 50 個之後仍予以展開，直至合計 5,000 個。對於巢狀層次更深的型別，它們仍計入 50 個的上限。
+\end{description}
+依成員上限已提交到該拉取請求。另外三種上限是實驗，作為供研究之用的備選方案予以保留。它們不屬於該拉取請求，也未向其提出；該專案的持續整合沒有在其上執行。
+其原始碼也未隨本報告公開，因此本報告描述這些上限並給出所記錄的結果，但這些結果無法從本儲存庫重現（\autoref{sec:threats-reproducibility}）。
+\autoref{tab:status-kinds} 區分已公開的內容、僅作過嘗試的內容和僅為設想的內容。
+
+\begin{table}[htbp]
+\centering\small
+\caption{本報告中各版本、變體和設想的狀態。其中沒有任何一項已被該專案接受或合併。}
+\label{tab:status-kinds}
+\begin{tabular}{@{}L{0.22}L{0.40}L{0.38}@{}}
+\toprule
+狀態 & 對象 & 原始碼所在\\
+\midrule
+已公開，經過審查 & \ms{v1.0.0} 至 \ms{v2.0.0} & \pr{13433}\\
+已公開，未經審查 & \sha{bd0fe74d3}、\sha{e7d9df92c}、\sha{fc90becff}、\sha{cbd1deb0a}（依成員上限） & \pr{13433}\\
+原型 & 對 D1 至 D3 的修正（\autoref{sec:false-negatives}） & 本儲存庫中的修補檔；不在該拉取請求中\\
+參照建置版本 & 上限由 50 改為 5,000 的 \sha{fc90becff}（\autoref{sec:many-members}） & 本儲存庫中的修補檔；並非提議\\
+未公開的變體 & 共用上限、選擇性上限和選擇性依成員上限 & 未公開；僅有結果\\
+被否決的設計 & 十種設計（\autoref{tab:rejected-designs}） & 未公開；僅有結果\\
+設想 & 按強連通分量搜尋、類別運算式以及\autoref{sec:future}的其他條目 & 無：未實作，也未測量\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{工程考慮}
+
+\label{sec:performance}
+
+程式碼檢查規則在每次檢查時作用於每個檔案，在編輯器中往往每次按鍵都會執行。除\autoref{sec:caches}所述的快取外，該實作還有四個方面影響其代價。 
+
+\paragraph{延遲推論。}
+
+\phantomsection
+
+\label{sec:deferred}
+\ms{v1.1.0} 一遇到未寫出回傳型別的簽章，就走訪推論的回傳型別。
+若寫出的型別已表明該型別參數有意義，則這一推論是多餘的。\ms{v1.3.0} 將此類簽章排入佇列，僅當所有宣告中寫出的型別均不足以得出結論時，才推論其回傳型別。\code{trailing-with-bodies} 包含 300 個有函式主體且回傳型別為推論所得的泛型函式，其型別參數是最後一個必要參數的型別，並以 \code{void} 呼叫；
+在該情境中，\ms{v1.3.0} 的冷檢查耗時為 92.8~ms，而 \ms{v1.2.0} 為 438.5~ms（不啟用該規則時為 56.0~ms），檢查期間的記憶體配置量由 57.0~MB 降至 22.8~MB。
+
+D3 的原型修正（\autoref{sec:d3}）抵消了這一收益的一部分。
+它不再把函式自身型別參數的參數用途視為在該函式的直接呼叫處有意義，因此對這些呼叫而言，寫出的型別不足以得出結論，函式主體會再次被推論：\code{v2.0.0-allfixes} 在 \code{trailing-with-bodies} 上耗時 449.2~ms，配置 57.4~MB，保留 3.1~MB，而 \ms{v2.0.0} 分別為 95.7~ms、22.8~MB 和 1.0~MB。
+任何改變這一判定的 D3 修正都應考慮這種延遲，例如分別記錄參數用途和推論結果。
+
+\paragraph{惰性查找。}
+
+有兩項措施避免了對檢查器的呼叫。
+僅當宣告內部的型別引數包含所分析的型別參數時，才查找該型別引數的接收型別參數（\code{visitTypeArguments}）。
+此外，搜尋在第一個接受節點處停止，因此具有有意義用途的型別參數無需查找它被傳遞給什麼。
+這兩項措施均未單獨測量。
+
+\paragraph{對共用樞紐的重複探索。}
+
+\phantomsection
+
+\label{sec:hub}
+搜尋僅沿通向接受節點的路徑快取肯定答案（\autoref{sec:search}）。
+成功的搜尋已到達但並不需要的節點不會被快取，下一次搜尋可能再次到達它們。\file{experiments/benchmarks/scaling.mts} 的樞紐圖族展示了這一點：$n$ 個別名 $S_i$ 各自把其型別參數傳遞給一個帶有 $n$ 個死端的共用樞紐 $H$，以及一條通向回傳型別的、私有的兩步路徑。
+從每個 $S_i$ 出發的廣度優先搜尋都會先走訪這些死端，再走訪私有路徑。 
+
+\autoref{sec:exp-f}給出測量結果。若搜尋為其已得出結論的每個節點快取答案，或採用\autoref{sec:complexity}中按連通分量進行的搜尋，則冷檢查也將是線性的。
+
+\paragraph{隨程式釋放。}
+\phantomsection
+
+\label{sec:gc}
+以程式為鍵的快取不得使該程式一直存活。\code{WeakMap} 對鍵持弱參考，但對值並非如此：若某個值參考了其鍵，則該項目將永遠不會被釋放。
+快取中保存著屬於程式檢查器的 \code{ts.Symbol}，因此有必要檢驗其中沒有任何內容以會產生影響的方式強參考該程式。\file{experiments/scripts/memory-release.mts} 為每個建置版本依次建立十個程式，用每個程式檢查一個情境，丟棄所有程式，並透過 \code{FinalizationRegistry} 記錄哪些程式已被回收；
+它還在完整垃圾回收之後測量堆積的大小。ESLint 會保留對最後檢查的檔案的參考，因此該指令稿在最終計數之前再檢查一個不使用程式的檔案（「排清」）。\autoref{sec:gc-results}給出結果。

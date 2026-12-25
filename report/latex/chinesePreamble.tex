@@ -1,0 +1,12 @@
+% chinesePreamble.tex
+% The template preamble loads hyperref and graphicx with the option pdftex.
+% XeLaTeX needs other drivers, so the Chinese editions load both packages first
+% and record the option as given; LaTeX then skips them in the preamble, which
+% is used unchanged.
+\usepackage[colorlinks]{hyperref}
+\usepackage{graphicx}
+\makeatletter
+\@namedef{opt@hyperref.sty}{pdftex,colorlinks}
+\@namedef{opt@graphicx.sty}{pdftex}
+\makeatother
+\input{./latexGoodPractices/preamble}

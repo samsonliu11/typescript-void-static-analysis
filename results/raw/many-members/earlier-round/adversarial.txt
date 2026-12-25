@@ -1,0 +1,70 @@
+reports (right answer in the second column)
+| case | right | A | B | D | E | P | R | M | H | HT | T | ET |
+| 1 endless field | ? | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
+| 1 endless field without T | ? | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
+| 1 endless field, 50 finite | ? | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
+| 1 endless field and a valid field | 0 | **1** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| endless and valid in one field | 0 | **1** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 100 endless fields | ? | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| 1000 endless fields | ? | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| 100 endless methods | ? | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 100 fields on a ring of 40 | ? | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| 100 fields, doubling chain of 40 | ? | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| 100 fields, line of 100 | 1 | 1 | **0** | **0** | 1 | 1 | 1 | 1 | 1 | **0** | **0** | **0** |
+| 300 fields, line of 300 | 1 | 1 | **0** | **0** | 1 | 1 | 1 | 1 | 1 | **0** | **0** | **0** |
+| 20 fields, fan of 32 over 50 | 1 | 1 | **0** | **0** | 1 | 1 | **0** | 1 | 1 | **0** | **0** | **0** |
+| 100 fields, fan of 32 over 100 | 1 | 1 | **0** | **0** | 1 | 1 | **0** | 1 | 1 | **0** | **0** | **0** |
+| 100 methods, fan of 32 over 100 | 1 | **0** | **0** | **0** | 1 | 1 | **0** | 1 | 1 | **0** | **0** | **0** |
+| recursive interface in 60 fields | 1 | 1 | **0** | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| recursive interface, valid use | 0 | **1** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 60 fields that hold `this` | 1 | 1 | **0** | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| class that makes itself, 60 fields | 1 | 1 | **0** | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| growing argument, Store<T[]> | 0 | **1** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| fields that refer to each other in functions | ? | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+median ms
+| case | right | A | B | D | E | P | R | M | H | HT | T | ET |
+| 1 endless field | ? | 21 | 92 | 276 | 45 | 43 | 28 | 121 | 159 | 23 | 291 | 351 |
+| 1 endless field without T | ? | 22 | 110 | 251 | 12 | 11 | 18 | 20 | 26 | 18 | 47 | 71 |
+| 1 endless field, 50 finite | ? | 26 | 314 | 312 | 35 | 37 | 62 | 98 | 120 | 76 | 167 | 148 |
+| 1 endless field and a valid field | 0 | 17 | 64 | 132 | 6 | 6 | 12 | 14 | 28 | 19 | 16 | 14 |
+| endless and valid in one field | 0 | 6 | 43 | 29 | 9 | 12 | 17 | 28 | 23 | 18 | 39 | 44 |
+| 100 endless fields | ? | 63 | 360 | 284 | 14 | 13 | 29 | 36 | 327 | 286 | 74 | 96 |
+| 1000 endless fields | ? | 172 | 1047 | 1291 | 51 | 53 | 115 | 137 | 4240 | 496 | 228 | 245 |
+| 100 endless methods | ? | 222 | 137 | 219 | 16 | 16 | 33 | 40 | 75 | 70 | 65 | 104 |
+| 100 fields on a ring of 40 | ? | 45 | 334 | 242 | 90 | 68 | 151 | 165 | 33247 | 1336 | 325 | 346 |
+| 100 fields, doubling chain of 40 | ? | 58 | 470 | 359 | 49 | 83 | 229 | 263 | 19144 | 1303 | 832 | 1187 |
+| 100 fields, line of 100 | 1 | 52 | 590 | 322 | 323 | 320 | 647 | 1003 | 536 | 1287 | 925 | 901 |
+| 300 fields, line of 300 | 1 | 103 | 1758 | 660 | 2284 | 2244 | 5788 | 22687 | 3306 | 1971 | 1613 | 1571 |
+| 20 fields, fan of 32 over 50 | 1 | 24 | 190 | 132 | 508 | 554 | 246 | 5679 | 759 | 852 | 453 | 646 |
+| 100 fields, fan of 32 over 100 | 1 | 38 | 380 | 423 | 6735 | 6656 | 302 | 28152 | 5582 | 697 | 593 | 557 |
+| 100 methods, fan of 32 over 100 | 1 | 637 | 340 | 343 | 10031 | 10743 | 366 | 7900 | 4624 | 268 | 1577 | 1258 |
+| recursive interface in 60 fields | 1 | 21 | 57 | 44 | 46 | 47 | 66 | 25 | 24 | 58 | 170 | 161 |
+| recursive interface, valid use | 0 | 26 | 59 | 63 | 34 | 41 | 60 | 24 | 21 | 53 | 131 | 128 |
+| 60 fields that hold `this` | 1 | 19 | 43 | 46 | 26 | 22 | 34 | 18 | 15 | 47 | 91 | 84 |
+| class that makes itself, 60 fields | 1 | 25 | 68 | 58 | 36 | 41 | 56 | 25 | 22 | 55 | 117 | 103 |
+| growing argument, Store<T[]> | 0 | 8 | 18 | 7 | 16 | 16 | 14 | 12 | 10 | 9 | 37 | 72 |
+| fields that refer to each other in functions | ? | 5 | 14 | 5 | 8 | 7 | 5 | 5 | 3 | 6 | 8 | 20 |
+peak heap growth, MB
+| case | right | A | B | D | E | P | R | M | H | HT | T | ET |
+| 1 endless field | ? | 0 | 2 | 5 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 1 |
+| 1 endless field without T | ? | 0 | 1 | 4 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 1 endless field, 50 finite | ? | 1 | 4 | 7 | 5 | 5 | 4 | 5 | 5 | 4 | 5 | 5 |
+| 1 endless field and a valid field | 0 | 0 | 1 | 4 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| endless and valid in one field | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 100 endless fields | ? | 2 | 7 | 10 | 2 | 2 | 2 | 2 | 24 | 24 | 2 | 2 |
+| 1000 endless fields | ? | 15 | 57 | 60 | 16 | 16 | 15 | 16 | 129 | 37 | 16 | 16 |
+| 100 endless methods | ? | 7 | 7 | 10 | 3 | 3 | 2 | 3 | 3 | 2 | 3 | 3 |
+| 100 fields on a ring of 40 | ? | 2 | 16 | 13 | 19 | 12 | 12 | 12 | 298 | 21 | 12 | 12 |
+| 100 fields, doubling chain of 40 | ? | 3 | 23 | 18 | 13 | 18 | 18 | 18 | 403 | 22 | 18 | 34 |
+| 100 fields, line of 100 | 1 | 4 | 39 | 17 | 22 | 21 | 65 | 70 | 71 | 25 | 26 | 26 |
+| 300 fields, line of 300 | 1 | 12 | 119 | 46 | 164 | 314 | 444 | 330 | 468 | 43 | 43 | 44 |
+| 20 fields, fan of 32 over 50 | 1 | 2 | 18 | 9 | 144 | 144 | 17 | 140 | 144 | 18 | 19 | 20 |
+| 100 fields, fan of 32 over 100 | 1 | 4 | 38 | 17 | 635 | 632 | 35 | 772 | 760 | 23 | 24 | 25 |
+| 100 methods, fan of 32 over 100 | 1 | 42 | 39 | 18 | 762 | 762 | 35 | 655 | 760 | 24 | 25 | 25 |
+| recursive interface in 60 fields | 1 | 1 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 5 | 5 |
+| recursive interface, valid use | 0 | 1 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 5 |
+| 60 fields that hold `this` | 1 | 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+| class that makes itself, 60 fields | 1 | 1 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 5 |
+| growing argument, Store<T[]> | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| fields that refer to each other in functions | ? | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+tsc errors: {}

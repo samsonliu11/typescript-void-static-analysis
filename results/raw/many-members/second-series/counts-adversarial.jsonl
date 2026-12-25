@@ -1,0 +1,42 @@
+{"group":"adversarial","case":"1000 endless fields","right":"?","build":"A","reports":1,"types":1,"instantiations":0}
+{"group":"adversarial","case":"1000 endless fields","right":"?","build":"B","reports":0,"types":4136,"instantiations":2187}
+{"group":"adversarial","case":"1000 endless fields","right":"?","build":"D","reports":0,"types":6038,"instantiations":5040}
+{"group":"adversarial","case":"1000 endless fields","right":"?","build":"E","reports":0,"types":240,"instantiations":339}
+{"group":"adversarial","case":"1000 endless fields","right":"?","build":"T","reports":0,"types":140,"instantiations":189}
+{"group":"adversarial","case":"1000 endless fields","right":"?","build":"ET","reports":0,"types":140,"instantiations":189}
+{"group":"adversarial","case":"100 endless methods","right":"?","build":"A","reports":0,"types":536,"instantiations":387}
+{"group":"adversarial","case":"100 endless methods","right":"?","build":"B","reports":0,"types":536,"instantiations":387}
+{"group":"adversarial","case":"100 endless methods","right":"?","build":"D","reports":0,"types":2438,"instantiations":3240}
+{"group":"adversarial","case":"100 endless methods","right":"?","build":"E","reports":0,"types":240,"instantiations":339}
+{"group":"adversarial","case":"100 endless methods","right":"?","build":"T","reports":0,"types":140,"instantiations":189}
+{"group":"adversarial","case":"100 endless methods","right":"?","build":"ET","reports":0,"types":140,"instantiations":189}
+{"group":"adversarial","case":"100 fields, line of 100","right":1,"build":"A","reports":1,"types":1,"instantiations":0}
+{"group":"adversarial","case":"100 fields, line of 100","right":1,"build":"B","reports":0,"types":11801,"instantiations":17578}
+{"group":"adversarial","case":"100 fields, line of 100","right":1,"build":"D","reports":0,"types":3099,"instantiations":4476}
+{"group":"adversarial","case":"100 fields, line of 100","right":1,"build":"E","reports":1,"types":21701,"instantiations":32478}
+{"group":"adversarial","case":"100 fields, line of 100","right":1,"build":"T","reports":0,"types":6551,"instantiations":9978}
+{"group":"adversarial","case":"100 fields, line of 100","right":1,"build":"ET","reports":0,"types":6551,"instantiations":9978}
+{"group":"adversarial","case":"300 fields, line of 300","right":1,"build":"A","reports":1,"types":1,"instantiations":0}
+{"group":"adversarial","case":"300 fields, line of 300","right":1,"build":"B","reports":0,"types":35601,"instantiations":52978}
+{"group":"adversarial","case":"300 fields, line of 300","right":1,"build":"D","reports":0,"types":7495,"instantiations":10574}
+{"group":"adversarial","case":"300 fields, line of 300","right":1,"build":"E","reports":1,"types":185101,"instantiations":277478}
+{"group":"adversarial","case":"300 fields, line of 300","right":1,"build":"T","reports":0,"types":9719,"instantiations":15078}
+{"group":"adversarial","case":"300 fields, line of 300","right":1,"build":"ET","reports":0,"types":9719,"instantiations":15078}
+{"group":"adversarial","case":"20 fields, fan of 32 over 50","right":1,"build":"A","reports":1,"types":1,"instantiations":0}
+{"group":"adversarial","case":"20 fields, fan of 32 over 50","right":1,"build":"B","reports":0,"types":6116,"instantiations":8982}
+{"group":"adversarial","case":"20 fields, fan of 32 over 50","right":1,"build":"D","reports":0,"types":3036,"instantiations":3603}
+{"group":"adversarial","case":"20 fields, fan of 32 over 50","right":1,"build":"E","reports":1,"types":59676,"instantiations":90233}
+{"group":"adversarial","case":"20 fields, fan of 32 over 50","right":1,"build":"T","reports":0,"types":6684,"instantiations":9357}
+{"group":"adversarial","case":"20 fields, fan of 32 over 50","right":1,"build":"ET","reports":0,"types":6684,"instantiations":9357}
+{"group":"adversarial","case":"100 fields, fan of 32 over 100","right":1,"build":"A","reports":1,"types":1,"instantiations":0}
+{"group":"adversarial","case":"100 fields, fan of 32 over 100","right":1,"build":"B","reports":0,"types":12346,"instantiations":18052}
+{"group":"adversarial","case":"100 fields, fan of 32 over 100","right":1,"build":"D","reports":0,"types":4206,"instantiations":5163}
+{"group":"adversarial","case":"100 fields, fan of 32 over 100","right":1,"build":"E","reports":1,"types":615946,"instantiations":927003}
+{"group":"adversarial","case":"100 fields, fan of 32 over 100","right":1,"build":"T","reports":0,"types":7690,"instantiations":10706}
+{"group":"adversarial","case":"100 fields, fan of 32 over 100","right":1,"build":"ET","reports":0,"types":7690,"instantiations":10706}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","right":1,"build":"A","reports":0,"types":12346,"instantiations":18052}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","right":1,"build":"B","reports":0,"types":12346,"instantiations":18052}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","right":1,"build":"D","reports":0,"types":4206,"instantiations":5163}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","right":1,"build":"E","reports":1,"types":615946,"instantiations":927003}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","right":1,"build":"T","reports":0,"types":7690,"instantiations":10706}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","right":1,"build":"ET","reports":0,"types":7690,"instantiations":10706}

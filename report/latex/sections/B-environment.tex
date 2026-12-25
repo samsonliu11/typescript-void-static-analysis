@@ -1,0 +1,88 @@
+\section{Experimental Environment}
+\label{app:dependencies}
+
+\subsection{Software and Hardware}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Versions used for the experiments and the report. None of these
+packages is part of the repository.}
+\label{tab:versions}
+\begin{tabular}{@{}L{0.36}L{0.34}L{0.30}@{}}
+\toprule
+Software & Version & License\\
+\midrule
+macOS on Intel Core i9-9880H, 16~GB & 14.2.1 & --\\
+Node.js & 25.9.0 & MIT\\
+TypeScript (\code{@typescript/typescript6} 6.0.2) & 6.0.3, as the compiler reports & Apache-2.0\\
+tsgo (TypeScript native preview) & 7.1.0-dev.20261009.1 & Apache-2.0\\
+tsrs & 7.1.0-rc.1 & Apache-2.0\\
+ESLint & 10.16.0 & MIT\\
+\code{@typescript-eslint/parser} & 8.76.0 & MIT\\
+vitest & 5.1.0 & MIT\\
+Python & 3.12.9 & PSF\\
+TeX Live (pdfTeX 1.40.29) & 2026 & various\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The experiments use the packages installed in the typescript-eslint checkout
+according to its lock file at \sha{7e62194e0}. During the work on
+version 1.1.0 of the report the checkout moved to \sha{e7d9df92c}, with ESLint 10.17.0 and
+\code{@typescript-eslint/parser} 8.77.0. The files in
+\file{results/raw/post-review/budget}, \file{results/raw/subsequent-revisions} and
+\file{results/raw/many-members} and the validation reruns
+of versions 1.1.0 and 1.2.0 used those. The Python scripts use the
+standard library only.
+
+\subsection{Compiler Options}
+\label{app:configuration}
+
+The correctness suite and the benchmarks use in-memory files with
+\code{lib: ['lib.esnext.d.ts']}, \code{module: ESNext},
+\code{moduleResolution: Bundler}, \code{target: ESNext}, \code{strict: true},
+\code{skipLibCheck: true}, \code{noEmit: true} and \code{types: []}
+(\file{experiments/scripts/lib/harness.mts}). The cases with JavaScript
+files add \code{allowJs} and \code{checkJs}. The real-world corpora use the options that
+\file{experiments/scripts/realworld.mts} lists for each corpus.
+
+\subsection{Benchmark Configuration}
+
+\autoref{tab:experiments} gives the iterations per suite. The build order is
+shuffled with seed 12345 in every iteration. The eight configurations of
+experiment~K are defined as presets in \file{experiments/benchmarks/scaling.mts} and
+listed with their results in \autoref{tab:other-suites}.
+
+\subsection{Options of the Rule}
+
+\autoref{tab:options} compares the options at the baseline and at \ms{v2.0.0}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Options of \code{no-invalid-void-type}.}
+\label{tab:options}
+\begin{tabular}{@{}L{0.29}L{0.31}L{0.40}@{}}
+\toprule
+Option & Baseline & \ms{v2.0.0} (\pr{13433})\\
+\midrule
+\code{allowInGenericTypeArguments} & \code{true} (default), \code{false} or a list of names & deprecated; \code{true} is the default behavior, \code{false} and a list keep the syntactic check\\
+\code{allowAsThisParameter} & \code{false} (default) or \code{true}; \code{this: void} & the same, and a type parameter used as the type of a \code{this} parameter\\
+\code{allow} & -- & list of \code{TypeOrValueSpecifier} \cite{specifierDocs}, default empty\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[style=ts, caption={A flat configuration that enables the type-aware behavior of \ms{v2.0.0} and allows one library type. It cannot be used with a released version of typescript-eslint, because the pull request is not merged.}, label={lst:config}]
+export default tseslint.config(tseslint.configs.strictTypeChecked, {
+  languageOptions: { parserOptions: { projectService: true } },
+  rules: {
+    '@typescript-eslint/no-invalid-void-type': [
+      'error',
+      { allow: [{ from: 'package', package: 'some-library', name: 'Mutation' }] },
+    ],
+  },
+});
+\end{lstlisting}
+
+\subsection{Machine State}
+\input{\tabledir/machine-state}

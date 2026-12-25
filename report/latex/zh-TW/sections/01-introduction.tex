@@ -1,0 +1,94 @@
+\section{引言}
+\label{sec:introduction}
+
+\subsection{研究動機}
+\label{sec:motivation}
+
+TypeScript 的 \code{void} 型別表示不存在有意義的值。
+作為回傳型別時，它告訴呼叫端不要使用回傳結果；
+回傳 \code{void} 的函式型別則接受回傳任意值的函式 \cite{tsHandbookFunctions,tsFaq}。
+在其他大多數位置上，它屬於錯誤用法：型別為 \code{void} 的變數或屬性只能保存 \code{undefined}，而 \code{string | void} 把一個值與「沒有值」混在一起。typescript-eslint 的規則 \code{@typescript-eslint/no-invalid-void-type} \cite{ruleDocs} 會報告此類用法。
+該規則屬於 \code{strict} 組態。
+
+\subsection{問題陳述}
+\label{sec:problem-statement}
+
+該規則僅依據語法作出判定，這對型別引數而言是不夠的。
+型別引數是否有意義，取決於它被傳遞給怎樣的型別參數：\code{Promise<void>} 表示一個完成時不攜帶值的 Promise，而對於 \code{type Container<T> = \{ value: T \}}，\code{Container<void>} 則是一個什麼也不裝的容器。\code{Foo<void>} 的語法無法區分這兩種情況，因此該規則提供了一個全域開關 \code{allowInGenericTypeArguments} 和一個型別名稱列表。
+無論該選項如何設定，\code{f<void>()} 這樣的呼叫都會被報告（\issue{7227}）。2023 年 12 月，維護者建立了 \issue{8113}，提出三項變更：規則應使用型別資訊判定型別引數是否到達回傳型別；
+布林選項應予移除；
+新的 \code{allow} 選項應採用共用的 \code{TypeOrValueSpecifier} 格式。
+
+本報告描述該提議的一個實作（以拉取請求 \pr{13433} 提交）並對其進行評估。\textbf{在最後一次檢視時（2026-12-25 08:54:56~UTC），該拉取請求處於開啟狀態，正在審查，尚未合併。}已有一份審查意見，由該儲存庫的一位貢獻者（GitHub 關聯身分為 \emph{contributor}）提交，其中四條評論報告了五個潛在缺陷（\autoref{sec:review}）。
+作者已針對這些缺陷推送了修正，並將四個審查討論串標記為已解決，但尚無人對修正進行審查，GitHub 將該拉取請求標示為 \emph{review required}。
+專案的一名成員為其加入了 \emph{DO NOT MERGE} 和 \emph{breaking change} 標籤（\autoref{sec:status}）。
+尚無維護者核准該拉取請求。
+本報告不主張維護者接受該設計。
+
+\subsection{研究問題}
+\label{sec:rqs}
+本報告回答十個研究問題。\autoref{tab:rq-map} 列出了回答每個問題的實驗與章節。
+\begin{enumerate}[label=RQ\arabic*., leftmargin=3.2em]
+\item 原有規則如何工作？
+\item 為什麼語法層面的判定不足以處理型別引數？
+\item TypeScript 的哪些變化塑造了這一問題？
+\item 早期貢獻者報告了哪些問題，又提出了哪些方案？
+\item \issue{8113} 提出了哪些要求？
+\item 相對於上游基線，\pr{13433} 引入了什麼？
+\item 該分析如何作出判定，其漸近代價是多少？
+\item 哪些改進可以測量，幅度有多大？
+\item 該分析的時間與記憶體代價是多少？
+\item 它在哪些地方是錯誤或不完整的，可以如何修正？
+\end{enumerate}
+
+\subsection{貢獻}
+\label{sec:attribution}
+本報告有五項貢獻：
+\begin{enumerate}
+\item 由 \issue{8113}、其討論以及 TypeScript 的行為導出的 \code{void} 型別引數參考語意（\autoref{sec:reference}）；
+\item 一種型別感知分析的設計，它依據型別參數圖中的可達性作出判定，並對推論型別進行有界解析（\autoref{sec:approach}）；
+\item 在 typescript-eslint 中的一個實作（以 \pr{13433} 提交）及其修訂歷史（\autoref{sec:implementation}）；
+\item 對已發布的規則、每個里程碑版本以及後續修訂的評估，涵蓋 97 個人工建構案例、真實程式碼中的 1,377 處用法、對抗性程式以及十一項效能實驗（\autoref{sec:results}）；
+\item 誤差分析，包括本研究與拉取請求審查所發現缺陷的最小重現程式，也包括仍然存在的缺陷（\autoref{sec:errors}）。
+\end{enumerate}
+
+這項工作融合了多人的想法，因此本報告標明每一部分的來源（\autoref{tab:attribution}）。
+在本文中，\emph{該實作}與\emph{該拉取請求}指作者撰寫的 \pr{13433} 的程式碼。\emph{上游}指處於基線提交 \cBaseline{} 的 typescript-eslint 儲存庫。
+基於作者測量結果的陳述稱為\emph{觀察結果}。
+得到資料支援但未被證明的解釋稱為\emph{假設}。
+尚未實作的工作稱為\emph{未來工作}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{本報告所討論的想法與程式碼的來源。}
+\label{tab:attribution}
+\begin{tabular}{@{}L{0.25}L{0.75}@{}}
+\toprule
+來源 & 貢獻\\
+\midrule
+TypeScript & \code{void} 型別；
+末尾 \code{void} 引數的省略（\tspr{27522}，由 Jack Williams 實作，首次發布於 TypeScript~3.2）；
+條件型別（TypeScript~2.8）；
+該分析所呼叫的公開編譯器 API。\\
+上游 typescript-eslint & 基線規則（在 \pr{1847} 中作為 TSLint 規則 \code{invalid-void} \cite{tslintInvalidVoid} 的移植而建立，之後由後來的貢獻者擴充，\autoref{sec:history-rule}）；\code{TypeOrValueSpecifier}（\pr{4436}）；\code{no-unnecessary-type-arguments} 的型別參數查找功能，該拉取請求將其移入共用的輔助函式。\\
+議題作者與維護者 & \issue{8113} 的提議（JoshuaKGoldberg）：使用型別資訊、移除布林選項、增加 \code{allow} 選項。\code{this} 參數的情形（auvred）。
+「\code{void} 可以是回傳型別的一部分」（Josh-Cena）。TanStack Query 等程式庫中可省略的 \code{void} 參數（long-lazuli）。
+缺陷報告 \issue{6547}、\issue{7227}、\issue{3612}、\issue{4998} 等（\autoref{tab:issues}）。\\
+\pr{13433} 的審查者 & 五項發現 RV1 至 RV5 及其解釋與範例，以及關於缺少深度上限的提示（hoanle0126，\autoref{sec:review}）。\\
+本工作（作者） & \pr{13433} 的實作：型別參數用途分析、可安全處理環的搜尋、程式層級快取、舊選項的棄用路徑、測試與文件。
+對 RV1 至 RV5 的修正（\autoref{sec:pr-causes}）以及後續修訂（\autoref{sec:later-revisions}）。
+本報告的參考語意、實驗、三個缺陷 D1--D3 及其原型修正。\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+該實作是在作者的指導與審查下，使用 AI 輔助工具開發的。
+實驗和本報告同樣如此。
+本報告中的所有數字均來自\autoref{app:evidence} 所列的檔案。
+這些檔案由儲存庫中的指令稿產生，可以重新產生（\autoref{app:reproduction}）；本地實驗的結果除外，因為其原始碼未公開（\autoref{sec:threats-reproducibility}）。
+
+\subsection{報告結構}
+\label{sec:organization}
+\autoref{sec:background}介紹 \code{void}、型別參數和基線規則，並概述促成 \issue{8113} 的問題報告。\autoref{sec:related-work}討論相關工作。\autoref{sec:problem}定義問題以及用於評判各變體的參考語意。\autoref{sec:approach}介紹分析方法，\autoref{sec:implementation}介紹其實作與變體。\autoref{sec:methodology}描述實驗方法，\autoref{sec:results}給出結果，\autoref{sec:discussion}對結果進行解釋，\autoref{sec:errors}分析已知錯誤。
+第~\ref{sec:threats}~節和第~\ref{sec:limitations}~節說明效度威脅、局限性與未來工作，\autoref{sec:conclusion}為結論。
+附錄包括原始碼摘錄、實驗環境、資料集建置、重現說明、完整結果、最小重現程式、修訂歷史和證據清單。

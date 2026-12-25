@@ -1,0 +1,17 @@
+A second series of the author's, made on 2026-12-24 between 22:09 and 22:53 UTC on the same machine,
+after its restart and under heavy load, with other scripts than experiments/scripts/many-members.mts.
+Copied unchanged. The report cites it to show how far the results of two series agree.
+
+instructions-1.jsonl, instructions-2.jsonl   instructions of a process that lints once; build "none" only
+                                             creates the program and has to be subtracted
+memory-large-nursery.jsonl                   heap growth and largest resident set, semi-space of 512 MB
+shared-type-under-limit.jsonl                1 to 1,000 members that have the same type; instructions of the
+                                             whole process, nothing subtracted
+counts-scaling.jsonl, counts-adversarial.jsonl   reports, types and instantiations
+
+A   e7d9df92c, whose rule is that of bd0fe74d3
+B   fc90becff
+D   fc90becff-shared (shared limit)
+E   fc90becff-selective (selective limit)
+T   fc90becff-member (member limit, a30589dd9)
+ET  fc90becff-member-selective (selective member limit, 3b4194e56)

@@ -1,0 +1,94 @@
+\section{引言}
+\label{sec:introduction}
+
+\subsection{研究动机}
+\label{sec:motivation}
+
+TypeScript 的 \code{void} 类型表示不存在有意义的值。
+作为返回类型时，它告诉调用方不要使用返回结果；
+返回 \code{void} 的函数类型则接受返回任意值的函数 \cite{tsHandbookFunctions,tsFaq}。
+在其他大多数位置上，它属于错误用法：类型为 \code{void} 的变量或属性只能保存 \code{undefined}，而 \code{string | void} 把一个值与“没有值”混在一起。typescript-eslint 的规则 \code{@typescript-eslint/no-invalid-void-type} \cite{ruleDocs} 会报告此类用法。
+该规则属于 \code{strict} 配置。
+
+\subsection{问题陈述}
+\label{sec:problem-statement}
+
+该规则仅依据语法作出判定，这对类型实参而言是不够的。
+类型实参是否有意义，取决于它被传递给怎样的类型参数：\code{Promise<void>} 表示一个完成时不携带值的 Promise，而对于 \code{type Container<T> = \{ value: T \}}，\code{Container<void>} 则是一个什么也不装的容器。\code{Foo<void>} 的语法无法区分这两种情况，因此该规则提供了一个全局开关 \code{allowInGenericTypeArguments} 和一个类型名称列表。
+无论该选项如何设置，\code{f<void>()} 这样的调用都会被报告（\issue{7227}）。2023 年 12 月，维护者创建了 \issue{8113}，提出三项更改：规则应使用类型信息判定类型实参是否到达返回类型；
+布尔选项应予移除；
+新的 \code{allow} 选项应采用共享的 \code{TypeOrValueSpecifier} 格式。
+
+本报告描述该提议的一个实现（以拉取请求 \pr{13433} 提交）并对其进行评估。\textbf{在最后一次查看时（2026-12-25 08:54:56~UTC），该拉取请求处于开放状态，正在评审，尚未合并。}已有一份评审意见，由该仓库的一位贡献者（GitHub 关联身份为 \emph{contributor}）提交，其中四条评论报告了五个潜在缺陷（\autoref{sec:review}）。
+作者已针对这些缺陷推送了修正，并将四个评审讨论串标记为已解决，但尚无人对修正进行评审，GitHub 将该拉取请求标示为 \emph{review required}。
+项目的一名成员为其添加了 \emph{DO NOT MERGE} 和 \emph{breaking change} 标签（\autoref{sec:status}）。
+尚无维护者批准该拉取请求。
+本报告不主张维护者接受该设计。
+
+\subsection{研究问题}
+\label{sec:rqs}
+本报告回答十个研究问题。\autoref{tab:rq-map} 列出了回答每个问题的实验与章节。
+\begin{enumerate}[label=RQ\arabic*., leftmargin=3.2em]
+\item 原有规则如何工作？
+\item 为什么语法层面的判定不足以处理类型实参？
+\item TypeScript 的哪些变化塑造了这一问题？
+\item 早期贡献者报告了哪些问题，又提出了哪些方案？
+\item \issue{8113} 提出了哪些要求？
+\item 相对于上游基线，\pr{13433} 引入了什么？
+\item 该分析如何作出判定，其渐近代价是多少？
+\item 哪些改进可以测量，幅度有多大？
+\item 该分析的时间与内存代价是多少？
+\item 它在哪些地方是错误或不完整的，可以如何修正？
+\end{enumerate}
+
+\subsection{贡献}
+\label{sec:attribution}
+本报告有五项贡献：
+\begin{enumerate}
+\item 由 \issue{8113}、其讨论以及 TypeScript 的行为导出的 \code{void} 类型实参参考语义（\autoref{sec:reference}）；
+\item 一种类型感知分析的设计，它依据类型参数图中的可达性作出判定，并对推断类型进行有界解析（\autoref{sec:approach}）；
+\item 在 typescript-eslint 中的一个实现（以 \pr{13433} 提交）及其修订历史（\autoref{sec:implementation}）；
+\item 对已发布的规则、每个里程碑版本以及后续修订的评估，涵盖 97 个人工构造用例、真实代码中的 1,377 处用法、对抗性程序以及十一项性能实验（\autoref{sec:results}）；
+\item 误差分析，包括本研究与拉取请求评审所发现缺陷的最小复现程序，也包括仍然存在的缺陷（\autoref{sec:errors}）。
+\end{enumerate}
+
+这项工作融合了多人的想法，因此本报告标明每一部分的来源（\autoref{tab:attribution}）。
+在正文中，\emph{该实现}与\emph{该拉取请求}指作者编写的 \pr{13433} 的代码。\emph{上游}指处于基线提交 \cBaseline{} 的 typescript-eslint 仓库。
+基于作者测量结果的陈述称为\emph{观察结果}。
+得到数据支持但未被证明的解释称为\emph{假设}。
+尚未实现的工作称为\emph{未来工作}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{本报告所讨论的想法与代码的来源。}
+\label{tab:attribution}
+\begin{tabular}{@{}L{0.25}L{0.75}@{}}
+\toprule
+来源 & 贡献\\
+\midrule
+TypeScript & \code{void} 类型；
+末尾 \code{void} 实参的省略（\tspr{27522}，由 Jack Williams 实现，首次发布于 TypeScript~3.2）；
+条件类型（TypeScript~2.8）；
+该分析所调用的公开编译器 API。\\
+上游 typescript-eslint & 基线规则（在 \pr{1847} 中作为 TSLint 规则 \code{invalid-void} \cite{tslintInvalidVoid} 的移植而创建，之后由后来的贡献者扩展，\autoref{sec:history-rule}）；\code{TypeOrValueSpecifier}（\pr{4436}）；\code{no-unnecessary-type-arguments} 的类型参数查找功能，该拉取请求将其移入共享的辅助函数。\\
+议题作者与维护者 & \issue{8113} 的提议（JoshuaKGoldberg）：使用类型信息、移除布尔选项、增加 \code{allow} 选项。\code{this} 参数的情形（auvred）。
+“\code{void} 可以是返回类型的一部分”（Josh-Cena）。TanStack Query 等库中可省略的 \code{void} 参数（long-lazuli）。
+缺陷报告 \issue{6547}、\issue{7227}、\issue{3612}、\issue{4998} 等（\autoref{tab:issues}）。\\
+\pr{13433} 的评审者 & 五项发现 RV1 至 RV5 及其解释与示例，以及关于缺少深度上限的提示（hoanle0126，\autoref{sec:review}）。\\
+本工作（作者） & \pr{13433} 的实现：类型参数用途分析、可安全处理环的搜索、程序级缓存、旧选项的弃用路径、测试与文档。
+对 RV1 至 RV5 的修正（\autoref{sec:pr-causes}）以及后续修订（\autoref{sec:later-revisions}）。
+本报告的参考语义、实验、三个缺陷 D1--D3 及其原型修正。\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+该实现是在作者的指导与审查下，使用 AI 辅助工具开发的。
+实验和本报告同样如此。
+本报告中的所有数字均来自\autoref{app:evidence} 所列的文件。
+这些文件由仓库中的脚本生成，可以重新生成（\autoref{app:reproduction}）；本地实验的结果除外，因为其源代码未公开（\autoref{sec:threats-reproducibility}）。
+
+\subsection{报告结构}
+\label{sec:organization}
+\autoref{sec:background}介绍 \code{void}、类型参数和基线规则，并概述促成 \issue{8113} 的问题报告。\autoref{sec:related-work}讨论相关工作。\autoref{sec:problem}定义问题以及用于评判各变体的参考语义。\autoref{sec:approach}介绍分析方法，\autoref{sec:implementation}介绍其实现与变体。\autoref{sec:methodology}描述实验方法，\autoref{sec:results}给出结果，\autoref{sec:discussion}对结果进行解释，\autoref{sec:errors}分析已知错误。
+第~\ref{sec:threats}~节和第~\ref{sec:limitations}~节说明有效性威胁、局限性与未来工作，\autoref{sec:conclusion}为结论。
+附录包括源代码摘录、实验环境、数据集构建、复现说明、完整结果、最小复现程序、修订历史和证据清单。

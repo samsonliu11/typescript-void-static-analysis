@@ -1,0 +1,273 @@
+\section{实验方法}
+\label{sec:methodology}
+
+\subsection{研究问题}
+\label{sec:rq-map}
+\autoref{tab:rq-map} 把\autoref{sec:rqs}的研究问题与回答它们的章节和实验对应起来。RQ1 至 RQ6 依据原始资料回答，RQ7 通过算法分析回答，RQ8 至 RQ10 通过实验回答。
+
+\begin{table}[htbp]
+\centering\small
+\caption{各研究问题的回答位置。}
+\label{tab:rq-map}
+\begin{tabular}{@{}L{0.09}L{0.41}L{0.50}@{}}
+\toprule
+RQ & 主题 & 章节\\
+\midrule
+RQ1 & 原有实现 & \autoref{sec:baseline}\\
+RQ2 & 其不足的原因 & \autoref{sec:baseline-limits}, \autoref{sec:suite-results}\\
+RQ3 & TypeScript 的演变 & \autoref{sec:ts-types}, \autoref{sec:void-types}, \autoref{sec:generic-params}\\
+RQ4 & 早期贡献者的问题 & \autoref{sec:history-issues}\\
+RQ5 & \issue{8113} 的目标 & \autoref{sec:history-8113}, \autoref{tab:objectives}\\
+RQ6 & 引入的内容 & \autoref{sec:architecture}, \autoref{sec:milestones}\\
+RQ7 & 算法 & \autoref{sec:approach}\\
+RQ8 & 可测量的改进 & \autoref{sec:suite-results}, \autoref{sec:realworld}, \autoref{sec:adversarial}, \autoref{sec:variants-results}\\
+RQ9 & 代价 & \autoref{sec:experiments}, \autoref{sec:exp-memory}, \autoref{sec:computational-cost}\\
+RQ10 & 局限性 & \autoref{sec:errors}, \autoref{sec:limitations}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{实验环境}
+\label{sec:environment}
+所有实验均在同一台机器上运行，处理器为 Intel Core i9-9880H，内存为 16~GB，操作系统为 macOS~14.2.1，使用 Node.js~25.9.0、TypeScript~6.0.3 和 ESLint~10.16.0。\autoref{app:dependencies} 列出所有版本以及编译器的配置。
+截至受评审提交的实验于 2026-12-20 运行，针对 \sha{bd0fe74d3} 的实验于 2026-12-22 和 2026-12-23 运行，针对后续修订的实验于 2026-12-23 至 2026-12-25 运行。
+后两组实验部分使用了 ESLint~10.17.0 和 \code{@typescript-eslint/parser}~8.77.0，因为共用的检出目录在此期间已被更新。
+
+该机器同时承担其他工作。每组计时实验都记录了处理器状态和负载（\autoref{tab:machine-state}）；\autoref{sec:threats-internal}讨论其影响。
+
+\subsection{基线}
+\label{sec:subjects}
+
+所有比较的基线是上游提交 \cBaseline{} 处已发布的规则，该拉取请求即以此为起点。
+第二个基线是受评审版本 \ms{v2.0.0}，后续修订与之比较。
+本研究评估截至受评审提交的十一个构建版本，以及六个更晚的构建版本（\autoref{tab:variants}）。另有十种被否决的设计和一个参照构建版本，仅用于\autoref{sec:many-members}。
+每个构建版本都用 \code{git archive} 从 typescript-eslint 检出目录中经核实的提交提取，因此该检出目录及其分支和标签从未被修改（\file{experiments/scripts/build-variants.sh}）。
+只编译 \file{packages/eslint-plugin/src}，并用 \code{ts.transpileModule} 逐个文件进行，这与该软件包的 \code{isolatedModules} 构建方式一致。
+其依赖项（\code{@typescript-eslint/type-utils}、\code{utils}、\code{typescript}、\code{eslint}）解析到检出目录中已安装的软件包，即 \ms{v2.0.0} 所使用的软件包。
+各里程碑版本只向 \code{type-utils} \emph{增加}了函数 \code{symbolMatchesSpecifier}，因此较早的构建版本所调用的代码未发生变化（\autoref{sec:threats-internal}）。
+四个修正构建版本把\autoref{sec:false-negatives}的原型补丁应用于 \ms{v2.0.0}。
+计数构建版本在 \ms{v2.0.0} 上增加事件计数器，提供\autoref{sec:experiments}中的缓存统计数据，从不用于计时。
+另有三个构建版本用于单项实验：修正过程中的两个中间提交，以及 \sha{bd0fe74d3} 的一个计数构建版本。
+
+\begin{table}[htbp]
+\centering\small
+\caption{所研究的规则构建版本。所有里程碑提交都在作者的派生仓库中；\ms{v2.0.0} 是 \pr{13433} 接受评审时的头部提交。最后四个构建版本是采用其他上限的 \sha{fc90becff}。按成员上限已作为 \sha{cbd1deb0a} 公开。另外三个是本地实验，不属于该拉取请求，其源代码也未公开。}
+\label{tab:variants}
+\begin{tabular}{@{}L{0.20}L{0.20}L{0.60}@{}}
+\toprule
+构建版本 & 提交 & 内容\\
+\midrule
+基线 & \sha{05c212380} & 上游规则，仅语法\\
+\ms{v1.0.0} & \sha{6833de1ca} & 类型实参与默认值的类型感知判定；\code{allow}；要求类型检查\\
+\ms{v1.1.0} & \sha{182411da3} & 推断的返回类型、条件类型、元素、JSDoc\\
+\ms{v1.2.0} & \sha{68d76d56d} & 最后一个必需参数、\code{void[]}、\code{allow} 的传播\\
+\ms{v1.3.0} & \sha{686695f3f} & 程序级缓存、延迟推断\\
+\ms{v2.0.0} & \sha{7e62194e0} & 类型信息可选；保留已弃用的选项\\
+v2.0.0-counters & \sha{7e62194e0} + 补丁 & 带缓存事件计数器的 \ms{v2.0.0}（\file{regression/counters.patch}）\\
+v2.0.0-restfix & \sha{7e62194e0} + 补丁 & 对 D1 的修正（\autoref{sec:d1}）\\
+v2.0.0-ctorfix & \sha{7e62194e0} + 补丁 & 对 D2 的修正（\autoref{sec:d2}）\\
+v2.0.0-usesitefix & \sha{7e62194e0} + 补丁 & 对 D3 的修正（\autoref{sec:d3}）\\
+v2.0.0-allfixes & \sha{7e62194e0} + 补丁 & 三项修正的组合\\
+\midrule
+bd0fe74d3 & \sha{bd0fe74d3} & 含作者对 RV1 至 RV5 修正的 \ms{v2.0.0}\\
+83ae94a0b、502bc0524 & 同左 & 修正 RV5 的早期尝试（\autoref{tab:pr-designs}）\\
+bd0fe74d3-budget & \sha{bd0fe74d3} + 补丁 & 统计预算的使用情况（\file{regression/budget-counters.patch}）\\
+fc90becff & \sha{fc90becff} & 增加已初始化字段类型推断的 \sha{bd0fe74d3}（\autoref{sec:field-types}）\\
+fc90becff-shared & \sha{fc90becff} + 补丁 & 共享上限（\autoref{sec:later-revisions}）\\
+fc90becff-selective & \sha{fc90becff} + 补丁 & 选择性上限（\autoref{sec:later-revisions}）\\
+fc90becff-member & \sha{fc90becff} + 补丁 & 按成员上限，源代码与 \sha{cbd1deb0a} 相同（\autoref{sec:later-revisions}）\\
+fc90becff-member-selective & \sha{fc90becff} + 补丁 & 选择性按成员上限（\autoref{sec:later-revisions}）\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{数据集}
+\label{sec:datasets}
+评估使用人工构造用例集、真实代码、对抗性程序，以及用于性能实验的合成程序。\autoref{app:datasets} 描述其构建方式。
+
+\subsubsection{正确性用例集}
+
+\label{sec:suite}
+正确性用例集（\file{experiments/regression/correctness-cases.mts}）包含 11 个类别的 97 个用例（\autoref{tab:categories}；
+全部用例见\autoref{app:regression}）。
+每个用例是一个只含一项判定的小程序，并附有：R 在有类型信息时规定的报告数、其在 R 中的依据，以及针对参数规则的可选编译器见证程序。
+用例来自 \issue{8113} 的示例及其讨论、\autoref{tab:issues} 中的议题、基线与 \pr{13433} 的文档和测试，以及该分析的边界情形。
+四个用例\emph{有歧义}：R 无法判定它们，因此不计入统计。
+
+\begin{table}[htbp]
+\centering\small
+\caption{正确性用例集的类别。}
+\label{tab:categories}
+\begin{tabular}{@{}L{0.18}R{0.08}L{0.74}@{}}
+\toprule
+类别 & 用例数 & 内容\\
+\midrule
+A return & 14 & \code{T} 出现在返回类型中：写出的、推断的、条件的，以及库类型\\
+B data & 10 & \code{T} 仅出现在属性、索引签名、约束、\code{keyof} 中\\
+C parameter & 19 & 参数规则 R3：最后一个必需参数、可选参数、剩余参数、直接调用\\
+D element & 8 & \code{void} 的数组与元组，包括位于 \code{Promise} 内部的情形\\
+E union & 3 & 含 \code{void} 的联合类型（语法层面，R7）\\
+F default & 4 & \code{void} 类型参数默认值\\
+G forwarding & 10 & 继续传递 \code{T} 的别名、环、恒等别名\\
+H expression & 9 & 调用、\code{new}、实例化表达式、带标签的模板\\
+I syntactic & 6 & 类型实参以外的位置（R7）\\
+K options & 11 & \code{allow}、\code{allowAsThisParameter}、已弃用的选项（R8）\\
+L JSDoc & 3 & 使用 \code{@template} 的 JavaScript\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{真实代码语料}
+
+\label{sec:corpora}
+\file{experiments/scripts/realworld.mts} 用每个构建版本检查四个语料：
+\begin{itemize}
+\item \emph{sources}：typescript-eslint 检出目录中每个软件包的 \file{src} 文件，每个软件包一个程序；4 处出现；
+\item \emph{libs}：TypeScript 的 \file{lib.*.d.ts} 文件和 \code{@types/node}，共用一个程序；346 处出现；
+\item \emph{packages}：11 个已安装软件包的声明文件，每个软件包一个程序；1,027 处出现，其中最多的是 \code{nx}（203 处）、\code{vitest}（179 处）和 \code{typescript}（171 处）；
+\item \emph{tests}：该规则在基线和 \ms{v2.0.0} 处的测试文件中的每个代码片段及其选项，分为有类型信息和无类型信息两种（574 个单元）。
+\end{itemize}
+前三个语料在 223 个文件中共有 1,377 处出现（1,371 个类型实参和 6 个默认值；\file{results/processed/realworld-occurrences.csv}）。tests 语料自身没有基准真值，用于列出各构建版本之间的差异（\autoref{sec:tests-corpus}）。
+
+\subsubsection{对抗性程序}
+\label{sec:adversarial-data}
+为使分析失败而编写的程序与人工构造用例集分开，因为其失败率并不能说明该规则的一般情况：
+\begin{itemize}
+\item 由 \pr{13433} 的评审评论编写的 15 个用例：所报告的示例、其变化形式以及对照（\file{experiments/scripts/review-symptoms.mts}）；
+\item 用于变化缺陷 D1 的 18 种剩余参数形式（\file{experiments/scripts/tuple-rest.mts}）；
+\item 12 个探测用例，变化评审之后所修正的模式；它们在阅读修正之后编写，目的在于找出失败之处（\file{experiments/scripts/post-review-probes.mts}）；
+\item 14 个含有嵌套类型或无限展开类型的程序，用于比较三种界限设计；以及在不同预算下的同类类型（\file{bound-designs.mts}、\file{budget-boundary.mts}）；
+\item 用于后续修订的 36 个带初始化表达式的类字段、17 个处于搜索上限附近的有限推断类型、10 个无限展开的推断类型，以及 8 个含有大量字段的类（\file{experiments/scripts/subsequent-revisions.mts}）；
+\item 用于各变体上限的 78 个类，它们有 49 至 1,000 个成员，或在一个成员中有同样多的类型，并以其他成员顺序重复检查；13 个类型总数在 5,000 左右的类；25 个类，其类型无限展开，或随成员与声明的数量相乘；7 个各成员具有同一类型的类；2 个以两种顺序书写的程序；1{,}200 个随机类；以及四种用于比较的普通形式（\file{experiments/scripts/many-members.mts}）。
+\end{itemize}
+
+\subsubsection{合成性能场景}
+\label{sec:synthetic-data}
+性能实验检查的是自动生成的程序，其规模和形态均为参数：主实验组包含 17 个场景，最多有 1,000 个 \code{void} 类型实参或 80 个文件；
+另有若干场景族，分别变化嵌套深度、类型参数图的规模和文件数量（\file{experiments/benchmarks}）。
+其中一项实验使用 \file{packages/eslint-plugin/src} 的 248 个源文件。
+
+\subsection{参考分类}
+
+\label{sec:rw-truth}
+人工构造用例和对抗性用例的预期结果随用例一起写明；
+真实代码的预期结果则需要另行确定。
+首先定位每个 \code{void} 类型实参，并通过类型检查器解析接收它的声明。
+全部 1,377 处出现由 27 个声明与类型参数接收。
+对其中每一个，均依据 R 进行人工分类（\file{experiments/datasets/realworld-classification.json}），并记录所适用的 R 规则和理由。
+对声明而不是对各处出现进行分类，可使判断保持一致。
+对于依据参数规则 R3 接受的声明，以及被归类为没有有意义用途的声明，\file{experiments/scripts/witnesses.mts} 会用真实声明编译一个程序，该程序必须在 \code{T = void} 时通过编译而在 \code{T = undefined} 时失败，或者相反（\file{experiments/datasets/realworld-witnesses.json}）。
+两个接收方有歧义，合计三处出现：一个是来自 \code{rxjs} 的 \code{Observable}，该软件包未安装，因此无法读取其声明；
+另一个是 \code{@rspack/lite-tapable} 中 \code{AsyncSeriesHook} 的 \code{AdditionalOptions}。R 接受后者，因为该类型参数出现在返回类型中；
+但在该软件包传递 \code{void} 之处，其效果与 \code{undefined} 相同，该实参很可能本意是结果类型（分类中记录了见证程序）。
+
+\subsection{评估指标}
+\label{sec:metrics}
+
+精确率为 $\TP/(\TP+\FP)$，召回率为 $\TP/(\TP+\FN)$（\autoref{eq:precision}、\autoref{eq:recall}）。
+它们只描述在这一人工构造用例集上与 R 的一致程度，而不描述某个总体。
+\begin{align}
+\mathrm{precision} &= \frac{\TP}{\TP+\FP}, \label{eq:precision}\\
+\mathrm{recall} &= \frac{\TP}{\TP+\FN}. \label{eq:recall}
+\end{align}
+
+对于真实代码，还给出把所有有歧义的出现均计为漏报时的召回率，作为下界。
+
+时间以重复检查的中位数和四分位距给出。\emph{开销}是某个中位数减去同一轮迭代中不启用该规则时的中位数。
+内存以一次冷检查期间分配的字节数和检查之后保留的堆大小给出。
+对于搜索本身，由一个计数构建版本记录出队的类型参数数和展开的类型数，这些数值与机器无关。
+
+\subsection{实验过程}
+\label{sec:procedure}
+\paragraph{正确性。}
+
+每个构建版本对每个用例检查两次：一次使用程序（有类型信息），一次不使用程序（无类型信息）；
+按照文档，类型感知规则在后一种情况下不检查类型实参。
+结果计为真阳性、误报、真阴性或漏报。
+若构建版本拒绝用例的选项，则该用例为\emph{未运行}（例如 \ms{v1.x} 遇到已弃用的选项时）。
+
+对抗性程序采用相同的过程，但仅在使用程序时检查。
+
+\paragraph{真实代码。}
+\phantomsection\label{sec:method-realworld}
+
+真实代码提供了用例集所不能提供的总体。共检查四个语料（\autoref{sec:corpora}）：该规则自身测试的代码片段、该仓库的源文件、TypeScript 的库声明，以及 11 个已安装软件包的声明文件。 
+
+然后将每个构建版本在所定位的各处出现上的报告与参考分类进行比较。
+
+\paragraph{性能。}
+\phantomsection
+
+\label{sec:method-performance}
+每组实验的时间在一个 Node.js 进程中测量（\file{experiments/scripts/bench.mts}）。
+对每个场景和构建版本，一次迭代创建一个新的 \code{ts.Program} 及其检查器。
+首先在关闭该规则的情况下检查一次这些文件，使解析、作用域分析和 ESLint 自身的初始化不计入结果；
+然后在启用该规则的情况下检查一次（\emph{冷}：该规则的缓存起始为空），再检查三次（\emph{热}：取三次的中位数）。
+同一批文件在每次迭代中只解析一次并重复使用。
+因此，冷检查的测量值包含该规则所触发的检查器工作，即用户所感受到的代价。
+不启用任何规则的构建版本“empty”用于测量下限。
+在每次迭代中，各构建版本按确定的随机顺序（种子 12345）运行，且每次被测量的检查之前都进行一次完整垃圾回收。
+每组实验先运行若干次预热迭代并予以丢弃，再进行 15 次（规模最大的实验为 7 次）测量迭代。
+本报告给出中位数与四分位数、第 90 和第 95 百分位数（线性插值），以及均值和标准差。
+内存以冷检查期间分配的字节数和检查之后保留的堆大小测量（完整垃圾回收之后的 \code{v8.getHeapStatistics}）。
+程序级缓存的释放另用 \code{FinalizationRegistry} 检验（\autoref{sec:gc}、\autoref{sec:gc-results}）。
+在此过程中，“冷”检查从一个新程序开始，但所在进程的代码已经过 JIT 编译。
+实验~D 另行测量新进程的首次检查。
+
+十一项实验（A 至 K）测量该分析的代价（\autoref{tab:experiments}）。
+原始输出位于 \file{results/raw/benchmarks} 和 \file{results/raw/backends}；
+汇总与 CSV 文件由 \file{experiments/scripts/summarize-benchmarks.py} 从中生成。
+计时实验于 2026-12-20 的 10:27 至 13:13~UTC 运行，随后运行实验~D 的首次检查实验和内存实验，至 13:18~UTC 结束。
+在每组实验前后，1 分钟平均负载介于 2.1 与 8.1 之间，\code{CPU\_Speed\_Limit} 介于 31 与 89 之间（\autoref{tab:machine-state}）。
+实验~J 和重复的内存实验在此之后进行，当时负载较高，具体数值随结果给出。
+中位数之后的方括号内为四分位距；\emph{开销}是某个中位数减去同一轮迭代中不启用该规则（\emph{empty}）时的中位数。
+
+\begin{table}[htbp]
+\centering\small
+\caption{性能实验。迭代次数为预热次数~+ 测量次数；构建版本同\autoref{tab:variants}，\code{:untyped} 表示不使用程序的检查，\code{\#preset} 表示某种配置。}
+\label{tab:experiments}
+\begin{tabular}{@{}L{0.06}L{0.40}L{0.36}L{0.18}@{}}
+\toprule
+& 问题 & 实验组与构建版本 & 迭代次数\\
+\midrule
+A & 相对于基线，\ms{v2.0.0} 的代价是多少？ & synthetic（17 个场景） & 2 + 15\\
+B & 每个里程碑版本改变了什么？ & synthetic；所有里程碑版本、\code{v2.0.0-allfixes} & 2 + 15\\
+C & 类型信息的代价是多少？没有类型信息时该规则的代价是多少？ & syntax（7 个场景）；无类型信息、已弃用的选项 & 2 + 15\\
+D & 冷检查、热检查与进程的首次检查有何不同？ & synthetic；每个构建版本 15 个新进程 & 2 + 15; 15\\
+E & 代价如何随嵌套深度增长？ & 深度 1 至 64 & 2 + 15\\
+F & 代价如何随类型参数图增长？ & 链、环、枢纽，$n=25$ 至 1,600 & 1 + 7\\
+G & 代价如何随共享声明的文件数增长？ & 1 至 80 个文件 & 2 + 15\\
+H & 所有文件共用一个程序，还是每个文件一个程序？ & 64 个文件 & 2 + 15\\
+I & 在真实项目上的代价是多少？ & \code{eslint-plugin} 的 248 个源文件 & 1 + 7\\
+J & 测试在每个解析器后端上是否都通过？ & 规则测试；classic、tsgo、tsrs & 运行 3 次\\
+K & 各选项的代价是多少？ & 160 个类型实参；8 种预设 & 2 + 15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+后续修订的代价在单独的运行中测量（\autoref{sec:later-cost}）：首次于 2026-12-23 在负载较高的机器上进行，并于 2026-12-25 在空闲的机器上重复。本报告给出重复测量的结果。其时间不与实验 A 至 K 的时间合并，因为后者是在其他依赖项版本和另一种负载下测量的。
+\paragraph{含有大量成员的类。}
+\phantomsection\label{sec:method-members}
+后续变体在含有大量成员的类上的代价以另一种方式测量（\autoref{sec:many-members}）。
+主要度量是检查器在检查期间创建的类型数，以及处理器为整个进程执行的指令数减去只创建程序的进程的指令数。时间和堆增长量仅为检查本身的数值。
+每次检查都在单独的进程中运行，各构建版本在三轮中的每一轮轮流运行；两个有 100 个成员和 100 个声明的程序则运行五轮。
+指令数包括加载和编译该规则，约为 1.8（十亿），因此指令数之比低估两次检查之间的差别。
+\emph{这些数值都不能与其他表中的时间比较。}
+
+该机器于 2026-12-24 21:57~UTC 重新启动。第一组测量在重新启动之后进行，当时无关程序使该机器负载很高（16 个逻辑核心上的 1 分钟平均负载为 83 至 620）。
+这些程序结束之后，全部测量在空闲的机器上重复进行（2026-12-25, 01:26 至 01:38~UTC；平均负载为 1.7 至 2.9）。本报告使用重复测量的结果。
+第一组保存在 \file{results/raw/many-members/under-load} 中，以显示负载的影响（\autoref{sec:threats-internal}）。
+
+随机类没有人工编写的预期结果。它们由 \sha{fc90becff} 的搜索判定，其上限由每个声明 50 个类型改为 5,000 个，而没有任何随机类达到这一上限。
+这是以不受上限影响的搜索来检验各上限，并非独立的判定依据。
+
+\subsection{可复现性}
+\label{sec:reproducibility}
+
+所有脚本、输入和原始输出均在本仓库中，所测量的已公开提交位于作者的派生仓库中（\autoref{app:reproduction}）。三个本地变体和被否决的设计的源代码未公开（\autoref{sec:threats-reproducibility}）。图和表由原始输出生成。
+
+本报告使用两类证据，并将其区分开。\emph{本研究}的结果来自本仓库的脚本，这些脚本在 \sha{bd0fe74d3} 上运行，并以基线、\ms{v2.0.0} 和 \code{v2.0.0-allfixes} 作为对照（\file{results/raw/post-review}）。
+后续修订的运行以 \ms{v2.0.0} 和 \sha{bd0fe74d3} 作为对照（\file{results/raw/subsequent-revisions}），两种按成员上限的运行以 \sha{bd0fe74d3} 和 \sha{fc90becff} 作为对照（\file{results/raw/many-members}）。
+对照的结果与先前的记录一致；
+若有任何差异，汇总脚本会停止运行。\emph{作者}的检查是在编写修正时进行的（\file{evidence/implementation/author-checks}）。
+两者均为同一人的工作，因此都不是独立评审。

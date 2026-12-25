@@ -1,0 +1,32 @@
+{
+ "note": "cbd1deb0a was pushed to pull request #13433 on 2026-12-25. a30589dd9 is the original experimental commit; it stayed in the author's local repository, so others cannot check its data below. Both have the same parent and the same tree, that is, identical files. Only the message and the dates differ. Results recorded for a30589dd9 (build fc90becff-member) therefore hold for cbd1deb0a. GitHub's record of cbd1deb0a with its tree is evidence/github/raw/head-cbd1deb0a-2026-12-25/commit-cbd1deb0a.json.",
+ "submitted": {
+  "sha": "cbd1deb0a0cbfb7cf6554addc5e115f41ebe612f",
+  "tree": "8bfe3db74f2d51b231f92db863a229e14c7ebba7",
+  "parent": "fc90becff6d0d74a35eb6a1ce9f823561f8bf7d8",
+  "authorDate": "2026-12-23T04:16:53-06:00",
+  "commitDate": "2026-12-25T02:00:47-06:00",
+  "message": "fix(eslint-plugin): [no-invalid-void-type] limit expanded types per member\n\nAll inferred types of a class shared one count of the types expanded from each\ndeclaration. Since the types of initialized fields are inferred, a class with\nmore than 50 fields such as `count = ref({ value: this.value })` reached the\nlimit, and an invalid `void` wasn't reported there anymore. The same went for\nclasses with more than 50 such methods.\n\nEvery member now has a count of its own, with the same limit of 50. So that the\nnumber of expanded types stays limited however many members a class has, all of\nthem together expand at most 5000 different ones, and once it is unknown how\none of them uses the type parameter, the others aren't searched."
+ },
+ "experimental": {
+  "sha": "a30589dd9752774fdd1e37fdb78d254f50b0ab0f",
+  "tree": "8bfe3db74f2d51b231f92db863a229e14c7ebba7",
+  "parent": "fc90becff6d0d74a35eb6a1ce9f823561f8bf7d8",
+  "authorDate": "2026-12-23T04:16:53-06:00",
+  "commitDate": "2026-12-23T23:07:58-06:00",
+  "message": "fix(eslint-plugin): [no-invalid-void-type] limit expanded types per member\n\nAll inferred types of a class shared one count of the types expanded from each\ndeclaration. Since the types of initialized fields are inferred, a class with\nmore than 50 fields such as `count = ref({ value: this.value })` reached the\nlimit, and an invalid `void` wasn't reported there anymore. The same went for\nclasses with more than 50 such methods.\n\nEvery member now has a count of its own, with the same limit of 50. So that the\ntime a class takes stays limited however many members it has, all of them\ntogether expand at most 5000 different types, and once how one of them uses\nthe type parameter is unknown, the others aren't searched."
+ },
+ "sameTree": true,
+ "files": [
+  {
+   "additions": 26,
+   "deletions": 6,
+   "path": "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts"
+  },
+  {
+   "additions": 218,
+   "deletions": 0,
+   "path": "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts"
+  }
+ ]
+}

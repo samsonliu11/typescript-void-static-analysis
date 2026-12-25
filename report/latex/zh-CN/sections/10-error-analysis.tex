@@ -1,0 +1,204 @@
+\section{误差分析}
+\label{sec:errors}
+
+本节按类型和原因分析错误判定，涵盖本研究发现的三个缺陷（D1 至 D3）、\pr{13433} 的评审者报告的五个缺陷（RV1 至 RV5，\autoref{tab:review}；RV2 即 D2），以及后续修订中的错误。\autoref{tab:pr-causes} 给出 RV1 至 RV5 的根本原因，\autoref{app:minimal} 汇集最小复现示例。
+
+\subsection{误报}
+\label{sec:false-positives}
+该类型感知规则的误报有四种原因：
+\begin{itemize}
+\item \emph{模型中缺少用途。}\ms{v1.0.0} 和 \ms{v1.1.0} 尚无参数规则 R3，因而在真实代码中报告了 \code{IEvent} 的 40 处正确用法（\autoref{sec:rw-results}）；\ms{v1.0.0} 则无法看到推断的返回类型。
+\item \emph{未读取的初始化表达式}（RV3）。\ms{v2.0.0} 忽略类字段的初始化表达式。\sha{bd0fe74d3} 只读取写成函数的初始化表达式，因此在探测用例中留下四个误报（P6 至 P9，\autoref{lst:pr-p6}），在 36 个类字段中留下 24 个。\sha{fc90becff} 修正了所有这些误报。
+\item \emph{依赖于顺序}（RV4）。首先作为数据出现的类型，不会再作为返回类型访问。已在 \sha{bd0fe74d3} 处修正（\autoref{sec:pr-queue}）。
+\item \emph{另一条规则}（RV1）。\code{no-unnecessary-type-arguments} 移除了 \code{typeof import()} 查询的类型实参。已在 \sha{bd0fe74d3} 处修正。
+\end{itemize}
+
+\needspace{17\baselineskip}
+\begin{lstlisting}[style=ts, caption={\sha{bd0fe74d3} 的一个误报（探测用例 P6）及其被接受的对应形式。两个类的类型相同。\sha{fc90becff} 接受两者。}, label={lst:pr-p6}]
+class Reported<T> {
+  value!: T;
+  get = ((): T => this.value); // parentheses: the initializer is not read
+}
+class Accepted<T> {
+  value!: T;
+  get = (): T => this.value;
+}
+type A = Reported<void>; // reported, although get returns T
+type B = Accepted<void>; // accepted
+\end{lstlisting}
+
+此类误报相对于已发布的规则是回归，因为后者默认接受类型引用的每一个类型实参。在 \sha{fc90becff} 处，本研究的任何用例或程序上均没有已知的误报。这并不排除存在其他误报。
+
+\subsection{漏报}
+\label{sec:false-negatives}
+
+\ms{v2.0.0} 漏掉了人工构造用例集所要求的 41 个报告中的八个。
+其中三个用例是直接调用，参数规则在此假定了 TypeScript 并不执行的省略（C4、C5、C19；D3，\autoref{sec:d3}）。C6 是必需的元组剩余参数（D1，\autoref{sec:d1}）。H8 是对声明了构造函数的类使用 \code{new}（D2，\autoref{sec:d2}）；C15 与之相同，但使用参数属性，需要同时修正 D2 和 D3。
+在所有修正之后，C8 和 H7 仍然存在（\autoref{sec:combined}）。
+
+自 \sha{bd0fe74d3} 起，H8 会被报告。
+
+\subsubsection{D1：必需的元组剩余参数被视为可选参数}
+\label{sec:d1}
+参数规则把最后一个非可选、无初始化表达式且非剩余参数的参数视为最后一个必需参数。
+然而，若剩余参数的类型是含有必需元素的元组，则仍需要提供实参（\autoref{lst:d1}）。
+因此，对于 \code{Handler<void>}，\code{value} 永远不能省略，\code{void} 也就没有有意义的用途。\ms{v1.2.0} 至 \ms{v2.0.0} 均接受它；
+而不使用剩余参数书写的同一签名则会被报告。
+文档的措辞（“every parameter after it is optional, has a default value, or is a rest parameter”）与代码一致，但与文档为该例外给出的理由（即该实参可以省略）不一致。
+
+\begin{lstlisting}[style=ts, caption={D1 的最小复现示例（\file{experiments/regression/tuple-rest}）。}, label={lst:d1}]
+type Handler<T> = (value: T, ...args: [label: string]) => void;
+type Result = Handler<void>;   // v1.2.0 to v2.0.0: no report
+
+declare const handle: Result;
+handle();                      // TS2554: Expected 2 arguments, but got 0.
+handle(undefined, 'label');    // the only call shape TypeScript accepts
+\end{lstlisting}
+
+\file{experiments/scripts/tuple-rest.mts} 分别以 \code{T = void} 和 \code{T = undefined} 编译 18 种形式的剩余参数，并用每个构建版本进行检查（\file{results/raw/correctness/tuple-rest.txt}）。
+有九种形式需要提供实参，却被 \ms{v2.0.0} 接受：\code{[label: string]}、其 \code{readonly} 形式及其别名、\code{[string, ...number[]]}、两个必需元组的联合类型、一个接口方法，以及结果具有此类签名的三个调用。
+元组可以为空的形式，例如 \code{[label?: string]}、\code{string[]}、\code{[]} 和 \code{[label: string] | []}，被正确地接受。
+原型修正（\file{proposed-fix.patch}）把剩余参数视为可选，除非其类型是 \code{minLength} 为正的元组，或仅由此类元组构成的联合类型。
+它需要向检查器查询该参数的类型，而该分析本已使用检查器。
+类型为类型参数的剩余参数（C8）仍被视为可选。
+应用该修正后，两条规则的所有既有测试均通过；
+八个新的无效用例测试在没有该修正时失败、应用该修正后通过，在三个后端上均如此（\file{results/raw/correctness/verify-tuple-rest.log}）。
+在用例集中，它使 C6 成为真阳性，而不改变任何其他用例。
+
+\subsubsection{D2：当类声明了构造函数时，\texttt{new} 的类型实参无法解析}
+\label{sec:d2}
+对于调用或 \code{new}，\code{getTypeParametersForTypeArguments} 从解析所得签名的声明中获取类型参数。
+对声明了构造函数的类使用 \code{new} 时，该声明是 \code{ConstructorDeclaration}，它没有声明类型参数，声明类型参数的是类。
+于是，这些类型实参无法解析并被接受（\autoref{sec:unresolved}）。
+没有构造函数的类，其隐式签名没有声明，因此代码会回退到该类并找到其类型参数（\autoref{lst:d2}）。
+
+\begin{lstlisting}[style=ts, caption={D2 的最小复现示例（\file{experiments/regression/constructor-type-parameters}）。}, label={lst:d2}]
+class Box<T> {
+  value!: T;
+  constructor(label: string) {}
+}
+const box = new Box<void>('label'); // v1.0.0 to v2.0.0: no report
+
+class Bare<T> {
+  value!: T;
+}
+const bare = new Bare<void>();      // reported
+\end{lstlisting}
+
+这段代码来自上游：基线的 \code{no-unnecessary-type-arguments} 使用同样的查找方式，当 \code{number} 是 \code{C} 的类型参数的默认值且 \code{C} 声明了构造函数时，会漏掉 \code{new C<number>()}（\file{results/raw/correctness/constructor-unnecessary-type-arguments.txt}）。
+原型修正只有一行：对于构造函数，使用其所在的类。
+应用该修正后，两条规则的所有既有测试均通过；
+两个新的无效用例测试在没有该修正时失败、应用该修正后通过，在所有后端上均如此；H8 成为真阳性。
+由于该辅助函数是共享的，该修正也使 \code{no-unnecessary-type-arguments} 报告上述用例；
+这符合该规则文档所述的意图，但更改了第二条规则。
+
+\pr{13433} 的评审者独立报告了该缺陷（\autoref{sec:review}，RV2）。
+
+作者在 \sha{bd0fe74d3} 处的修正不同于这一原型（\autoref{sec:pr-causes}）。
+
+\subsubsection{D3：参数规则假定了 TypeScript 在泛型调用处并不执行的省略}
+\label{sec:d3}
+参数规则实现了 long-lazuli 在 \issue{8113} 中的提议：若类型实参到达某个因类型为 \code{void} 而可由调用方省略的参数，则接受该类型实参（\tspr{27522}）。TypeScript 在实例化泛型签名之前作出这一判定（\autoref{sec:generic-params}、\tsissue{29131}）。
+因此，当值的类型为实例化所得时，省略有效，例如 \code{declare const h: Handler<void>; h()}、\code{new Promise<void>(resolve => resolve())} 或 TanStack Query 的 \code{mutation.mutate()}；
+在实例化表达式之后同样有效。
+在提供类型实参的直接调用处，省略无效；
+函数自身类型参数的默认值也不会使该实参成为可选（\autoref{lst:d3}）。\file{experiments/scripts/void-omission.sh} 用 TypeScript~6.0.3、tsgo 和 tsrs 检查包含所有这些形式的探测程序；
+三者均恰好在标记的五行上报告错误（\file{results/raw/correctness/void-omission.log}）。
+
+\begin{lstlisting}[style=ts, caption={D3 的最小复现示例（\file{experiments/regression/use-site-omission}）。}, label={lst:d3}]
+declare function resolve<T>(value: T, options?: { delay: number }): void;
+resolve<void>();         // TS2554; listed as correct in the PR's documentation
+
+declare function retry<T>(value: T, attempts?: number): void;
+retry<void>(undefined);  // compiles, but void adds nothing over undefined
+
+declare function printLater<T = void>(value: T): void;
+printLater();            // TS2554: the default does not make the argument optional
+\end{lstlisting}
+
+这些漏报的风险较低：在此类调用处，要么省略该实参，TypeScript 本就会报告 TS2554；
+要么传递该实参，此时 \code{void} 的行为与 \code{undefined} 相同。
+有误的是该拉取请求的文档和测试所给出的理由。
+文档中的正确示例 \code{resolve<void>();} 不能通过编译，有效用例测试 \code{spread<void>();}（TS2555）和 \code{emit<void>('done');}（TS2554）也不能通过编译（\file{results/raw/correctness/use-site-omission-changed-tests.txt}）。
+
+原型修正单独记录签名自身类型参数的参数用途，在该签名的直接调用的类型实参处以及对其自身的默认值，均不计入该用途。
+应用该修正后，四个新的无效用例测试通过，但有 11 个既有测试在每个后端上均失败（\file{results/raw/correctness/verify-use-site-omission.log}）：该拉取请求的六个有效用例测试和基线的两个有效用例测试变为报告；
+基线的三个无效用例测试因其 \code{<T extends void = void>} 默认值而得到第二个报告。
+基线的测试 \code{functionDeclaration1<T = void>(arg: T)} 和 \code{arrowGeneric1} 是有效用例，其依据是被该拉取请求取代的一项语法理由。
+维护者的一个开放拉取请求 \pr{13228} 把 \code{function printArg<T = void>(arg: T) \{\}} 移至文档的正确示例，而原型会报告它。
+因此，本研究没有向该拉取请求提出这一原型。
+本报告建议更正其文档和测试，使每个示例都能通过编译，并把使用处的区分留给维护者决定（\autoref{sec:future}）。
+若 \tsissue{29131} 得到修复，当前的行为将成为精确的。
+
+\subsubsection{各原型修正的组合}
+\label{sec:combined}
+\code{v2.0.0-allfixes} 同时应用三项修正（\file{experiments/regression/all-corrections}）。
+在用例集上，它在 93 个用例中有 91 个与 R 一致：39 个真阳性，没有误报，两个漏报（\autoref{tab:correctness}）。
+其测试运行结果等于三项修正之和：14 个新的无效用例测试在没有这些修正时失败；
+应用这些修正后，11 个既有测试失败，与仅应用 D3 修正时相同；tsgo 和 tsrs 的结果一致（\file{results/raw/correctness/verify-all-corrections.log}）。
+在真实代码语料上，它不改变任何结果（\autoref{sec:realworld}）。
+在性能实验中，其在 \code{trailing-with-bodies} 上的代价与 D3 修正相同（\autoref{sec:deferred}）。
+
+其余两个漏报属于不同的类型。C8（\code{type Handler<T, A extends unknown[] = [label: string]> = (value: T, ...args: A) => void}）需要 \code{A} 的实例化，而对声明的分析无法看到它。H7，即 \code{subscribe<void>(listener, 'label')}，其中 \code{listener: (value: T) => void}，把参数规则应用于由 \code{subscribe} 自身以泛型 \code{T} 调用的回调；
+没有任何调用方可以省略该实参。
+两者都是评判接收声明这一方法的局限（\autoref{sec:limitations}）。
+
+\subsection{递归类型}
+\label{sec:errors-recursive}
+递归类型导致了唯一一种没有产生判定的失败。在 \ms{v2.0.0} 处，对推断返回类型的遍历会跟随一个在每一层都产生新类型对象的类型（RV5），直至栈耗尽。异常从 ESLint 中抛出，该文件得不到任何规则的结果。
+
+尽管所记录的栈的最内层帧属于 TypeScript，但这一失败是由该规则引起的：\code{tsc} 编译\autoref{sec:later-results}的全部十个无限程序时均没有诊断信息。
+在其中一个程序上，即由 40 个声明构成、每个声明使类型数量加倍的链上，\ms{v2.0.0} 没有使栈溢出，而是耗尽了堆。
+自 \sha{bd0fe74d3} 起，所有构建版本在每个此类程序上均能结束。
+
+该界限把错误由失败转变为静默。来自同一声明的类型超过 50 个时，其余类型不再搜索，因此隐藏在其后的无效 \code{void} 会被漏掉（P12 以及 17 个有限程序中的十个）。这些程序是有限的，\ms{v2.0.0} 会报告它们。
+
+\subsection{推断类型}
+\label{sec:errors-inferred}
+五个评审发现中有三个涉及未写出的类型。RV3 和 RV4 是误报，RV5 则不能终止。\sha{fc90becff} 中的字段类型推断消除了字段上的误报，但有一种副作用：在该版本中，一个类的所有字段的类型计入同一预算。
+若一个类有超过 50 个形如 \code{f0 = ref(\{ x: this.n \})} 的字段，且其类型来自同一声明，则预算耗尽，无效的 \code{void} 被接受。
+其条件是初始化表达式提及 \code{this}、\code{super} 或该类型参数的名称；
+若有 60 个不提及这些内容的字段，\code{void} 仍会被报告。
+所提交的候选版本 \sha{cbd1deb0a} 会报告这些类，因为它对每个成员分别计数。三个本地变体同样会报告它们。
+
+\subsection{编译器的限制}
+\label{sec:errors-compiler}
+有三点观察涉及 TypeScript，而不是该规则。
+\begin{itemize}
+\item \emph{泛型调用处的省略。}D3 源于 TypeScript 检查可省略的 \code{void} 参数与实例化签名的先后顺序（\tsissue{29131}）。
+\item \emph{嵌套很深的有限类型。}对于某个泛型函数的 500 层及更多层嵌套调用，TypeScript~6.0.3 本身就会超出 Node.js~25.9.0 的默认栈：在新进程中编译该程序，不使用任何代码检查规则，也会以同样的错误告终（\file{results/raw/subsequent-revisions/depth.json}）。
+在 100 层和 250 层时可以编译。
+结果还取决于进程的状态：\autoref{tab:later-results} 中的 500 层程序是在同一进程中继其他程序之后检查的，并未溢出。
+这些溢出不计为该规则的失败。
+\item \emph{没有符号的类型。}终止性论证假定 TypeScript 不会无止境地创建此类类型（\autoref{sec:termination}）。
+\end{itemize}
+
+\subsection{尚存的缺陷}
+\phantomsection
+
+\label{sec:pr-remaining}
+\autoref{tab:pr-remaining} 列出在所提交的候选版本 \sha{cbd1deb0a} 处已知的错误判定。它们均为漏报。
+\sha{fc90becff} 所引入的两个漏报，即含有超过 50 个字段的 M51a 和 M60a，已得到修正。
+
+\begin{table}[htbp]
+\centering\small
+\caption{在参考语义 R 下，\sha{cbd1deb0a} 处已知的错误判定。}
+\label{tab:pr-remaining}
+\begin{tabular}{@{}L{0.20}L{0.38}L{0.16}L{0.26}@{}}
+\toprule
+种类 & 模式 & 用例 & 状态\\
+\midrule
+漏报 & 对由变量持有的类表达式使用 \code{new} & P3 & 存在于包括基线在内的每个构建版本\\
+漏报 & 一个成员的推断类型中来自同一声明的类型超过 50 个 & P12、N3 至 N7、N9 至 N11、N14、N16 & 自 \sha{bd0fe74d3} 起；\ms{v2.0.0} 会报告它们\\
+漏报 & 一个类的各推断成员中不同的类型超过 5,000 个 & T3, T4, T13, S5, S6, S7（\autoref{tab:lost-reports}） & 在 \sha{cbd1deb0a} 处\textbf{新出现}；\sha{fc90becff} 会报告它们\\
+漏报 & TypeScript 不执行省略的直接调用（D3） & C4, C5, C19, C15 & 未变\\
+漏报 & 必需的元组剩余参数（D1） & C6 & 未变\\
+漏报 & 评判声明这一方法的局限（\autoref{sec:limits-declaration}） & C8, H7 & 未变\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+该拉取请求尚未处理 D1 和 D3。
+作者在一个单独的本地分支上保留了对 D1 的修正。
+该规则仍接受 D3 的调用，其部分测试不能通过编译；
+在 \sha{e7d9df92c} 之前，其文档一直把此类调用列为正确示例。\textbf{因此，这些修正并未解决所有已知缺陷。}

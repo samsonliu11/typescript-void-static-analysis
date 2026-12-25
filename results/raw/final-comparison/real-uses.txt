@@ -1,0 +1,11 @@
+libs units 23 recorded units 23 {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.77.0'}
+packages units 210 recorded units 210 {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.77.0'}
+sources units 4 recorded units 4 {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3', 'eslintPlugin': '8.77.0'}
+uses 1377 | all reports {'B': 373, 'T': 373, 'ET': 373} | differences 0 []
+{('libs', 'accept', '-'): 346, ('packages', 'accept', '-'): 969, ('packages', 'report', 'invalidVoidForTypeParameter'): 58, ('sources', 'accept', '-'): 4}
+B reported uses 58 sha256 of [position, end, messageId, text, severity, fix, suggestions] for all uses 5668334095369929
+T reported uses 58 sha256 of [position, end, messageId, text, severity, fix, suggestions] for all uses 5668334095369929
+ET reported uses 58 sha256 of [position, end, messageId, text, severity, fix, suggestions] for all uses 5668334095369929
+receivers of reports [('misc.TCallback', 38), ('CallbackCache', 7), ('Callback', 6), ('CallbackCacheCache', 4), ('CallbackCacheCacheFacade', 2), ('liteTapable.Callback', 1)]
+dict ['description', 'declarations']
+{'description': "Ground truth for the real-world corpora (report Section 12.2): the reference semantics R of Section 5.2 applied by hand to every declaration that receives a void type argument or declares a void default, by the declaration and the index of the type parameter. expect: 'report' (no rule of R makes void meaningful), 'accept' (some rule does), or 'ambiguous'. Witnesses are in realworld-witnesses.json. Classified by the author of this study; see Section 12.4 for the threats to validity.", 'declarations': [{'declaredAt': 'typescript/lib/lib.es5.d.ts:1548', 'index': 0, 'name': 'Promise<T>', 'expect': 'accept', 'rule': 'R3', 'rationale': "T is the last required parameter of the onfu

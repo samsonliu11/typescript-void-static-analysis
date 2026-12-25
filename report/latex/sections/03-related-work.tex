@@ -1,0 +1,64 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{Static Program Analysis}
+\label{sec:rw-static}
+The analysis summarizes each type parameter by the positions in which it occurs
+and answers queries by reachability over these summaries. Both ideas are
+established. Abstract interpretation \cite{cousot1977} gives the general account of
+analyses that replace a program's behavior with a coarser description.
+Interprocedural dataflow problems can be solved by graph reachability
+\cite{reps1995}, and strongly connected components can be found in linear time
+\cite{tarjan1972}, which bounds what repeated queries on a cyclic graph need to
+cost (\autoref{sec:complexity}).
+
+The method of evaluation, judging a static analysis by its false and missed
+reports on real code, follows experience with analysis tools in
+industry \cite{bessey2010,sadowski2018}. Unclear messages and false reports are
+known reasons for developers not to use such tools \cite{johnson2013}. This motivates the
+preference for missed reports over false ones in \autoref{sec:unresolved}.
+
+\subsection{Type Systems}
+\label{sec:rw-types}
+Bierman et~al.\ \cite{bierman2014} formalize a core calculus of TypeScript, and
+Rastogi et~al.\ \cite{rastogi2015} a safe gradual type system for it. Neither work covers
+\code{void} in type arguments. The present report does not propose a type system. It takes TypeScript's as given
+and asks whether a use of a type that the compiler accepts is meaningful.
+
+\subsection{TypeScript Program Analysis}
+\label{sec:rw-ts}
+
+Gao et~al.\ \cite{gao2017} measured that Flow and TypeScript
+would have detected 15\,\% of the public bugs in their sample of JavaScript
+projects. Feldthaus and M{\o}ller \cite{feldthaus2014} checked TypeScript
+declaration files against the libraries they describe.
+
+Jensen et~al.\ \cite{jensen2009} infer types for JavaScript programs by abstract
+interpretation, without annotations. Tools that migrate programs to typed code
+have the opposite aim: Phipps-Costin et~al.\ \cite{phippscostin2021} formulate the choice
+of annotations as a constraint problem, and Yee and Guha \cite{yee2023} evaluate machine-learned
+annotations by whether the resulting programs type-check.
+
+This report studies a smaller question, one lint rule, but shares a concern with
+the work on declaration files: whether a declaration says what its author means.
+It does not infer types itself. Where a type is not written, it asks the
+TypeScript compiler.
+
+\subsection{Related Implementations}
+\label{sec:rw-implementations}
+The rule descends from the TSLint rule \code{invalid-void}
+\cite{tslintInvalidVoid}, which decided by syntax and offered a list of type
+names (\autoref{sec:history-rule}). Within typescript-eslint, the rule
+\code{no-unnecessary-type-arguments} already resolved the type parameters that
+receive type arguments; the implementation reuses and extends this lookup
+(\autoref{sec:arch-receivers}). The \code{TypeOrValueSpecifier} format, first
+implemented in \pr{4436}, is shared by several rules and supplies the \code{allow}
+option.
+
+\pr{13228} (JoshuaKGoldberg, opened
+2026-11-21, open) fixes bugs found by reviewing every rule. It changes six of
+the files that \pr{13433} changes, including the rule, its tests and its
+documentation. In the documentation it moves
+\code{function printArg<T = void>(arg: T) \{\}} from the incorrect examples to
+the correct ones. Whichever of the two is merged first, the other will need to
+resolve conflicts.

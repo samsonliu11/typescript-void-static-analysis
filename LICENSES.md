@@ -10,13 +10,14 @@ material listed here, which keeps its own license or belongs to its authors.
 | typescript-eslint source excerpts and patches | `experiments/regression/**/*.patch`, `evidence/implementation/post-review.patch`, `report/latex/generated/excerpt-*.ts`, listings in the report | typescript-eslint and other contributors, MIT; the excerpts come from the author's contribution to that project |
 | Report template | `report/latex/technicalReport.tex`, `report/latex/technicalReportStyle.tex` | Northern Robotics Laboratory, MIT; changes are listed at the top of `technicalReportStyle.tex` |
 | `latexGoodPractices` preamble (submodule of the template) | `report/latex/latexGoodPractices/` | MIT |
-| Issues, pull requests, comments and reviews saved from GitHub | `evidence/github/` | their authors; kept unchanged as evidence, with names and links |
-| Logs of the typescript-eslint CI workflow | `evidence/github/raw/ci-logs/`, `evidence/github/raw/post-review-2026-12-23/ci-logs/` | output of that project's public workflow runs |
+| Issues, pull requests, comments and reviews saved from GitHub | `evidence/github/` | their authors; kept as evidence, with names and links; `evidence/README.md` lists the few redactions |
+| Logs of the typescript-eslint CI workflow | `evidence/github/raw/ci-logs/`, `evidence/github/raw/post-review-2026-12-23/ci-logs/`, `evidence/github/raw/head-cbd1deb0a-2026-12-25/ci-logs/` | output of that project's public workflow runs |
+| Noto Serif CJK and Noto Sans CJK, embedded as subsets | `report/technical-report.zh-*.pdf`, `figures/generated/zh-*/*.pdf` | Adobe, SIL Open Font License 1.1; the font files are not in the repository |
 | Bibliographic metadata | `references/doi/` | from the DOI registration agencies' public API |
 
 No package that the experiments use is redistributed here. TypeScript, tsgo and
 tsrs are licensed under Apache-2.0; ESLint, vitest, Node.js and
-typescript-eslint under MIT. Table 36 of the report lists the versions.
+typescript-eslint under MIT. Table 33 of the report lists the versions.
 
 The use of a template or of saved public material does not imply that the
 Northern Robotics Laboratory, Université Laval, typescript-eslint, Microsoft

@@ -1,0 +1,25 @@
+\section{算法与伪代码}
+\label{app:source}
+
+两种搜索的伪代码见正文：\autoref{lst:search} 给出类型参数图上的搜索，\autoref{lst:pr-queue} 给出对推断类型的搜索。本附录包含相应的源代码。
+
+这些摘录由 \file{scripts/extract-excerpts.py} 从派生仓库复制：前五段取自 \sha{7e62194e0}（\ms{v2.0.0}），其后两段取自 \sha{bd0fe74d3}，最后一段取自 \sha{fc90becff}。
+该代码是 \pr{13433} 的一部分，由作者为 typescript-eslint 编写，以 MIT 许可证提供（\autoref{app:licenses}）。\autoref{sec:approach}对其进行说明。
+
+\needspace{8\baselineskip}
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=41, caption={按程序保存的缓存（\file{createTypeArgumentChecker.ts}，第 41 至 75 行）。}, label={lst:src-caches}]{generated/excerpt-caches.ts}
+
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=115, caption={搜索（\file{createTypeArgumentChecker.ts}，第 115 至 171 行）；伪代码见\autoref{lst:search}。}, label={lst:src-search}]{generated/excerpt-search.ts}
+
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=278, caption={签名中的用途（\file{getTypeParameterUses.ts}，第 278 至 308 行）。}, label={lst:src-signature}]{generated/excerpt-signature.ts}
+
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=326, caption={推断类型遍历的起始部分（\file{getTypeParameterUses.ts}，第 326 至 350 行）。集合 \code{visited} 是评审发现 RV4 和 RV5 所涉及的对象。}, label={lst:src-visit}]{generated/excerpt-visit-type.ts}
+
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=492, caption={最后一个必需参数（\file{getTypeParameterUses.ts}，第 492 至 521 行）。对 \code{dotDotDotToken} 的测试是 D1 的原因。}, label={lst:src-optional}]{generated/excerpt-optional-parameter.ts}
+
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=335, caption={评审之后对推断类型的遍历（\sha{bd0fe74d3} 处的 \file{getTypeParameterUses.ts}，第 335 至 371 行）；伪代码见\autoref{lst:pr-queue}。}, label={lst:src-queue}]{generated/excerpt-queue.ts}
+
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=449, caption={预算（\sha{bd0fe74d3} 处的 \file{getTypeParameterUses.ts}，第 449 至 466 行）。\code{expansionsPerDeclaration} 为 50。}, label={lst:src-budget}]{generated/excerpt-budget.ts}
+
+\lstinputlisting[style=tsNumbered, basicstyle=\ttfamily\scriptsize, xleftmargin=2.7em, framexleftmargin=2.4em, firstnumber=208, caption={已初始化的字段（\sha{fc90becff} 处的 \file{getTypeParameterUses.ts}，第 208 至 222 行）。\code{visitSignature} 把函数作为方法读取；
+其他初始化表达式的类型在此之后推断。}, label={lst:src-fields}]{generated/excerpt-fields.ts}

@@ -1,0 +1,70 @@
+{
+ "note": "Counts only. The titles of the tests are left out, because the tests of this commit were not published when it was made. Made with experiments/scripts/backends.sh, one repetition; the project's CI did not run on this commit. The same source tree, with its tests, was published on 2026-12-25 as cbd1deb0a, on which CI passed (evidence/github/raw/head-cbd1deb0a-2026-12-25).",
+ "build": "fc90becff-member",
+ "commit": "a30589dd9752774fdd1e37fdb78d254f50b0ab0f",
+ "startedAt": "2026-12-24T23:47:46Z",
+ "finishedAt": "2026-12-24T23:59:53Z",
+ "versions": {
+  "node": "v25.9.0",
+  "TypeScript 6 compiler API": "6.0.3",
+  "tsgo": "Version 7.1.0-dev.20261009.1",
+  "tsrs": "Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)",
+  "vitest": "vitest/5.1.0 darwin-x64 node-v25.9.0"
+ },
+ "runs": [
+  {
+   "backend": "classic",
+   "passed": 466,
+   "failed": 0,
+   "skipped": 0,
+   "files": {
+    "no-invalid-void-type.test.ts": {
+     "passed": 384,
+     "failed": 0,
+     "skipped": 0
+    },
+    "no-unnecessary-type-arguments.test.ts": {
+     "passed": 82,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  },
+  {
+   "backend": "tsgo",
+   "passed": 462,
+   "failed": 0,
+   "skipped": 4,
+   "files": {
+    "no-invalid-void-type.test.ts": {
+     "passed": 380,
+     "failed": 0,
+     "skipped": 4
+    },
+    "no-unnecessary-type-arguments.test.ts": {
+     "passed": 82,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  },
+  {
+   "backend": "tsrs",
+   "passed": 462,
+   "failed": 0,
+   "skipped": 4,
+   "files": {
+    "no-invalid-void-type.test.ts": {
+     "passed": 380,
+     "failed": 0,
+     "skipped": 4
+    },
+    "no-unnecessary-type-arguments.test.ts": {
+     "passed": 82,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  }
+ ]
+}

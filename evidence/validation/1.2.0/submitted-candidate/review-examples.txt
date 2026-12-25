@@ -1,0 +1,14 @@
+1   expected 0 | 7e62194e0 1 | cbd1deb0a 0 ok | typeof import('./mod').make<string> is kept
+1   expected 1 | 7e62194e0 1 | cbd1deb0a 1 ok | control: a redundant call argument is still reported
+2   expected 1 | 7e62194e0 0 | cbd1deb0a 1 ok | new Box<void>(undefined, 'a') with a constructor is reported
+2   expected 0 | 7e62194e0 0 | cbd1deb0a 0 ok | control: a constructor that returns the value through a getter
+3   expected 0 | 7e62194e0 1 | cbd1deb0a 0 ok | field get = (): T => this.value
+3   expected 0 | 7e62194e0 1 | cbd1deb0a 0 ok | field emit = (payload: T): void => {}
+3   expected 0 | 7e62194e0 0 | cbd1deb0a 0 ok | the equivalent get method
+3   expected 0 | 7e62194e0 0 | cbd1deb0a 0 ok | the equivalent emit method
+4a  expected 0 | 7e62194e0 1 | cbd1deb0a 0 ok | T | null in a non-last parameter first, then in a return type
+4a  expected 0 | 7e62194e0 0 | cbd1deb0a 0 ok | the same members the other way round
+4a  expected 1 | 7e62194e0 1 | cbd1deb0a 1 ok | control: only in the non-last parameter
+4b  expected 0 | 7e62194e0 Maximum call stack size exceeded | cbd1deb0a 0 ok | recursive inline mapped type
+4b  expected 0 | 7e62194e0 Maximum call stack size exceeded | cbd1deb0a 0 ok | recursive inline object type
+wrong at cbd1deb0a: 0

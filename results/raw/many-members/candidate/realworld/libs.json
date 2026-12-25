@@ -1,0 +1,3652 @@
+{
+ "corpus": "libs",
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3",
+  "eslintPlugin": "8.77.0"
+ },
+ "files": {
+  "libs": [
+   "lib/lib.decorators.d.ts",
+   "lib/lib.decorators.legacy.d.ts",
+   "lib/lib.dom.asynciterable.d.ts",
+   "lib/lib.dom.d.ts",
+   "lib/lib.dom.iterable.d.ts",
+   "lib/lib.es2015.collection.d.ts",
+   "lib/lib.es2015.core.d.ts",
+   "lib/lib.es2015.d.ts",
+   "lib/lib.es2015.generator.d.ts",
+   "lib/lib.es2015.iterable.d.ts",
+   "lib/lib.es2015.promise.d.ts",
+   "lib/lib.es2015.proxy.d.ts",
+   "lib/lib.es2015.reflect.d.ts",
+   "lib/lib.es2015.symbol.d.ts",
+   "lib/lib.es2015.symbol.wellknown.d.ts",
+   "lib/lib.es2016.array.include.d.ts",
+   "lib/lib.es2016.d.ts",
+   "lib/lib.es2016.intl.d.ts",
+   "lib/lib.es2017.arraybuffer.d.ts",
+   "lib/lib.es2017.d.ts",
+   "lib/lib.es2017.date.d.ts",
+   "lib/lib.es2017.intl.d.ts",
+   "lib/lib.es2017.object.d.ts",
+   "lib/lib.es2017.sharedmemory.d.ts",
+   "lib/lib.es2017.string.d.ts",
+   "lib/lib.es2017.typedarrays.d.ts",
+   "lib/lib.es2018.asyncgenerator.d.ts",
+   "lib/lib.es2018.asynciterable.d.ts",
+   "lib/lib.es2018.d.ts",
+   "lib/lib.es2018.intl.d.ts",
+   "lib/lib.es2018.promise.d.ts",
+   "lib/lib.es2018.regexp.d.ts",
+   "lib/lib.es2019.array.d.ts",
+   "lib/lib.es2019.d.ts",
+   "lib/lib.es2019.intl.d.ts",
+   "lib/lib.es2019.object.d.ts",
+   "lib/lib.es2019.string.d.ts",
+   "lib/lib.es2019.symbol.d.ts",
+   "lib/lib.es2020.bigint.d.ts",
+   "lib/lib.es2020.d.ts",
+   "lib/lib.es2020.date.d.ts",
+   "lib/lib.es2020.intl.d.ts",
+   "lib/lib.es2020.number.d.ts",
+   "lib/lib.es2020.promise.d.ts",
+   "lib/lib.es2020.sharedmemory.d.ts",
+   "lib/lib.es2020.string.d.ts",
+   "lib/lib.es2020.symbol.wellknown.d.ts",
+   "lib/lib.es2021.d.ts",
+   "lib/lib.es2021.intl.d.ts",
+   "lib/lib.es2021.promise.d.ts",
+   "lib/lib.es2021.string.d.ts",
+   "lib/lib.es2021.weakref.d.ts",
+   "lib/lib.es2022.array.d.ts",
+   "lib/lib.es2022.d.ts",
+   "lib/lib.es2022.error.d.ts",
+   "lib/lib.es2022.intl.d.ts",
+   "lib/lib.es2022.object.d.ts",
+   "lib/lib.es2022.regexp.d.ts",
+   "lib/lib.es2022.string.d.ts",
+   "lib/lib.es2023.array.d.ts",
+   "lib/lib.es2023.collection.d.ts",
+   "lib/lib.es2023.d.ts",
+   "lib/lib.es2023.intl.d.ts",
+   "lib/lib.es2024.arraybuffer.d.ts",
+   "lib/lib.es2024.collection.d.ts",
+   "lib/lib.es2024.d.ts",
+   "lib/lib.es2024.object.d.ts",
+   "lib/lib.es2024.promise.d.ts",
+   "lib/lib.es2024.regexp.d.ts",
+   "lib/lib.es2024.sharedmemory.d.ts",
+   "lib/lib.es2024.string.d.ts",
+   "lib/lib.es2025.collection.d.ts",
+   "lib/lib.es2025.d.ts",
+   "lib/lib.es2025.float16.d.ts",
+   "lib/lib.es2025.intl.d.ts",
+   "lib/lib.es2025.iterator.d.ts",
+   "lib/lib.es2025.promise.d.ts",
+   "lib/lib.es2025.regexp.d.ts",
+   "lib/lib.es5.d.ts",
+   "lib/lib.esnext.array.d.ts",
+   "lib/lib.esnext.collection.d.ts",
+   "lib/lib.esnext.d.ts",
+   "lib/lib.esnext.date.d.ts",
+   "lib/lib.esnext.decorators.d.ts",
+   "lib/lib.esnext.disposable.d.ts",
+   "lib/lib.esnext.error.d.ts",
+   "lib/lib.esnext.full.d.ts",
+   "lib/lib.esnext.intl.d.ts",
+   "lib/lib.esnext.sharedmemory.d.ts",
+   "lib/lib.esnext.temporal.d.ts",
+   "lib/lib.esnext.typedarrays.d.ts",
+   "lib/lib.scripthost.d.ts",
+   "lib/lib.webworker.importscripts.d.ts",
+   "node/assert.d.ts",
+   "node/async_hooks.d.ts",
+   "node/buffer.buffer.d.ts",
+   "node/buffer.d.ts",
+   "node/child_process.d.ts",
+   "node/cluster.d.ts",
+   "node/console.d.ts",
+   "node/constants.d.ts",
+   "node/crypto.d.ts",
+   "node/dgram.d.ts",
+   "node/diagnostics_channel.d.ts",
+   "node/dns.d.ts",
+   "node/domain.d.ts",
+   "node/events.d.ts",
+   "node/fs.d.ts",
+   "node/globals.d.ts",
+   "node/globals.typedarray.d.ts",
+   "node/http.d.ts",
+   "node/http2.d.ts",
+   "node/https.d.ts",
+   "node/index.d.ts",
+   "node/inspector.d.ts",
+   "node/inspector.generated.d.ts",
+   "node/module.d.ts",
+   "node/net.d.ts",
+   "node/os.d.ts",
+   "node/path.d.ts",
+   "node/perf_hooks.d.ts",
+   "node/process.d.ts",
+   "node/punycode.d.ts",
+   "node/querystring.d.ts",
+   "node/readline.d.ts",
+   "node/repl.d.ts",
+   "node/sea.d.ts",
+   "node/sqlite.d.ts",
+   "node/stream.d.ts",
+   "node/string_decoder.d.ts",
+   "node/test.d.ts",
+   "node/timers.d.ts",
+   "node/tls.d.ts",
+   "node/trace_events.d.ts",
+   "node/tty.d.ts",
+   "node/url.d.ts",
+   "node/util.d.ts",
+   "node/v8.d.ts",
+   "node/vm.d.ts",
+   "node/wasi.d.ts",
+   "node/worker_threads.d.ts",
+   "node/zlib.d.ts",
+   "assert/strict.d.ts",
+   "dns/promises.d.ts",
+   "fs/promises.d.ts",
+   "readline/promises.d.ts",
+   "stream/consumers.d.ts",
+   "stream/promises.d.ts",
+   "stream/web.d.ts",
+   "timers/promises.d.ts",
+   "web-globals/abortcontroller.d.ts",
+   "web-globals/crypto.d.ts",
+   "web-globals/domexception.d.ts",
+   "web-globals/events.d.ts",
+   "web-globals/fetch.d.ts",
+   "web-globals/navigator.d.ts",
+   "web-globals/storage.d.ts",
+   "web-globals/streams.d.ts"
+  ]
+ },
+ "lintedUnits": 158,
+ "occurrences": 346,
+ "summary": {
+  "bd0fe74d3": {
+   "failedUnits": 0,
+   "reports": 6,
+   "reportsOnVoidTypeArgumentsAndDefaults": 0
+  },
+  "fc90becff": {
+   "failedUnits": 0,
+   "reports": 6,
+   "reportsOnVoidTypeArgumentsAndDefaults": 0
+  },
+  "fc90becff-member": {
+   "failedUnits": 0,
+   "reports": 6,
+   "reportsOnVoidTypeArgumentsAndDefaults": 0
+  },
+  "fc90becff-member-selective": {
+   "failedUnits": 0,
+   "reports": 6,
+   "reportsOnVoidTypeArgumentsAndDefaults": 0
+  }
+ },
+ "units": [
+  {
+   "name": "lib/lib.decorators.legacy.d.ts",
+   "occurrences": [],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [
+     "17:94 invalidVoidUnionConstituent",
+     "19:154 invalidVoidUnionConstituent"
+    ],
+    "fc90becff": [
+     "17:94 invalidVoidUnionConstituent",
+     "19:154 invalidVoidUnionConstituent"
+    ],
+    "fc90becff-member": [
+     "17:94 invalidVoidUnionConstituent",
+     "19:154 invalidVoidUnionConstituent"
+    ],
+    "fc90becff-member-selective": [
+     "17:94 invalidVoidUnionConstituent",
+     "19:154 invalidVoidUnionConstituent"
+    ]
+   },
+   "typed": true
+  },
+  {
+   "name": "lib/lib.dom.d.ts",
+   "occurrences": [
+    {
+     "column": 77,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 2938,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 83,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 2945,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4026,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 23,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4056,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4062,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4195,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4286,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 46,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 10155,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 46,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 10161,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 66,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 10191,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 10710,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 38,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 10716,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 35,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11004,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 56,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11005,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 47,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11025,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 39,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11026,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 64,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11056,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 66,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11062,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 36,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11141,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 44,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 11147,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 31,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 13066,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 37,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 13072,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 37,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 13176,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 61,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 13830,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 63,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 13836,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 75,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 14645,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 37,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 14817,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 37,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 14823,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 52,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 14829,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 84,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 15319,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 36,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 15935,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 23,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 18732,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 21,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 19609,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 56,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 19616,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 40,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 19623,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 33,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 22835,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 29,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 22935,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 24029,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 76,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 24035,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 23,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 24047,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 24053,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 47,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 24451,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 51,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 24457,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 68,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 24764,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25717,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 23,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25723,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 44,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25735,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 33,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25749,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 32,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25755,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 38,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25899,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 30,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25921,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 25923,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 26000,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 23,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 26703,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 43,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 26715,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 27296,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 49,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 27406,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 59,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 27412,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 83,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 28707,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 75,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 28713,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 73,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 28719,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 70,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29505,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 149,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29507,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 124,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29533,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 150,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29547,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 80,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29601,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 159,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29603,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 75,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29609,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 155,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29611,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 63,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29798,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 108,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 29804,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 35,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 30254,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 82,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 30274,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 30,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 30410,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 35,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 30412,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 51,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 30444,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 23,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 30450,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 34651,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 53,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 34743,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 77,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 35240,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 37870,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 37942,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 32,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 38144,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 29,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 38150,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 38162,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 38572,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 29,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 40980,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 75,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41802,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 34,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41827,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41833,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 30,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41883,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 29,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41895,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 34,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41901,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 22,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41907,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 31,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 41919,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 28,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 42980,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 69,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 42984,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 75,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 43040,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 85,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 43048,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 40,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 43052,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 28,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 43056,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 81,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 43064,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 40,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 43068,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 67,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 43072,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 54,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 44549,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 72,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 44568,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 74,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 44574,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [
+     "43468:21 invalidVoidNotReturnOrTypeArgument"
+    ],
+    "fc90becff": [
+     "43468:21 invalidVoidNotReturnOrTypeArgument"
+    ],
+    "fc90becff-member": [
+     "43468:21 invalidVoidNotReturnOrTypeArgument"
+    ],
+    "fc90becff-member-selective": [
+     "43468:21 invalidVoidNotReturnOrTypeArgument"
+    ]
+   },
+   "typed": true
+  },
+  {
+   "name": "lib/lib.es2015.promise.d.ts",
+   "occurrences": [
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 64,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "lib/lib.esnext.disposable.d.ts",
+   "occurrences": [
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 38,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 29,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 128,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 66,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 142,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 146,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 38,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 177,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/assert.d.ts",
+   "occurrences": [
+    {
+     "column": 113,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 991,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 996,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1042,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1047,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/dgram.d.ts",
+   "occurrences": [
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 710,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/fs.d.ts",
+   "occurrences": [
+    {
+     "column": 26,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 293,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 333,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 79,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 793,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 71,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 835,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 67,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 902,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 83,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 926,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 79,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 949,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 83,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 972,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 91,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1001,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 69,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1033,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 65,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1057,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 69,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1083,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 84,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1501,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 97,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1561,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 57,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1827,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 81,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1878,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 78,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1929,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 2052,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 53,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 2529,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 91,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 2614,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 87,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 2637,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 53,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 2657,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3359,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3459,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 72,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4142,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 53,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4301,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 86,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 4351,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/globals.d.ts",
+   "occurrences": [
+    {
+     "column": 71,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 150,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/inspector.generated.d.ts",
+   "occurrences": [
+    {
+     "column": 56,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3346,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 101,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3370,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 111,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3374,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 66,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3378,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 49,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3382,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3386,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 64,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3390,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 137,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3394,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 51,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3415,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 117,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3419,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 109,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3423,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 109,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3435,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 113,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3443,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 109,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3447,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 52,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3451,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 93,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3455,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 51,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3459,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 49,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3463,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 65,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3468,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3472,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 117,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3497,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 109,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3505,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 105,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3510,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 121,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3514,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 115,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3519,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 115,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3524,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 49,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3528,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3532,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 56,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3536,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3537,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 51,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3538,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 115,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3542,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 49,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3543,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 117,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3548,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 63,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3552,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 54,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3561,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 55,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3562,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 133,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3563,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 131,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3564,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 117,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3565,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 62,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3566,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 129,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3571,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 111,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3573,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 75,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3580,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3584,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 87,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3588,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 53,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3610,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 54,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3614,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 143,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3618,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 93,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3626,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 51,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3631,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 119,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3635,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 93,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3640,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 53,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3644,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 93,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3648,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 99,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3650,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 91,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3651,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 53,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3655,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 52,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3659,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 121,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3661,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 115,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 3662,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/module.d.ts",
+   "occurrences": [
+    {
+     "column": 74,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 385,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/net.d.ts",
+   "occurrences": [
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 882,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/stream.d.ts",
+   "occurrences": [
+    {
+     "column": 91,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 494,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 496,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 46,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 629,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 46,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 998,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1447,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 85,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1470,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1669,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 24,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1674,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/test.d.ts",
+   "occurrences": [
+    {
+     "column": 56,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 126,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 79,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 127,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 64,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 128,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 41,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 129,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 85,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 164,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 62,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 165,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 70,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 166,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 47,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 167,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 88,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 173,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 65,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 174,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 73,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 175,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 176,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 88,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 181,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 65,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 182,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 73,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 183,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 184,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 88,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 189,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 65,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 190,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 73,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 191,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 192,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 97,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 199,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 74,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 200,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 82,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 201,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 59,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 202,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 83,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 208,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 60,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 209,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 68,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 210,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 211,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 83,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 216,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 60,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 217,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 68,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 218,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 219,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 83,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 224,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 60,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 225,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 68,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 226,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 227,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 92,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 229,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 69,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 230,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 77,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 231,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 54,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 232,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 88,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 237,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 60,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 241,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 64,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 312,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 57,
+     "declaredAt": "typescript/lib/lib.es2018.asyncgenerator.d.ts:19",
+     "kind": "typeArgument",
+     "line": 2613,
+     "receiver": "AsyncGenerator",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 80,
+     "declaredAt": "typescript/lib/lib.es2018.asyncgenerator.d.ts:19",
+     "kind": "typeArgument",
+     "line": 2626,
+     "receiver": "AsyncGenerator",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 70,
+     "declaredAt": "typescript/lib/lib.es2018.asyncgenerator.d.ts:19",
+     "kind": "typeArgument",
+     "line": 2631,
+     "receiver": "AsyncGenerator",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 72,
+     "declaredAt": "typescript/lib/lib.es2018.asyncgenerator.d.ts:19",
+     "kind": "typeArgument",
+     "line": 2644,
+     "receiver": "AsyncGenerator",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/timers.d.ts",
+   "occurrences": [],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [
+     "175:45 invalidVoidNotReturnOrTypeArgument",
+     "205:44 invalidVoidNotReturnOrTypeArgument",
+     "236:43 invalidVoidNotReturnOrTypeArgument"
+    ],
+    "fc90becff": [
+     "175:45 invalidVoidNotReturnOrTypeArgument",
+     "205:44 invalidVoidNotReturnOrTypeArgument",
+     "236:43 invalidVoidNotReturnOrTypeArgument"
+    ],
+    "fc90becff-member": [
+     "175:45 invalidVoidNotReturnOrTypeArgument",
+     "205:44 invalidVoidNotReturnOrTypeArgument",
+     "236:43 invalidVoidNotReturnOrTypeArgument"
+    ],
+    "fc90becff-member-selective": [
+     "175:45 invalidVoidNotReturnOrTypeArgument",
+     "205:44 invalidVoidNotReturnOrTypeArgument",
+     "236:43 invalidVoidNotReturnOrTypeArgument"
+    ]
+   },
+   "typed": true
+  },
+  {
+   "name": "node/util.d.ts",
+   "occurrences": [
+    {
+     "column": 74,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 436,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 51,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 971,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 35,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 976,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 982,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 55,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 988,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 65,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 994,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 75,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1006,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 85,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1019,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 91,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1124,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 113,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1128,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 40,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1134,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1140,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 60,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1146,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 70,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1152,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/v8.d.ts",
+   "occurrences": [
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 462,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 478,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/vm.d.ts",
+   "occurrences": [
+    {
+     "column": 60,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 811,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 45,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 848,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "node/worker_threads.d.ts",
+   "occurrences": [
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 556,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 91,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 842,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 16,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 848,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "fs/promises.d.ts",
+   "occurrences": [
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 127,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 50,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 135,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 36,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 142,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 29,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 222,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 25,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 230,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 41,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 415,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 59,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 420,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 20,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 449,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 26,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 538,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 544,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 61,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 579,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 78,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 613,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 68,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 633,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 62,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 640,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 69,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 651,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 63,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 657,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 16,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 701,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 87,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 838,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 71,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 898,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 46,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 906,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 57,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 912,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 58,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 920,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 72,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 926,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 81,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 934,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 71,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 940,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 80,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 952,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 27,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1038,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 42,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1042,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 16,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1134,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 16,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1157,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 95,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 1323,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "readline/promises.d.ts",
+   "occurrences": [
+    {
+     "column": 27,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 92,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "stream/promises.d.ts",
+   "occurrences": [
+    {
+     "column": 16,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 20,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 16,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 81,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 16,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 86,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "stream/web.d.ts",
+   "occurrences": [
+    {
+     "column": 34,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 100,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 39,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 101,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 72,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 114,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 44,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 117,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 32,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 120,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 85,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 126,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 44,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 129,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 71,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 132,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 79,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 138,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 89,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 144,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 43,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 147,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 43,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1535",
+     "kind": "typeArgument",
+     "line": 170,
+     "receiver": "PromiseLike",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 39,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 178,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 86,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 183,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 38,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 318,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 26,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 319,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 34,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 333,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 33,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 335,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 38,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 336,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 26,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 337,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 34,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 339,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  },
+  {
+   "name": "timers/promises.d.ts",
+   "occurrences": [
+    {
+     "column": 29,
+     "declaredAt": "@types/node/timers/promises.d.ts:33",
+     "kind": "default",
+     "line": 33,
+     "receiver": "T of setTimeout",
+     "site": "TSTypeParameter",
+     "reportedBy": []
+    },
+    {
+     "column": 31,
+     "declaredAt": "@types/node/timers/promises.d.ts:47",
+     "kind": "default",
+     "line": 47,
+     "receiver": "T of setImmediate",
+     "site": "TSTypeParameter",
+     "reportedBy": []
+    },
+    {
+     "column": 30,
+     "declaredAt": "@types/node/timers/promises.d.ts:72",
+     "kind": "default",
+     "line": 72,
+     "receiver": "T of setInterval",
+     "site": "TSTypeParameter",
+     "reportedBy": []
+    },
+    {
+     "column": 74,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 92,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    },
+    {
+     "column": 26,
+     "declaredAt": "typescript/lib/lib.es5.d.ts:1548",
+     "kind": "typeArgument",
+     "line": 102,
+     "receiver": "Promise",
+     "site": "TSTypeReference",
+     "reportedBy": []
+    }
+   ],
+   "options": [],
+   "results": {
+    "bd0fe74d3": [],
+    "fc90becff": [],
+    "fc90becff-member": [],
+    "fc90becff-member-selective": []
+   },
+   "typed": true
+  }
+ ],
+ "variants": [
+  "bd0fe74d3",
+  "fc90becff",
+  "fc90becff-member",
+  "fc90becff-member-selective"
+ ]
+}

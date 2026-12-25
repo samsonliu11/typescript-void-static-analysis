@@ -1,0 +1,160 @@
+984|endless-1|none|ok 
+984|endless-1|tsc|ok 0
+984|endless-1|T|ok 0
+984|endless-1|B|ok 0
+984|chain-40x2|none|ok 
+984|endless-1|ET|ok 0
+984|chain-40x2|tsc|ok 0
+984|chain-40x2|B|ok 0
+984|side-1000|none|ok 
+984|chain-40x2|T|ok 0
+984|chain-40x2|ET|ok 0
+984|side-1000|tsc|ok 0
+984|side-1000|B|ok 0
+984|side-1000|T|ok 0
+984|fan-1x300|none|ok 
+984|side-1000|ET|ok 1
+984|fan-1x300|tsc|ok 0
+984|fan-1x300|B|ok 1
+984|fan-1x300|T|ok 0
+984|fan-1x300|ET|ok 0
+984|nested-100|none|ok 
+984|nested-100|tsc|ok 0
+984|nested-100|B|ok 0
+984|nested-100|T|ok 0
+984|nested-100|ET|ok 0
+984|nested-500|none|ok 
+984|nested-500|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+984|nested-500|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+984|nested-1000|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+984|nested-500|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+984|nested-500|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+984|nested-1000|tsc|overflow (innermost frames: 9 TypeScript, 0 rule)
+984|nested-1000|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+984|nested-1000|T|overflow (innermost frames: 9 TypeScript, 0 rule)
+984|nested-1000|ET|overflow (innermost frames: 9 TypeScript, 0 rule)
+984|built-300|none|ok 
+984|built-300|tsc|ok 0
+984|built-300|B|ok 0
+984|built-300|T|ok 0
+984|built-300|ET|ok 0
+492|endless-1|none|ok 
+492|endless-1|tsc|ok 0
+492|endless-1|B|ok 0
+492|endless-1|T|ok 0
+492|endless-1|ET|ok 0
+492|chain-40x2|none|ok 
+492|chain-40x2|tsc|ok 0
+492|chain-40x2|B|ok 0
+492|chain-40x2|T|ok 0
+492|chain-40x2|ET|ok 0
+492|side-1000|none|ok 
+492|side-1000|tsc|ok 0
+492|side-1000|B|ok 0
+492|side-1000|T|ok 0
+492|side-1000|ET|ok 1
+492|fan-1x300|none|ok 
+492|fan-1x300|tsc|ok 0
+492|fan-1x300|T|ok 0
+492|fan-1x300|B|ok 1
+492|fan-1x300|ET|ok 0
+492|nested-100|none|ok 
+492|nested-100|tsc|ok 0
+492|nested-100|B|ok 0
+492|nested-100|T|ok 0
+492|nested-100|ET|ok 0
+492|nested-500|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-500|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-500|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-500|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-500|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-1000|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-1000|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-1000|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-1000|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|nested-1000|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+492|built-300|none|ok 
+492|built-300|tsc|ok 0
+492|built-300|B|ok 0
+492|built-300|T|ok 0
+246|endless-1|none|ok 
+492|built-300|ET|ok 0
+246|endless-1|tsc|ok 0
+246|endless-1|B|ok 0
+246|endless-1|T|ok 0
+246|chain-40x2|none|ok 
+246|endless-1|ET|ok 0
+246|chain-40x2|tsc|ok 0
+246|chain-40x2|B|ok 0
+246|chain-40x2|T|ok 0
+246|chain-40x2|ET|ok 0
+246|side-1000|none|ok 
+246|side-1000|tsc|ok 0
+246|side-1000|B|ok 0
+246|side-1000|T|ok 0
+246|side-1000|ET|ok 1
+246|fan-1x300|none|ok 
+246|fan-1x300|tsc|ok 0
+246|fan-1x300|T|ok 0
+246|fan-1x300|B|ok 1
+246|nested-100|none|ok 
+246|fan-1x300|ET|ok 0
+246|nested-100|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-100|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-100|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-500|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-100|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-500|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-500|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-500|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-500|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-1000|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-1000|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-1000|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-1000|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|nested-1000|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+246|built-300|none|ok 
+246|built-300|tsc|ok 0
+246|built-300|B|ok 0
+246|built-300|T|ok 0
+123|endless-1|none|ok 
+246|built-300|ET|ok 0
+123|endless-1|tsc|ok 0
+123|endless-1|B|ok 0
+123|endless-1|T|ok 0
+123|chain-40x2|none|ok 
+123|endless-1|ET|ok 0
+123|chain-40x2|tsc|ok 0
+123|chain-40x2|B|ok 0
+123|chain-40x2|T|ok 0
+123|side-1000|none|ok 
+123|chain-40x2|ET|ok 0
+123|side-1000|tsc|ok 0
+123|side-1000|B|ok 0
+123|side-1000|T|ok 0
+123|side-1000|ET|ok 1
+123|fan-1x300|none|ok 
+123|fan-1x300|tsc|ok 0
+123|fan-1x300|T|ok 0
+123|fan-1x300|B|ok 1
+123|nested-100|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|fan-1x300|ET|ok 0
+123|nested-100|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-100|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-100|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-100|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-500|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-500|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-500|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-500|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-500|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-1000|none|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-1000|tsc|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-1000|B|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-1000|T|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|nested-1000|ET|overflow (innermost frames: 10 TypeScript, 0 rule)
+123|built-300|none|ok 
+123|built-300|tsc|ok 0
+123|built-300|B|ok 0
+123|built-300|T|ok 0
+123|built-300|ET|ok 0

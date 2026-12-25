@@ -1,0 +1,76 @@
+\section{实验环境}
+\label{app:dependencies}
+
+\subsection{软件与硬件}
+
+\begin{table}[htbp]
+\centering\small
+\caption{实验和本报告所使用的版本。这些软件包均不包含在本仓库中。}
+\label{tab:versions}
+\begin{tabular}{@{}L{0.36}L{0.34}L{0.30}@{}}
+\toprule
+软件 & 版本 & 许可证\\
+\midrule
+macOS，Intel Core i9-9880H，16~GB & 14.2.1 & --\\
+Node.js & 25.9.0 & MIT\\
+TypeScript（\code{@typescript/typescript6} 6.0.2） & 6.0.3，以编译器报告为准 & Apache-2.0\\
+tsgo（TypeScript 原生预览版） & 7.1.0-dev.20261009.1 & Apache-2.0\\
+tsrs & 7.1.0-rc.1 & Apache-2.0\\
+ESLint & 10.16.0 & MIT\\
+\code{@typescript-eslint/parser} & 8.76.0 & MIT\\
+vitest & 5.1.0 & MIT\\
+Python & 3.12.9 & PSF\\
+TeX Live（pdfTeX 1.40.29） & 2026 & 多种\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+实验使用 typescript-eslint 检出目录中按照 \sha{7e62194e0} 处的锁文件安装的软件包。
+在编写本报告 1.1.0 版期间，该检出目录移至 \sha{e7d9df92c}，使用 ESLint 10.17.0 和 \code{@typescript-eslint/parser} 8.77.0。\file{results/raw/post-review/budget}、\file{results/raw/subsequent-revisions} 和 \file{results/raw/many-members} 中的文件以及 1.1.0 版和 1.2.0 版的验证重跑使用的是这些版本。Python 脚本只使用标准库。
+
+\subsection{编译器选项}
+\label{app:configuration}
+
+正确性用例集和基准测试使用内存中的文件，选项为 \code{lib: ['lib.esnext.d.ts']}、\code{module: ESNext}、\code{moduleResolution: Bundler}、\code{target: ESNext}、\code{strict: true}、\code{skipLibCheck: true}、\code{noEmit: true} 和 \code{types: []}（\file{experiments/scripts/lib/harness.mts}）。
+含有 JavaScript 文件的用例另加 \code{allowJs} 和 \code{checkJs}。
+真实代码语料使用 \file{experiments/scripts/realworld.mts} 为每个语料列出的选项。
+
+\subsection{基准测试配置}
+
+\autoref{tab:experiments} 给出每组实验的迭代次数。
+在每次迭代中，构建版本的顺序以种子 12345 随机排列。
+实验~K 的八种配置在 \file{experiments/benchmarks/scaling.mts} 中定义为预设，并连同其结果列于\autoref{tab:other-suites}。
+
+\subsection{规则的选项}
+
+\autoref{tab:options} 比较基线与 \ms{v2.0.0} 处的选项。
+
+\begin{table}[htbp]
+\centering\small
+\caption{\code{no-invalid-void-type} 的选项。}
+\label{tab:options}
+\begin{tabular}{@{}L{0.29}L{0.31}L{0.40}@{}}
+\toprule
+选项 & 基线 & \ms{v2.0.0} (\pr{13433})\\
+\midrule
+\code{allowInGenericTypeArguments} & \code{true}（默认）、\code{false} 或名称列表 & 已弃用；\code{true} 为默认行为，\code{false} 和列表保留语法检查\\
+\code{allowAsThisParameter} & \code{false}（默认）或 \code{true}；\code{this: void} & 同左，并包括用作 \code{this} 参数类型的类型参数\\
+\code{allow} & -- & \code{TypeOrValueSpecifier} 的列表 \cite{specifierDocs}，默认为空\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[style=ts, caption={启用 \ms{v2.0.0} 的类型感知行为并允许一个库类型的扁平配置。由于该拉取请求尚未合并，该配置不能用于 typescript-eslint 的已发布版本。}, label={lst:config}]
+export default tseslint.config(tseslint.configs.strictTypeChecked, {
+  languageOptions: { parserOptions: { projectService: true } },
+  rules: {
+    '@typescript-eslint/no-invalid-void-type': [
+      'error',
+      { allow: [{ from: 'package', package: 'some-library', name: 'Mutation' }] },
+    ],
+  },
+});
+\end{lstlisting}
+
+\subsection{机器状态}
+\input{\tabledir/machine-state}

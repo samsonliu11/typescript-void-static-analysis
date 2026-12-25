@@ -1,0 +1,191 @@
+{
+  "environment": {
+    "eslint": "10.17.0",
+    "node": "v25.9.0",
+    "parser": "8.77.0",
+    "platform": "darwin x64",
+    "typescript": "6.0.3"
+  },
+  "results": [
+    {
+      "id": "P1",
+      "kind": "correction",
+      "finding": "RV2",
+      "expect": "report",
+      "description": "new of a class that inherits its constructor",
+      "code": "class Base<T> {\n  constructor(public value: T, label: string) {}\n}\nclass Derived<U> extends Base<U> {}\nexport const d = new Derived<void>(undefined, 'a');\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "report",
+        "fc90becff": "report",
+        "fc90becff-member": "report",
+        "fc90becff-member-selective": "report"
+      }
+    },
+    {
+      "id": "P2",
+      "kind": "correction",
+      "finding": "RV2",
+      "expect": "accept",
+      "description": "new of a class with a constructor and a method returning T",
+      "code": "class Box<T> {\n  constructor(private value: T, label: string) {}\n  get(): T {\n    return this.value;\n  }\n}\nexport const b = new Box<void>(undefined, 'a');\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "accept",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P3",
+      "kind": "limit",
+      "finding": "RV2",
+      "expect": "report",
+      "description": "new of a class expression held by a variable",
+      "code": "const Box = class<T> {\n  constructor(public value: T, label: string) {}\n};\nexport const b = new Box<void>(undefined, 'a');\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "accept",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P4",
+      "kind": "correction",
+      "finding": "RV3",
+      "expect": "accept",
+      "description": "field initialized with a function expression",
+      "code": "class Getter<T> {\n  value!: T;\n  get = function (this: Getter<T>): T {\n    return this.value;\n  };\n}\nexport type G = Getter<void>;\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "accept",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P5",
+      "kind": "correction",
+      "finding": "RV3",
+      "expect": "accept",
+      "description": "field initialized with an arrow function, inferred return type",
+      "code": "class Getter<T> {\n  value!: T;\n  get = () => this.value;\n}\nexport type G = Getter<void>;\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "accept",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P6",
+      "kind": "limit",
+      "finding": "RV3",
+      "expect": "accept",
+      "description": "field initialized with an arrow function in parentheses",
+      "code": "class Getter<T> {\n  value!: T;\n  get = ((): T => this.value);\n}\nexport type G = Getter<void>;\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "report",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P7",
+      "kind": "limit",
+      "finding": "RV3",
+      "expect": "accept",
+      "description": "field initialized with an arrow function passed through a call",
+      "code": "declare function memo<F>(f: F): F;\nclass Getter<T> {\n  value!: T;\n  get = memo((): T => this.value);\n}\nexport type G = Getter<void>;\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "report",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P8",
+      "kind": "limit",
+      "finding": "RV3",
+      "expect": "accept",
+      "description": "field initialized with an object holding an arrow function",
+      "code": "class Getter<T> {\n  value!: T;\n  api = { get: (): T => this.value };\n}\nexport type G = Getter<void>;\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "report",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P9",
+      "kind": "limit",
+      "finding": "RV3",
+      "expect": "accept",
+      "description": "field initialized with an arrow function and a type assertion",
+      "code": "class Getter<T> {\n  value!: T;\n  get = (() => this.value) as () => T;\n}\nexport type G = Getter<void>;\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "report",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P10",
+      "kind": "correction",
+      "finding": "RV4",
+      "expect": "accept",
+      "description": "same type first as an element, then as a return type",
+      "code": "function make<T>(value: T, label: string) {\n  const v = value as T | null;\n  return { set(x: T | null, l: string) {}, get: () => v };\n}\nexport const m = make<void>(undefined, 'a');\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "accept",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "accept"
+      }
+    },
+    {
+      "id": "P11",
+      "kind": "correction",
+      "finding": "RV5",
+      "expect": "report",
+      "description": "50 inferred types from one declaration, T only in a required parameter",
+      "code": "declare function box<U, K>(value: U, key: K): { set: (value: U, key: K) => void };\nfunction make<T>(value: T, label: string) {\n  return {\n    p0: box(value, 0 as const),\n    p1: box(value, 1 as const),\n    p2: box(value, 2 as const),\n    p3: box(value, 3 as const),\n    p4: box(value, 4 as const),\n    p5: box(value, 5 as const),\n    p6: box(value, 6 as const),\n    p7: box(value, 7 as const),\n    p8: box(value, 8 as const),\n    p9: box(value, 9 as const),\n    p10: box(value, 10 as const),\n    p11: box(value, 11 as const),\n    p12: box(value, 12 as const),\n    p13: box(value, 13 as const),\n    p14: box(value, 14 as const),\n    p15: box(value, 15 as const),\n    p16: box(value, 16 as const),\n    p17: box(value, 17 as const),\n    p18: box(value, 18 as const),\n    p19: box(value, 19 as const),\n    p20: box(value, 20 as const),\n    p21: box(value, 21 as const),\n    p22: box(value, 22 as const),\n    p23: box(value, 23 as const),\n    p24: box(value, 24 as const),\n    p25: box(value, 25 as const),\n    p26: box(value, 26 as const),\n    p27: box(value, 27 as const),\n    p28: box(value, 28 as const),\n    p29: box(value, 29 as const),\n    p30: box(value, 30 as const),\n    p31: box(value, 31 as const),\n    p32: box(value, 32 as const),\n    p33: box(value, 33 as const),\n    p34: box(value, 34 as const),\n    p35: box(value, 35 as const),\n    p36: box(value, 36 as const),\n    p37: box(value, 37 as const),\n    p38: box(value, 38 as const),\n    p39: box(value, 39 as const),\n    p40: box(value, 40 as const),\n    p41: box(value, 41 as const),\n    p42: box(value, 42 as const),\n    p43: box(value, 43 as const),\n    p44: box(value, 44 as const),\n    p45: box(value, 45 as const),\n    p46: box(value, 46 as const),\n    p47: box(value, 47 as const),\n    p48: box(value, 48 as const),\n    p49: box(value, 49 as const),\n  };\n}\nexport const made = make<void>(undefined, 'a');\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "report",
+        "fc90becff": "report",
+        "fc90becff-member": "report",
+        "fc90becff-member-selective": "report"
+      }
+    },
+    {
+      "id": "P12",
+      "kind": "limit",
+      "finding": "RV5",
+      "expect": "report",
+      "description": "51 inferred types from one declaration, T only in a required parameter",
+      "code": "declare function box<U, K>(value: U, key: K): { set: (value: U, key: K) => void };\nfunction make<T>(value: T, label: string) {\n  return {\n    p0: box(value, 0 as const),\n    p1: box(value, 1 as const),\n    p2: box(value, 2 as const),\n    p3: box(value, 3 as const),\n    p4: box(value, 4 as const),\n    p5: box(value, 5 as const),\n    p6: box(value, 6 as const),\n    p7: box(value, 7 as const),\n    p8: box(value, 8 as const),\n    p9: box(value, 9 as const),\n    p10: box(value, 10 as const),\n    p11: box(value, 11 as const),\n    p12: box(value, 12 as const),\n    p13: box(value, 13 as const),\n    p14: box(value, 14 as const),\n    p15: box(value, 15 as const),\n    p16: box(value, 16 as const),\n    p17: box(value, 17 as const),\n    p18: box(value, 18 as const),\n    p19: box(value, 19 as const),\n    p20: box(value, 20 as const),\n    p21: box(value, 21 as const),\n    p22: box(value, 22 as const),\n    p23: box(value, 23 as const),\n    p24: box(value, 24 as const),\n    p25: box(value, 25 as const),\n    p26: box(value, 26 as const),\n    p27: box(value, 27 as const),\n    p28: box(value, 28 as const),\n    p29: box(value, 29 as const),\n    p30: box(value, 30 as const),\n    p31: box(value, 31 as const),\n    p32: box(value, 32 as const),\n    p33: box(value, 33 as const),\n    p34: box(value, 34 as const),\n    p35: box(value, 35 as const),\n    p36: box(value, 36 as const),\n    p37: box(value, 37 as const),\n    p38: box(value, 38 as const),\n    p39: box(value, 39 as const),\n    p40: box(value, 40 as const),\n    p41: box(value, 41 as const),\n    p42: box(value, 42 as const),\n    p43: box(value, 43 as const),\n    p44: box(value, 44 as const),\n    p45: box(value, 45 as const),\n    p46: box(value, 46 as const),\n    p47: box(value, 47 as const),\n    p48: box(value, 48 as const),\n    p49: box(value, 49 as const),\n    p50: box(value, 50 as const),\n  };\n}\nexport const made = make<void>(undefined, 'a');\n",
+      "diagnostics": [],
+      "outcomes": {
+        "bd0fe74d3": "accept",
+        "fc90becff": "accept",
+        "fc90becff-member": "accept",
+        "fc90becff-member-selective": "report"
+      }
+    }
+  ]
+}

@@ -1,0 +1,897 @@
+\section{实验结果}
+\label{sec:results}
+
+本节报告测量结果，\autoref{sec:discussion}对其进行解释。
+前六个小节比较基线、受评审版本 \ms{v2.0.0} 以及评审之后的修订。\autoref{sec:variants-results}比较各实现变体。
+三个本地变体（\autoref{sec:later-revisions}）的结果不是该拉取请求的结果；
+按成员上限的结果则适用于 \sha{cbd1deb0a}，即最后一次查看时该拉取请求的头部提交。
+任何未合并版本的结果，也都不是 typescript-eslint 某个已发布版本的结果。
+
+\subsection{人工构造用例集评估}
+
+\label{sec:suite-results}
+\autoref{tab:correctness} 给出混淆矩阵（\file{results/summaries/correctness.md}），\autoref{fig:diagnostics} 给出有类型信息时的结果以及真实代码语料的结果，\autoref{fig:coverage} 给出每个类别的一致程度。
+在有类型信息时，基线在其能够运行的 88 个用例中有 50 个与 R 一致，\ms{v2.0.0} 则在 93 个用例中有 85 个一致。\ms{v2.0.0} 没有误报（精确率 1.000），在 41 个要求报告的用例中漏掉 8 个（召回率 0.805）。
+没有类型信息时，它只报告 R7 和 R8 依据语法判定的 8 个用例，并接受所有类型实参和默认值，与文档所述一致。
+
+\begin{table}[htbp]
+\centering\small
+\caption{在正确性用例集上与 R 的一致程度（93 个已判定用例）。\emph{未运行}：构建版本拒绝该用例的选项。精确率和召回率只描述这一人工构造用例集。}
+\label{tab:correctness}
+\begin{tabular}{@{}L{0.23}L{0.10}R{0.06}R{0.06}R{0.06}R{0.06}R{0.09}R{0.10}R{0.10}L{0.14}@{}}
+\toprule
+构建版本 & 模式 & \TP & \FP & \TN & \FN & 未运行 & 精确率 & 召回率 & \FN{} 用例\\
+\midrule
+基线 & 有类型 & 13 & 11 & 37 & 27 & 5 & 0.542 & 0.325 & 27 个用例\\
+基线 & 无类型 & 8 & 16 & 64 & 0 & 5 & 0.333 & 1.000 & \\
+\ms{v1.0.0} & 有类型 & 34 & 14 & 37 & 5 & 3 & 0.708 & 0.872 & B8 B9 C15 H8 L1\\
+\ms{v1.1.0} & 有类型 & 37 & 11 & 40 & 2 & 3 & 0.771 & 0.949 & C15 H8\\
+\ms{v1.2.0} & 有类型 & 31 & 0 & 51 & 8 & 3 & 1.000 & 0.795 & 同 \ms{v2.0.0}\\
+\ms{v1.3.0} & 有类型 & 31 & 0 & 51 & 8 & 3 & 1.000 & 0.795 & 同 \ms{v2.0.0}\\
+\ms{v2.0.0} & 有类型 & 33 & 0 & 52 & 8 & 0 & 1.000 & 0.805 & C4 C5 C6 C8 C15 C19 H7 H8\\
+\ms{v2.0.0} & 无类型 & 8 & 0 & 85 & 0 & 0 & 1.000 & 1.000 & \\
+\midrule
+restfix（D1） & 有类型 & 34 & 0 & 52 & 7 & 0 & 1.000 & 0.829 & $-$C6\\
+ctorfix（D2） & 有类型 & 34 & 0 & 52 & 7 & 0 & 1.000 & 0.829 & $-$H8\\
+usesitefix（D3） & 有类型 & 36 & 0 & 52 & 5 & 0 & 1.000 & 0.878 & $-$C4 C5 C19\\
+allfixes & 有类型 & 39 & 0 & 52 & 2 & 0 & 1.000 & 0.951 & C8 H7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig08-diagnostic-behavior.pdf}
+\caption{各构建版本在有类型信息时的结果。(a) 正确性用例集的用例；(b) 真实代码语料中 \code{void} 类型实参的出现（省略 \TN{}：每个构建版本为 1,276 至 1,316）。
+虚线下方和右侧的构建版本 \sha{bd0fe74d3} 完成于评审之后。}
+\label{fig:diagnostics}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig12-regression-coverage.pdf}
+\caption{在有类型信息时，每个类别所运行的用例中与 R 一致的用例数（\TP{} 或 \TN）；不含有歧义的用例。最后一列为评审之后的构建版本。}
+\label{fig:coverage}
+\end{figure}
+
+\paragraph{有歧义的用例。} C10 把 \code{T} 作为元组剩余参数的非末尾元素传递，此时 R2（元素）与 R3（参数）相互矛盾。G8 调用一个未声明的函数。G9（用作 \code{() => Id<void>} 的 \code{type Id<T> = T}）和 G10（\code{Awaited<void>}）是类似恒等映射的别名：R 评判的是接收实参的声明，而该声明并未有意义地使用 \code{T}，但其实例化被用于返回类型。
+每个类型感知的构建版本都会报告 G9 和 G10。
+是否应当如此，是留给维护者的设计问题（\autoref{sec:limitations}）。
+
+\paragraph{评审之后的修订。}
+
+\phantomsection
+
+\label{sec:pr-suite}
+\autoref{tab:pr-suite} 在\autoref{tab:correctness} 的基础上增加了更晚的构建版本。97 个用例中有一个发生变化：H8，即对声明了构造函数的类使用 \code{new}，现在会被报告（RV2，D2）。
+召回率由 41 个中的 33 个提高到 41 个中的 34 个，即由 0.805 提高到 0.829。
+精确率保持为 1.000，没有类型信息时的结果相同。\sha{fc90becff} 和四个上限变体在每个用例上均与 \sha{bd0fe74d3} 一致。
+
+\begin{table}[htbp]
+\centering\small
+\caption{修正前后的正确性用例集，有类型信息（93 个已判定用例）。前三行重复\autoref{tab:correctness} 的内容。}
+\label{tab:pr-suite}
+\begin{tabular}{@{}L{0.24}R{0.07}R{0.07}R{0.07}R{0.07}R{0.11}R{0.09}L{0.28}@{}}
+\toprule
+构建版本 & \TP & \FP & \TN & \FN & 精确率 & 召回率 & \FN{} 用例\\
+\midrule
+基线 & 13 & 11 & 37 & 27 & 0.542 & 0.325 & 27 个用例\\
+\ms{v2.0.0} & 33 & 0 & 52 & 8 & 1.000 & 0.805 & C4 C5 C6 C8 C15 C19 H7 H8\\
+\code{v2.0.0-allfixes} & 39 & 0 & 52 & 2 & 1.000 & 0.951 & C8 H7\\
+\midrule
+\sha{bd0fe74d3} & 34 & 0 & 52 & 7 & 1.000 & 0.829 & C4 C5 C6 C8 C15 C19 H7\\
+\sha{fc90becff} & 34 & 0 & 52 & 7 & 1.000 & 0.829 & C4 C5 C6 C8 C15 C19 H7\\
+\midrule
+四个上限变体 & 34 & 0 & 52 & 7 & 1.000 & 0.829 & C4 C5 C6 C8 C15 C19 H7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+提高幅度很小，因为该用例集几乎没有针对所报告缺陷的用例。
+本研究没有在事后扩充用例集：加入已知新构建版本能够通过的用例，只会抬高数字，而不测量任何内容。C15 需要同时修正 D2 和 D3（\autoref{sec:false-negatives}），因此仍被漏掉。
+元组剩余参数实验的 18 种形式（\autoref{sec:d1}）在每个更晚的构建版本上均得到与 \ms{v2.0.0} 相同的结果，因此 D1 没有变化。
+
+\subsection{真实代码评估}
+\label{sec:realworld}
+\phantomsection
+
+\label{sec:rw-results}
+\autoref{tab:realworld} 和\autoref{fig:diagnostics}b 给出结果。有歧义的出现不计入统计；\emph{召回率下界}把它们计为漏报。
+
+\begin{table}[htbp]
+\centering\small
+\caption{真实代码中的出现（1,377 处，其中 3 处有歧义），依据按声明确定的基准真值评判（\file{results/summaries/realworld.md}）。}
+\label{tab:realworld}
+\begin{tabular}{@{}L{0.30}R{0.08}R{0.08}R{0.09}R{0.08}R{0.12}R{0.10}R{0.15}@{}}
+\toprule
+构建版本 & \TP & \FP & \TN & \FN & 精确率 & 召回率 & 召回率下界\\
+\midrule
+基线 & 0 & 0 & 1,316 & 58 & n/a & 0.000 & 0.000\\
+\ms{v1.0.0}, \ms{v1.1.0} & 58 & 40 & 1,276 & 0 & 0.592 & 1.000 & 0.951\\
+\ms{v1.2.0}, \ms{v1.3.0}, \ms{v2.0.0} & 58 & 0 & 1,316 & 0 & 1.000 & 1.000 & 0.951\\
+四个修正构建版本 & 58 & 0 & 1,316 & 0 & 1.000 & 1.000 & 0.951\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{被报告的内容。} R 要求报告的 58 处出现全部来自五个形如 \code{(error, result?: T) => void} 的回调类型：\code{@jsonjoy.com/fs-node-utils} 的 \code{TCallback}（38 处）、\code{@rspack/lite-tapable} 的 \code{Callback}（7 处）、\code{@rspack/core} 的 \code{CallbackCache}（7 处），以及 \code{webpack} 的两个回调类型（4 处和 2 处）。
+它们的类型参数是某个\emph{可选}参数的类型，而无论该参数是什么类型，调用方都可以省略它，因此相对于 \code{undefined}，\code{void} 并未增加任何含义。
+基线接受所有这些出现，因为它接受类型引用的每一个类型实参；
+每个类型感知的构建版本都会报告它们。
+这些软件包的作者是否更愿意在此处使用 \code{undefined}，尚不得而知；
+这些报告相对于 R 是正确的，但并未经他们确认。
+
+\paragraph{被接受的内容。} 其余 1,316 处已判定的出现，\ms{v1.2.0} 及更晚的版本均正确接受。
+其中大多数是 \code{Promise<void>}（960 处）和 \code{PromiseLike<void>}（47 处）。
+它们的类型参数是 \code{then} 的回调 \code{onfulfilled} 的最后一个必需参数，\code{Promise<void>} 的实现可以不带实参地调用该回调（R3，有见证程序）；
+它同时也是 \code{then} 的 \code{TResult1} 的默认值，而后者出现在返回类型中。
+其余部分包括生成器（\code{TReturn} 和 \code{TNext}）、tapable 钩子、\code{vitest} 的 \code{Awaitable} 和 \code{Assertion}，以及 \code{@types/node} 的三个定时器函数。
+
+\paragraph{里程碑版本之间的变化。} \ms{v1.0.0} 和 \ms{v1.1.0} 在 \code{monaco-editor} 声明的两个副本中报告了 \code{IEvent<T>} 的 40 处出现。\code{IEvent} 是一个接收监听器 \code{(e: T) => any} 的调用签名；\code{void} 经由监听器的最后一个必需参数而有意义，只有 \ms{v1.2.0} 的参数规则才能识别这一点。
+自 \ms{v1.2.0} 起，类型感知的构建版本在每一处已判定的出现上均与基准真值一致。
+三处有歧义的出现被每个构建版本接受。
+
+\paragraph{评审之后的修订。}
+
+\phantomsection
+
+\label{sec:pr-real}
+在这些语料上，\sha{bd0fe74d3}、\sha{fc90becff} 和四个上限变体所报告的内容逐个文件与 \ms{v2.0.0} 完全相同：报告了必须报告的 58 处出现，对不得报告的 1,316 处均未报告，对三处有歧义的出现也均未报告。
+该规则自身的测试（574 个检查单元）同样没有差异。
+
+\textbf{这证明没有发生回归，但并不证明这些修正有效}，因为这些语料没有触及被修正的代码。
+全部 1,377 处出现要么是类型引用（1,371 处），要么是类型参数默认值（6 处）。
+其中没有 \code{new} 表达式（RV2），而 RV1 涉及的是另一条规则。
+一个统计所更改代码运行次数的构建版本对其余发现给出的计数为零（\autoref{tab:pr-reach}）：对这 1,377 处出现，没有检查任何以函数初始化的字段，也没有检查任何推断的返回类型。
+原因在于结构：其中 1,373 处位于声明文件中，而声明文件既没有函数体，也没有字段初始化表达式。
+对于 \sha{fc90becff} 中的字段类型推断，同样如此。
+
+\begin{table}[htbp]
+\centering\small
+\caption{各实验触及被修正代码的程度，由 \sha{bd0fe74d3} 的一个构建版本统计（\file{experiments/scripts/budget-usage.sh}）。\emph{最大值}是针对一个类型参数从同一声明展开的最大类型数；
+预算为 50。}
+\label{tab:pr-reach}
+\begin{tabular}{@{}L{0.28}R{0.15}R{0.13}R{0.16}R{0.15}R{0.13}@{}}
+\toprule
+运行内容 & 所分析的类型参数 & 函数字段 & 推断的返回类型 & 展开的类型 & 最大值\\
+\midrule
+用例集，97 个用例 & 87 & 0 & 0 & 0 & 0\\
+语料 \code{sources} & 3 & 0 & 0 & 0 & 0\\
+语料 \code{libs} & 6 & 0 & 0 & 0 & 0\\
+语料 \code{packages} & 41 & 0 & 0 & 0 & 0\\
+该规则自身的测试 & 285 & 0 & 11 & 5 & 1\\
+探测用例（\autoref{sec:probes}） & 12 & 2 & 4 & 205 & 50\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+因此，支持 RV1、RV3、RV4 和 RV5 的修正的证据，是 15 个用例、探测用例、其他对抗性程序以及作者的测试，它们都是针对这些缺陷编写的。这些模式在应用代码中出现的频率尚不清楚。
+
+\subsection{回归测试}
+\label{sec:regression}
+
+\subsubsection{该规则自身测试上的差异}
+\label{sec:tests-corpus}
+用每个构建版本检查基线和 \ms{v2.0.0} 的测试代码片段，可以列出每项更改对既有预期的影响（\file{results/summaries/realworld.md}）。
+在基线和 \ms{v2.0.0} 都能运行的 467 个单元中，有 124 个发生变化：\ms{v2.0.0} 增加 44 个报告，减少 100 个报告（每个单元均列于 \file{results/raw/realworld/tests.txt}）。
+从 \ms{v1.2.0} 到 \ms{v2.0.0} 没有任何变化；
+在各项修正中，只有 D3 的原型改变了结果：10 个单元各增加一个报告。
+基线无法运行 76 个单元，因为其选项模式拒绝这些单元的选项；\ms{v1.0.0} 至 \ms{v1.3.0} 因同样的原因无法运行 70 个单元，并在没有程序时无法运行 252 个单元。
+
+\subsubsection{实验 J：解析器后端}
+\label{sec:exp-backends}
+typescript-eslint 既可以使用经典的 TypeScript 编译器 API 进行解析，也可以作为实验性选项使用原生编译器 tsgo 和 tsrs，由一个环境变量（\code{TYPESCRIPT\_ESLINT\_\codebreak EXPERIMENTAL\_\codebreak BACKEND}）选择。\file{experiments/scripts/backends.sh} 在基线和 \ms{v2.0.0} 处，对每个后端各运行三次 \code{no-invalid-void-type} 和 \code{no-unnecessary-type-arguments} 的测试文件；
+两个版本均用 \code{git archive} 提取，并链接到检出目录中已安装的软件包（\file{results/raw/backends}）。
+版本：TypeScript~6.0.3、tsgo 7.1.0-dev.20261009.1、tsrs 7.1.0-rc.1、vitest 5.1.0。
+
+全部 18 次运行均以状态~0 退出（\autoref{tab:exp-j}）。
+在 \ms{v2.0.0} 处，测试项目中针对 JSDoc \code{@template} 声明的四个测试（\code{Box}、\code{Listener}、\code{MaybeSetter}、\code{makeBoxReader}）在 tsgo 和 tsrs 上按测试文件的规定被跳过；
+其他测试全部通过。
+没有任何一次运行记录回退到经典后端。
+测试所导入的工作区软件包由 \ms{v2.0.0} 构建一次；
+其构建文件的校验和在运行前后相同，且检出目录中没有被修改的文件（\file{provenance.txt}）。
+
+\begin{table}[htbp]
+\centering\small
+\caption{实验 J：两条规则在每个后端上的测试，各运行三次，时间为 2026-12-20 的 18:06:17 至 18:09:34~UTC。}
+\label{tab:exp-j}
+\begin{tabular}{@{}L{0.30}L{0.16}R{0.13}R{0.13}R{0.13}R{0.15}@{}}
+\toprule
+提交 & 后端 & 通过 & 失败 & 跳过 & 运行次数\\
+\midrule
+基线 \sha{05c212380} & classic、tsgo、tsrs & 167 & 0 & 0 & 各 3 次\\
+\ms{v2.0.0} \sha{7e62194e0} & classic & 384 & 0 & 0 & 3\\
+\ms{v2.0.0} \sha{7e62194e0} & tsgo、tsrs & 380 & 0 & 4 & 各 3 次\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{后续修订。} 2026-12-23，在 \sha{fc90becff} 处对每个后端以相同的过程运行一次（\file{results/raw/subsequent-revisions/backends}）：在经典后端上有 458 个测试通过；
+在 tsgo 和 tsrs 上各有 454 个通过，被跳过的是同样的四个测试。
+没有测试失败。\autoref{sec:many-members}和\autoref{sec:ci-newest}给出在 \sha{cbd1deb0a} 处的测试。
+
+\paragraph{机器负载。} 与计时实验不同，实验 J 运行时，同一台机器上还在运行其他占用大量 CPU 的测试和基准测试：1 分钟平均负载在开始时为 3.58，结束时为 13.25。因此，不比较其记录的测试时长，只使用测试结果。
+
+\subsubsection{评审之后增加的测试}
+\label{sec:pr-tests}
+随着七项修正，该拉取请求增加了 53 个测试，其中 44 个针对 \code{no-invalid-void-type}，9 个针对 \code{no-unnecessary-type-arguments}（\autoref{tab:pr-tests}）。
+在 \ms{v2.0.0} 上，其中 23 个失败，包括四个栈溢出；
+其余 30 个是对照。
+全部 53 个测试在 \sha{bd0fe74d3} 上通过，运行环境包括经典的 TypeScript 6.0.3 和 4.8.4 以及两个原生后端。
+
+\begin{table}[htbp]
+\centering\small
+\caption{作者按发现列出的新测试（\file{author-checks/red-green.txt}、\file{regression-matrix.csv}）。}
+\label{tab:pr-tests}
+\begin{tabular}{@{}L{0.20}R{0.16}R{0.24}R{0.20}R{0.20}@{}}
+\toprule
+发现 & 新测试 & 在 \sha{7e62194e0} 处失败 & 其中溢出 & 在 \sha{bd0fe74d3} 处失败\\
+\midrule
+RV1 & 7 & 5 & 0 & 0\\
+RV2 & 9 & 4 & 0 & 0\\
+RV3 & 14 & 5 & 0 & 0\\
+RV4 & 8 & 5 & 0 & 0\\
+RV5 & 15 & 4 & 4 & 0\\
+\midrule
+合计 & 53 & 23 & 4 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+作者还报告，该插件的完整测试套件在本地通过（34,989 个通过，175 个跳过）；
+并且撤销或破坏这些修正的 12 个部分中的任何一个，都会使至少一个测试失败或使测试运行崩溃（\file{author-checks/mutants.txt}）。
+该项目自身的持续集成在已推送的提交上运行了这些新测试（\autoref{sec:ci-updated}）。 
+
+\sha{fc90becff} 又为 \code{no-invalid-void-type} 增加了 21 个针对已初始化字段的测试。
+
+\subsubsection{持续集成中的测试}
+\label{sec:ci-tests}
+该项目的持续集成也运行这些测试。
+对于受评审的提交，作业日志显示该规则的测试在多个 Node.js 版本、所支持的最旧 TypeScript 版本以及原生后端上运行（\autoref{tab:ci-jobs}）。
+每个运行该规则测试文件的作业都运行了全部 311 个测试；
+使用最旧 TypeScript 的作业跳过了其中 2 个，tsgo 作业跳过了 4 个。
+项目服务的 tsrs 作业没有运行两条规则中任何一条的测试文件，因此持续集成没有用 tsrs 测试该规则；
+实验~J 则进行了此项测试（\autoref{sec:exp-backends}）。
+
+\begin{table}[htbp]
+\centering\small
+\caption{运行 50605453973 中运行两条规则测试文件的作业，依据其日志。}
+\label{tab:ci-jobs}
+\begin{tabular}{@{}L{0.58}L{0.24}L{0.18}@{}}
+\toprule
+作业 & 测试文件 & 测试数\\
+\midrule
+Unit Tests (ubuntu-latest, Node 24, eslint-plugin, shard 4/4) & no-invalid-void-type & 311\\
+Unit Tests (ubuntu-latest, Node 18, eslint-plugin, shard 4/4) & no-invalid-void-type & 311\\
+Unit Tests (eslint-plugin, oldest TypeScript, 2/2) & no-invalid-void-type & 311，跳过 2\\
+Unit Tests with Project Service (eslint-plugin, tsgo, 4/4) & no-invalid-void-type & 311，跳过 4\\
+Unit Tests (ubuntu-latest, Node 24 和 18, shard 3/4) & no-unnecessary-type-arguments & 各 73\\
+Unit Tests (eslint-plugin, oldest TypeScript, 2/2) & no-unnecessary-type-arguments & 73\\
+Unit Tests with Project Service (eslint-plugin, tsgo, 3/4) & no-unnecessary-type-arguments & 73\\
+Unit Tests with Project Service (tsrs, ubuntu-latest) & 均未运行 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\phantomsection
+对于 \sha{bd0fe74d3}，保存了与该插件或 tsrs 有关的 16 个作业的日志。
+
+\autoref{tab:ci-updated} 将两条规则的测试与先前的运行进行比较：分别增加 44 个和 9 个，即\autoref{sec:pr-tests}中的 53 个新测试。tsrs 作业仍没有运行两条规则中任何一条的测试文件。
+四个 Node~24 作业合计通过该插件的 35,014 个测试，跳过 175 个；
+四个 tsgo 作业通过 35,009 个，跳过 180 个；
+使用所支持的最旧 TypeScript 的两个作业通过 29,368 个，跳过 239 个。
+没有测试失败。
+
+\begin{table}[htbp]
+\centering\small
+\caption{持续集成中两条规则测试文件的测试数，依据两次运行的作业日志。}
+\label{tab:ci-updated}
+\begin{tabular}{@{}L{0.46}R{0.27}R{0.27}@{}}
+\toprule
+测试文件与环境 & 运行 50605453973，\sha{7e62194e0} & 运行 51253326205，\sha{bd0fe74d3}\\
+\midrule
+no-invalid-void-type，Node 18 和 24 & 311 & 355\\
+no-invalid-void-type，最旧的 TypeScript & 311，跳过 2 & 355，跳过 2\\
+no-invalid-void-type，tsgo & 311，跳过 4 & 355，跳过 4\\
+no-unnecessary-type-arguments，以上全部环境 & 73 & 82\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在 \sha{e7d9df92c} 和 \sha{fc90becff} 处，CI 工作流的全部 29 个作业均成功；其日志未保存。\autoref{sec:ci} 按时间给出每个提交的检查结果。
+
+\subsubsection{覆盖率}
+\label{sec:coverage}
+Codecov 报告两个数值，它们回答不同的问题。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[补丁覆盖率] 是该拉取请求增加或修改的行中由测试执行的比例。
+其值为 100\,\%，目标为 90\,\%：“All modified and coverable lines are covered by tests.”在 Codecov 列出的七个源文件中，六个被完全覆盖；\file{misc.ts} 的更改行中没有可覆盖的内容，仍为 98.59\,\%。
+\item[项目覆盖率] 是该仓库所有可覆盖行中由测试执行的比例。
+头部提交处为 91.06\,\%，基础提交 \sha{05c2123} 处为 91.34\,\%，变化为 $-0.29$ 个百分点；
+增加 470 行、372 个命中行、56 个未命中行和 42 个部分覆盖行。
+\end{description}
+这两个数值并不矛盾，但所保存的数据不能解释项目覆盖率的下降。Codecov 列出的 17 个标志全部上升（0.01 至 8.42 个百分点），并注明其报告落后于 \code{main} 的头部 11 个提交。
+未考察增加的 56 个未命中行位于何处。 
+
+在 \sha{bd0fe74d3} 处，Codecov 给出的补丁覆盖率由 100\,\% 降至 99.75\,\%：\file{getTypeParameterUses.ts} 中有一行仅被部分覆盖。
+项目覆盖率为 91.08\,\%，相对于同一基础提交 \sha{05c2123} 变化 $-0.26$ 个百分点。
+
+在 \sha{fc90becff} 处，补丁覆盖率为 99.76\,\%，有一行仅被部分覆盖；项目覆盖率为 91.76\,\%，此时与 \sha{6a7b0ea} 比较（$+0.14$ 个百分点）。
+
+\subsection{对抗性评估}
+\label{sec:adversarial}
+
+\subsubsection{评审发现}
+
+\label{sec:review}
+2026-12-20 13:09:18~UTC，hoanle0126（其在 GitHub 上与该仓库的关系为 \emph{contributor}）针对头部提交 \sha{7e62194e0} 提交了对 \pr{13433} 的评审，状态为 \emph{commented}（评审 6430338996）。
+其四条行内评论报告了五个可能的缺陷，本报告称之为 RV1 至 RV5（在 \file{results/raw/review} 的文件中为 R1 至 R5；
+不要与参考语义的规则 R1 至 R8 混淆）。
+这些发现及其解释和示例均出自评审者。
+这些评论及其时间戳和 URL 于 2026-12-20 18:11:25~UTC 以只读方式保存（\file{evidence/github/raw/review-snapshot-2026-12-20T18-11Z}）；
+当时四个讨论串均未解决且未过期，该拉取请求处于开放状态，未合并，状态为 \emph{review required}。
+本研究没有在该拉取请求上发布任何内容。
+本研究检查了所报告的表现能否在其构建版本上复现（\file{experiments/scripts/review-symptoms.mts}、\file{results/raw/review}）。\autoref{tab:review} 概述其结果。
+
+{\small
+\begin{longtable}{@{}L{0.06}L{0.30}L{0.30}L{0.34}@{}}
+\caption{评审报告的缺陷及其表现能否复现（含对照共 15 个用例，运行于基线、\ms{v2.0.0} 和 \code{v2.0.0-allfixes}；\file{results/raw/review/README.md}）。}
+\label{tab:review}\\
+\toprule
+& 评审者的报告（评论，文件:行） & 在 \ms{v2.0.0} 处的复现 & 与本报告的关系\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\emph{\autoref{tab:review}，续}}\\
+\toprule
+& 评审者的报告（评论，文件:行） & 在 \ms{v2.0.0} 处的复现 & 与本报告的关系\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RV1 & \code{no-unnecessary-type-arguments} 的自动修复移除了 \code{typeof import('./mod').make<string>} 中的 \code{<string>}（\href{\repoURL/pull/13433\#discussion_r4993096823}{r4993096823}，\file{no-unnecessary-type-arguments.ts:109}） & 已复现：被报告并被修复；检查器给出的别名类型由 \code{(value: string) => string} 变为 \code{<T = string>(value: T) => T}。使用限定名称时亦然；对照符合预期 & 新发现：本研究未发现；原型未处理（\code{allfixes} 的行为相同）\\
+RV2 & 存在显式的 \code{constructor} 时，\code{new} 跳过该类的类型参数（\href{\repoURL/pull/13433\#discussion_r4993096827}{r4993096827}，\file{getTypeParametersForTypeArguments.ts:106}） & 已复现：\code{new Box<void>(undefined, 'a')} 未被报告；隐式构造函数的对照被报告 & 与 D2（\autoref{sec:d2}）为同一缺陷，各自独立报告；D2 的原型会报告该用例\\
+RV3 & 初始化表达式被跳过，因此 \code{get = (): T => this.value} 之类的箭头函数类字段会导致误报（\href{\repoURL/pull/13433\#discussion_r4993096829}{r4993096829}，\file{getTypeParameterUses.ts:179}） & 已复现：评审者的两个字段均被报告，等价的方法则未被报告；数据字段被报告，符合预期 & 新发现；原型未处理\\
+RV4 & \code{visited} 忽略位置，因此 \code{T | null} 之类的类型若先出现在非末尾参数中，在返回类型中就会被跳过：一种依赖于顺序的误报（\href{\repoURL/pull/13433\#discussion_r4993096832}{r4993096832}，\file{getTypeParameterUses.ts:335}） & 已复现：当推断的返回类型为 \code{\{ set: (x: T | null, label: string) => \{\}, read: () => this.v \}} 时，\code{void} 被报告；成员顺序颠倒时则未被报告 & 新发现；原型未处理\\
+RV5 & 没有深度限制时，递归的内联映射类型会绕过 \code{visited} 并使栈溢出（同一评论） & 已复现：规则遍历推断返回类型时，在 TypeScript 的 \code{instantiateType} 中出现 \code{RangeError: Maximum call stack size exceeded}；\code{tsc} 检查该文件时没有诊断信息，基线可以检查该文件；60 层的有限嵌套能够终止 & 新发现；原型未处理\\
+\end{longtable}
+}
+
+对于 RV5，用编译器 API 以非递归方式遍历同一类型时，在 3,000 层中的每一层都发现一个新的类型对象，每个对象均以相同的 91 个字符输出，且遍历结束时没有错误（\file{results/raw/review/r5-iterative-probe.txt}）。
+这与评审者的解释一致，即递归绕过了以类型标识为键的 \code{visited}。
+溢出时记录的栈为何只有 45 帧，以及哪些代码消耗了栈，均未查明；
+增大 V8 的栈大小未能避免溢出。
+复现运行开始时，由于同一台机器上的其他测试，1 分钟平均负载为 147.6，因此不报告其时长。
+
+\paragraph{各构建版本的结果。}
+\phantomsection
+
+\label{sec:pr-cases}
+这 15 个用例在修正之前编写，此后未作更改。\autoref{fig:pr-evaluation}a 给出结果。\sha{bd0fe74d3} 在全部 15 个用例上给出预期结果，\sha{fc90becff} 和四个上限变体亦然。
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig14-post-review.pdf}
+\caption{评审之后的结果（\file{results/summaries/post-review.md}）。(a) 评审的 15 个用例。R1a 至 R5b 是 \file{results/raw/review} 中的标识；
+它们属于 RV1 至 RV5，而不是参考语义的规则 R1 至 R8。(b) \autoref{sec:probes}的 12 个探测用例。(c) 不同预算下对有限类型的判定。(d) 不同预算下处理无限展开类型的工作量；\ms{v2.0.0} 在所有这些类型上均溢出。}
+\label{fig:pr-evaluation}
+\end{figure}
+
+在 \ms{v2.0.0} 处，有\textbf{七个}用例未得到预期结果。
+其中六个是错误判定（R1a、R1b、R2a、R3a、R3c 和 R4a）。
+第七个，即 R5a，以栈溢出告终，未产生任何判定。
+另有两个相近的数字属于其他集合：\code{v2.0.0-allfixes} 在这 15 个用例中有六个失败，因为其 D2 修正修复了 R2a；
+而作者自己的 13 个示例在 \ms{v2.0.0} 处也有七个失败，其中两个是溢出（\file{author-checks/threads.txt}）。
+
+基线在四个用例上与预期结果不同（R1c、R2a、R2b 和 R3e）。这些都是基线不检查的类型实参中的漏报。
+
+\subsubsection{对修正的探测}
+\label{sec:probes}
+为寻找这些修正的局限，12 个探测用例对被修正的模式作出变化。
+它们全部能够通过编译。\sha{bd0fe74d3} 在 12 个探测用例中误判六个（\autoref{fig:pr-evaluation}b）：四个是误报，涉及初始化表达式本身不是函数的字段（P6 至 P9）；
+另外两个分别是由变量持有的类表达式（P3）和超出预算的类型（P12）。\sha{fc90becff} 修正了 P6 至 P9，误判两个，即 P3 和 P12。
+除按成员上限外，各上限变体还能正确判定 P12。\autoref{sec:pr-remaining}列出仍然存在的错误。
+
+\subsubsection{用于后续修订的程序}
+\label{sec:later-results}
+\autoref{tab:later-results} 汇总五个构建版本在所有对抗性程序上的判定。
+在 36 个类字段中，有 25 个使 \code{void} 有意义。\sha{bd0fe74d3} 只接受其中一个，即直接以函数初始化的字段，并错误地报告了其余 24 个。\sha{fc90becff} 对全部 36 个均判定正确。
+
+17 个有限推断类型位于搜索上限附近，其中 16 个要求报告。\sha{bd0fe74d3} 和 \sha{fc90becff} 漏掉其中十个，这十个均含有来自同一声明的 50 个以上的类型。
+没有上限的 \ms{v2.0.0} 对全部 17 个均判定正确。
+在十个无限展开的推断类型上，\ms{v2.0.0} 从未得出判定：它在其中九个上栈溢出，在第十个上耗尽了 1,024~MB 的堆。
+所有更晚的构建版本在全部十个上均能结束。
+
+八个含有大量字段的类显示了 \sha{fc90becff} 的一种副作用。
+若一个类有超过 50 个字段，其初始化表达式提及 \code{this} 且其类型来自同一声明，则预算耗尽，无效的 \code{void} 不再被报告（两个程序，分别有 51 个和 60 个字段）。\sha{bd0fe74d3} 不推断这些字段的类型，对全部八个均予以报告。
+
+\begin{table}[htbp]
+\centering\small
+\caption{各构建版本在对抗性程序和正确性用例集上的错误判定（\file{results/summaries/subsequent-revisions.md}）。\emph{误报}和\emph{漏报}为报告计数；\emph{未结束}：分析未能完成。
+最后两个构建版本是本地实验；两种按成员上限见\autoref{tab:comparison}。}
+\label{tab:later-results}
+\begin{tabular}{@{}L{0.27}L{0.145}L{0.145}L{0.145}L{0.145}L{0.15}@{}}
+\toprule
+程序 & \ms{v2.0.0} & \sha{bd0fe74d3} & \sha{fc90becff} & 共享上限 & 选择性上限\\
+\midrule
+评审的 15 个用例 & 7 & 0 & 0 & 0 & 0\\
+12 个探测用例 & 9 & 6 & 2 & 1 & 1\\
+36 个类字段 & 25 误报 & 24 误报 & 0 & 0 & 0\\
+17 个有限推断类型 & 0 & 10 漏报 & 10 漏报 & 3 漏报 & 1 漏报\\
+10 个无限推断类型 & 10 未结束 & 0 & 0 & 0 & 0\\
+8 个含有大量字段的类 & 0 & 0 & 2 漏报 & 0 & 0\\
+\midrule
+用例集的 97 个用例 & 8 漏报 & 7 漏报 & 7 漏报 & 7 漏报 & 7 漏报\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{性能}
+
+\label{sec:experiments}
+实验 A 至 K（\autoref{tab:experiments}）测量截至受评审提交的构建版本。
+这些实验没有在后续修订上重复，后续修订的代价另行测量（\autoref{sec:later-cost}）。\autoref{app:tables} 包含完整的表格。
+实验~B 的结果见\autoref{sec:exp-b}，实验~J 的结果见\autoref{sec:exp-backends}。
+
+\subsubsection{实验 A：基线与 \texorpdfstring{\ms{v2.0.0}}{v2.0.0}}
+\label{sec:exp-a}
+在两个没有 \code{void} 类型实参的场景 \code{no-void} 和 \code{return-voids} 上，\ms{v2.0.0} 的冷检查开销为 $-4.0$ 和 1.0~ms，处于四分位距之内：没有 \code{void} 类型实参的程序不付出任何代价。
+在规则有类型实参需要判定的场景中，冷检查开销介于 18.1~ms（\code{deep-nesting}）与 119.6~ms（\code{inferred-returns}）之间，而基线为 $-3.9$ 至 17.0~ms。
+在热检查中，\ms{v2.0.0} 的开销介于 $-1.5$ 与 25.4~ms（\code{multi-file}）之间，而基线为 $-2.3$ 至 14.4~ms（全部 17 个场景）。
+报告的差异符合参考语义的要求：\ms{v2.0.0} 报告 \code{distinct-generics}（300 处）和 \code{mutual-recursion}（600 处）中为基线所接受的数据用途，并接受 \code{calls} 的 1,000 次调用和 \code{inferred-returns} 的 300 个推断返回类型，而后两者均被基线报告。
+
+\subsubsection{实验 C：有类型信息与无类型信息}
+\label{sec:exp-c}
+没有程序时（\code{v2.0.0:untyped}），\ms{v2.0.0} 的代价与基线相同：在 \code{calls} 上，冷检查为 26.4~ms，基线为 28.9~ms；
+在 \code{distinct-generics} 上为 42.7~ms，基线为 44.1~ms。
+此时它对类型实参不作任何报告，与文档一致。
+设置 \code{allowInGenericTypeArguments: false} 时，它同样不请求类型信息，代价大致相同（28.4 和 43.9~ms），并报告每一个 \code{void} 类型实参，与基线使用该选项时一致。
+因此，只有提供类型信息的配置才付出类型感知判定的代价，其值为有类型信息与无类型信息两列之差：在该实验组中，\code{calls} 为 39.6~ms，\code{distinct-generics} 为 44.9~ms，\code{lib-types} 为 31.6~ms。
+
+\subsubsection{实验 D：冷检查、热检查与进程的首次检查}
+\label{sec:exp-d}
+在合成场景中，\ms{v2.0.0} 的热检查比其冷检查最多快 75\,\%（\code{inferred-returns}：39.6 对 160.1~ms；\autoref{fig:coldwarm}a），因为程序级缓存和检查器自身的缓存均已填充。
+在冷检查很少查询检查器的场景中，例如 \code{lib-types} 或 \code{return-voids}，两者相差不超过 4\,\%。
+在新进程中（\autoref{fig:coldwarm}b，每个构建版本 15 个进程），首次检查还要首次运行该规则和检查器的代码，此时 JIT 编译器尚未对其进行优化；
+加载模块的时间不包括在内。
+在 \code{calls} 上，首次检查使用 \ms{v2.0.0} 时为 83.6~ms，使用基线时为 56.9~ms，不启用该规则时为 10.9~ms；
+在同一进程中对同一程序进行的第二次检查分别为 12.8、12.7 和 9.8~ms。
+在 \code{lib-types} 和 \code{multi-file} 上，首次检查为 78.0 和 86.4~ms，基线为 57.7 和 64.4~ms；
+第二次检查为 28.0 和 29.7~ms，基线为 18.8 和 20.7~ms。
+因此，在这些场景中，从命令行检查一次的用户比使用基线时多付出约 20 至 27~ms，而再次检查同一程序时最多多付出 9.2~ms。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig10-cold-warm.pdf}
+\caption{实验 B 和 D。(a) 17 个合成场景中，不启用该规则、\ms{v1.2.0} 和 \ms{v2.0.0} 的冷检查与热检查中位数（对数坐标轴）。(b) 新进程的首次与第二次检查，每个构建版本 15 个进程，并给出四分位距；
+两次检查针对同一程序。}
+\label{fig:coldwarm}
+\end{figure}
+
+\subsubsection{实验 E：嵌套深度}
+\label{sec:exp-e}
+一百个别名把其类型参数嵌套在 1 至 64 层 \code{Box<\dots>} 中，并各以 \code{void} 实例化一次（\autoref{fig:runtime}a）。
+在每个深度，搜索均出队 101 个节点（\file{results/processed/benchmark-counters.csv}）；
+深度只会加长遍历和检查器所读取的声明。\ms{v2.0.0} 的冷检查开销由深度~1 时的 11.1~ms 增长到深度~64 时的 40.2~ms，远低于与深度成正比的增长；
+热检查开销保持在 8~ms 以下。
+没有类型信息时，该规则在任何深度上都没有可测量的代价。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig09-runtime-depth.pdf}
+\caption{实验 E 和 F。(a) 冷检查中位数随嵌套深度的变化，并给出四分位距。(b) 枢纽、链和环的冷检查中位数随图规模 $n$ 的变化（对数坐标轴）。(c) 搜索出队的节点数，由计数构建版本给出，并以 $n$ 和 $n^2$ 作为参照。}
+\label{fig:runtime}
+\end{figure}
+
+\subsubsection{实验 F：类型参数图}
+\label{sec:exp-f}
+由 $n$ 个传递别名构成、以属性（否定）或返回类型（肯定）结尾的链，以及由 $n$ 个别名构成的环，均为线性：搜索出队 $n$ 个节点；
+在 $n=800$ 时，\ms{v2.0.0} 的冷检查开销在否定链上为 26.4~ms，在环上为 22.7~ms。
+如\autoref{sec:hub}所述，枢纽是二次的：在 $n=1{,}600$ 时出队 $n(n+5)$ 个节点，冷检查为 745.1~ms，而 \ms{v1.0.0} 为 32,251.5~ms（\autoref{fig:runtime}b、c）。
+
+在枢纽图族上，计数构建版本显示了各次搜索如何重复工作。$n$ 次搜索出队 $n(n+5)$ 个节点，在 $n=1{,}600$ 时为 2,568,000 个，而由 $n$ 个类型参数构成的链和环（测量至 $n=800$）出队 $n$ 个（\file{results/processed/benchmark-counters.csv}）。
+
+时间与此相应（\autoref{fig:runtime}b）。
+从 $n=800$ 到 $n=1{,}600$，\ms{v2.0.0} 相对于不启用该规则的冷检查开销由 191.3~ms 增长到 614.9~ms，为 3.2 倍。\ms{v1.0.0} 在每次搜索中都重新计算枢纽及其 $n$ 个类型实参的用途，其开销由 7,611~ms 增长到 32,121~ms，为 4.2 倍，并且是 \ms{v2.0.0} 的 52 倍。\ms{v1.1.0} 在文件内缓存用途，从而消除了这一倍数。
+自 \ms{v1.3.0} 起，热检查从程序级缓存中得到答案：在 $n=1{,}600$ 时，\ms{v2.0.0} 为 142.0~ms，不启用该规则时为 123.5~ms。
+这一模式是合成的，未测量此类枢纽在真实代码中有多常见；
+在所测量的最大真实项目（实验~I）上，\ms{v2.0.0} 与基线耗时相同（冷检查为 380.8 和 381.6~ms）。 
+
+\subsubsection{实验 G：共享声明的文件}
+\label{sec:exp-g}
+$k$ 个文件各自以 \code{void} 实例化某个共享文件中相同的 50 个声明。
+无论 $k$ 取何值，50 个类型参数的用途都只计算一次，由程序级缓存回答的查询比例由 $k=5$ 时的 0.80 升至 $k=80$ 时的 0.988。\ms{v2.0.0} 的冷检查开销随 $k$ 线性增长，由 $k=1$ 时的 4.1~ms 增长到 $k=80$ 时的 59.8~ms，这是检查器解析每个文件中类型实参的代价。
+
+\subsubsection{实验 H：共用一个程序或每个文件一个程序}
+\label{sec:exp-h}
+对 $k=64$ 的 64 个文件，或使用一个共用程序，或为每个文件使用一个程序进行检查。
+共用一个程序时，用途计算 50 次；
+使用 64 个程序时计算 3,200 次，冷检查耗时为 214.9~ms，而前者为 132.4~ms（不启用该规则时分别为 58.5 和 55.8~ms）。
+热检查时，两者均约为 85~ms。
+为每个文件创建一个程序的设置无法获得程序级缓存的收益。
+
+\subsubsection{实验 I：真实项目}
+\label{sec:exp-i}
+\ms{v2.0.0} 处 \file{packages/eslint-plugin/src} 的 248 个源文件位于一个程序中，其中只有一个 \code{void} 类型实参到达检查器。
+冷检查时，基线耗时 381.6~ms，\ms{v2.0.0} 耗时 380.8~ms，没有类型信息时为 378.7~ms，\code{v2.0.0-allfixes} 为 359.8~ms，四分位距为 18 至 26~ms 且相互重叠；
+不启用该规则时为 301.1~ms。
+在该项目上，类型感知分析没有可测量的代价。
+只有一个类型实参，这更多地反映了该项目的特点，而不是该分析的特点，因此实验~I 界定的是该规则监听器的代价，而不是该分析的代价。
+
+\subsubsection{实验 K：选项}
+\label{sec:exp-k}
+在 \ms{v2.0.0} 的八种配置下检查一个含有 160 个 \code{void} 类型实参的文件（数据类型、读取器、使用 \code{this} 参数的处理函数和 \code{Promise} 各 40 个）。
+报告数与配置相符：默认为 80 个，设置 \code{allowAsThisParameter} 时为 40 个，使用 40 个名称或一个名称的允许列表时为 40 或 79 个，设置 \code{allowInGenericTypeArguments: false} 时为 160 个，使用名称列表时为 120 个。
+允许列表的冷检查比默认配置（11.8~ms）多 2.1 至 4.0~ms，因为每个类型实参都要与说明符匹配。
+已弃用的语法模式的代价与基线相同（7.1 和 7.3~ms，基线为 6.5~ms）。
+
+\subsection{内存消耗}
+
+\label{sec:exp-memory}
+\autoref{fig:memory} 给出冷检查期间分配的内存和检查之后保留的堆，以及\autoref{sec:gc}的程序释放之后剩余的堆。
+分配量随检查器所做的工作增加：在 \code{trailing-with-bodies} 上，\ms{v1.1.0} 和 \ms{v1.2.0} 为 57.3 和 57.0~MB，自 \ms{v1.3.0} 起为 22.8~MB，\code{v2.0.0-allfixes} 又回到 57.4~MB。
+保留的堆并不随缓存条目数变化：有 600 个已缓存类型参数的 \code{distinct-generics} 保留 0.17~MB，而有 300 个的 \code{inferred-returns} 自 \ms{v1.1.0} 起保留 2.4~MB。
+因此，保留的内存很可能大多是检查器为推断的返回类型所创建并随其程序保存的类型（这是一个假设；
+未将堆归因到具体对象）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig11-memory.pdf}
+\caption{内存。(a) 冷检查期间分配的内存，(b) 检查之后保留的内存，均为每个场景和构建版本的中位数（synthetic 实验组）。(c) 程序释放且 ESLint 的最后一个引用被替换之后的堆，相对于每个构建版本开始时的值（\autoref{sec:gc}）。}
+\label{fig:memory}
+\end{figure}
+
+\paragraph{程序的释放。}
+\phantomsection\label{sec:gc-results}
+
+在所记录的运行中（\file{results/processed/memory.csv}），包括基线和不启用该规则的构建版本在内，每个构建版本在冲刷之前均有 10 个程序中的 9 个被回收，最后一个仍被 ESLint 引用。
+冲刷之后，21 次测量中有 20 次为 10 个中的 10 个均被回收。
+例外是 \code{multi-file} 上的 \ms{v2.0.0}，它是该进程中七个构建版本的最后一个，报告程序~9 未被回收；
+冲刷之后，其堆比该构建版本开始时高 0.41~MB，处于该规则其他构建版本的范围之内（0.18 至 1.63~MB）。
+另外重复三次，每次将 \ms{v2.0.0} 置于最前和最后，\ms{v2.0.0} 的全部六次测量中均为 10 个中的 10 个被回收（\file{results/raw/benchmarks/memory-recheck}）。
+这些重复运行时，实验~J 和其他占用大量 CPU 的工作也在使用同一台机器，但这不影响哪些内容被回收。
+因此，观察结果是：在 \ms{v2.0.0} 的 9 次测量中（3 次为记录，6 次为重复），有 8 次缓存没有使程序保持存活，而唯一的例外未能复现。
+一种可能的解释是某个终结回调未及时运行，因为 JavaScript 对终结回调何时运行不作保证，但这一点未经检验（假设）。
+
+\subsection{实现变体比较}
+\label{sec:variants-results}
+
+\subsubsection{实验 B：里程碑版本}
+\label{sec:exp-b}
+\autoref{tab:exp-b} 选取了各里程碑版本差异最大的场景；\autoref{fig:coldwarm}a 给出全部 17 个场景。\ms{v1.0.0} 的代价来自解析接收方和遍历声明。\ms{v1.1.0} 增加了推断，其代价在 \code{inferred-returns} 和 \code{trailing-with-bodies} 上最高。\ms{v1.3.0} 使多文件场景的冷检查与基线接近得多，并使许多热检查接近不启用该规则时的检查（\autoref{sec:caches}、\autoref{sec:deferred}）。\code{v2.0.0-allfixes} 与 \ms{v2.0.0} 的差异仅出现在 \code{trailing-with-bodies}（449.2 对 95.7~ms）和 \code{trailing-parameters}（79.7 对 76.9~ms，处于四分位数之内）上，这两个场景还分别增加了 D3 修正所带来的 300 个和 150 个报告。
+
+\begin{table}[htbp]
+\centering\small
+\caption{实验 B：五个场景的冷检查中位数，单位为毫秒。第一列为不启用该规则时的检查。}
+\label{tab:exp-b}
+\begin{tabular}{@{}L{0.22}R{0.08}R{0.10}R{0.085}R{0.085}R{0.085}R{0.085}R{0.085}R{0.095}@{}}
+\toprule
+场景 & empty & 基线 & v1.0.0 & v1.1.0 & v1.2.0 & v1.3.0 & v2.0.0 & allfixes\\
+\midrule
+\code{cross-file-forwarding} & 47.6 & 62.1 & 333.6 & 496.6 & 439.5 & 86.1 & 83.1 & 84.0\\
+\code{trailing-with-bodies} & 56.0 & 59.0 & 97.2 & 447.4 & 438.5 & 92.8 & 95.7 & 449.2\\
+\code{inferred-returns} & 40.6 & 41.9 & 79.5 & 153.4 & 151.6 & 166.4 & 160.1 & 160.9\\
+\code{multi-file} & 43.3 & 60.3 & 103.3 & 116.6 & 114.5 & 78.6 & 84.5 & 77.1\\
+\code{long-cycles} & 45.0 & 50.1 & 128.9 & 139.3 & 139.9 & 139.5 & 142.8 & 133.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在多个文件共享声明时，\ms{v1.3.0} 的程序级缓存才有明显作用。\code{cross-file-forwarding} 包含 80 个文件，它们通过某个共享文件中同一条由 100 个别名构成的链传递 \code{void}；
+在该场景中，\ms{v1.3.0} 的冷检查耗时为 86.1~ms，而 \ms{v1.2.0} 为 439.5~ms；
+在 \code{multi-file} 上为 78.6 对 114.5~ms。
+在重复使用该程序的热检查中，\ms{v1.3.0} 及更晚的版本从缓存中得到答案：在 \code{long-cycles} 上，热检查为 59.5~ms，而 \ms{v1.2.0} 为 148.0~ms（不启用该规则时为 51.5~ms）。
+
+\subsubsection{三种界限设计}
+\label{sec:budget-results}
+\autoref{tab:pr-designs} 在相同的程序上比较 RV5 修正的三种设计（\autoref{sec:pr-causes}）。只有最后一种在每个无限程序上都能结束，并对每个有限程序都判定正确。
+
+\begin{table}[htbp]
+\centering\small
+\caption{RV5 修正的三种设计（\file{experiments/scripts/bound-designs.mts}）。
+在有限程序中，\code{T} 只用于调用方不能省略的参数，因此预期结果为报告。\emph{无限}程序包含无限展开的类型；
+分析必须结束。
+错误结果以粗体标出。}
+\label{tab:pr-designs}
+\begin{tabular}{@{}L{0.35}L{0.13}L{0.13}L{0.13}L{0.13}L{0.13}@{}}
+\toprule
+程序 & 预期 & \ms{v2.0.0}，无界限 & \sha{83ae94a0b}，深度上限 & \sha{502bc0524}，计数 & \sha{bd0fe74d3}，计数，队列\\
+\midrule
+两个类型嵌套 & 报告 & 报告 & 报告 & 报告 & 报告\\
+三个类型嵌套 & 报告 & 报告 & \textbf{接受} & 报告 & 报告\\
+50 个类型嵌套 & 报告 & 报告 & \textbf{接受} & 报告 & 报告\\
+\code{\{ q: one, p: wrap(wrap(one)) \}} & 报告 & 报告 & 报告 & 报告 & 报告\\
+同上，\code{p} 在 \code{q} 之前 & 报告 & 报告 & \textbf{接受} & 报告 & 报告\\
+无限，1 至 40 个声明 & 结束 & \textbf{溢出} & 结束 & 结束 & 结束\\
+无限，80 和 160 个声明 & 结束 & \textbf{溢出} & 结束 & \textbf{溢出} & 结束\\
+无限，经过 40 层数组 & 结束 & \textbf{溢出} & 结束 & \textbf{溢出} & 结束\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\autoref{fig:pr-evaluation}c 和~d 说明了这一数值的含义，测量使用一个可设定预算的构建版本（\file{experiments/regression/budget-counters.patch}、\file{experiments/scripts/budget-boundary.mts}）。
+预算为 10、50 或 200 时，类型数不超过该数值的有限程序均得到正确判定，超过则不然；
+而一个无限类型对所涉及的每个声明恰好耗尽其预算：预算为 50 时，由 1、2、10 和 40 个声明构成的环分别需要 50、100、500 和 2,000 次展开。
+能够精确判定的类型规模与处理无限类型的代价同时增长，均与预算成正比。
+
+据作者说明，在遍历仍为递归时，50 是所尝试的数值中不会使小容量栈溢出的最大值。
+采用队列之后，这一理由不再成立，该选择只是在代价与漏报之间取得平衡。
+测量结果并不特别支持 50 这一数值：除为跨越界限而编写的程序外，\autoref{tab:pr-reach} 中预算的最大使用量是每个声明一个类型，出现在该规则自身的测试中。
+
+\subsubsection{后续修订的上限与代价}
+\label{sec:later-cost}
+共享上限和选择性上限提高了有限类型的上限。
+在 17 个有限程序上（\autoref{tab:later-results}），共享上限漏掉三个：1,002 个并列的类型，以及两个由 25 个声明各产生 49 个类型的程序，后者合计超过共享的 1,000 个。\sha{fc90becff} 会报告后两个，因此共享上限并非在所有情形下都是改进。
+选择性上限漏掉一个，即 500 个嵌套的类型。
+
+\autoref{tab:later-cost} 给出一次检查的代价。\sha{fc90becff} 的堆增长量与 \sha{bd0fe74d3} 相差不超过 1\,\%，其时间最多相差 9\,\%。
+共享上限使从少数声明展开的类型代价更高，时间最多为 9.9 倍，堆增长量最多为 12.3 倍（E5），因为每次搜索可以展开 1,000 个类型，而不是 50 个。
+在由 160 个声明构成的环和倍增链上，它的代价更低，因为它更早停止。
+在无限类型上，选择性上限的时间为 \sha{bd0fe74d3} 的 0.49 至 1.71 倍，按成员上限为 0.43 至 1.22 倍。表中未列出的选择性按成员上限最多为 1.87 倍（E8）。
+选择性上限的最大绝对代价出现在由 160 个声明构成的环上，此时它允许每个声明展开 100 个类型。
+这些程序没有显示其最坏情形。它的限制对每个推断成员和每个声明分别计数，因此工作量可能随两者数量的乘积增长。E7 有许多声明但只有一个成员，E9 有许多成员但只有一个递归声明；表中没有程序同时具备两者；\autoref{sec:many-members}补充了这类程序。
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{后续修订的代价：使用新程序进行一次检查的时间中位数，单位为毫秒，以及检查期间堆增长量的中位数，单位为 MB（9 轮，每轮包含所有构建版本；机器空闲，1 分钟平均负载为 2 至 3）。N：有限类型；E：无限类型。}
+\label{tab:later-cost}
+\begin{tabular}{@{}L{0.282}R{0.064}R{0.064}R{0.07}R{0.078}R{0.083}R{0.064}R{0.064}R{0.07}R{0.078}R{0.083}@{}}
+\toprule
+& \multicolumn{5}{c}{时间（ms）} & \multicolumn{5}{c}{堆增长量（MB）}\\
+程序 & bd0f & fc90 & 共享 & 选择性 & 按成员 & bd0f & fc90 & 共享 & 选择性 & 按成员\\
+\midrule
+N3：51 个并列的类型 & 5.6 & 5.5 & 5.4 & 5.6 & 5.4 & 2.6 & 2.5 & 2.5 & 2.6 & 2.5\\
+N5：500 个并列的类型 & 35.0 & 34.3 & 38.2 & 38.5 & 35.8 & 20.7 & 20.8 & 22.5 & 22.7 & 20.8\\
+N10：100 个嵌套的类型 & 4.0 & 4.0 & 4.1 & 4.2 & 4.0 & 2.3 & 2.3 & 2.4 & 2.4 & 2.4\\
+N12：25 个声明各 49 个类型 & 51.4 & 51.4 & 50.6 & 50.9 & 51.7 & 40.1 & 40.2 & 39.9 & 40.3 & 40.2\\
+E1：一个声明 & 2.2 & 2.1 & 6.9 & 2.4 & 2.2 & 0.6 & 0.6 & 3.8 & 0.7 & 0.6\\
+E2：一个声明，映射类型 & 2.2 & 2.2 & 8.8 & 2.6 & 2.2 & 0.6 & 0.6 & 5.4 & 0.9 & 0.6\\
+E3：一个声明，2 个分支 & 2.2 & 2.2 & 9.8 & 2.5 & 2.3 & 0.7 & 0.7 & 6.0 & 0.9 & 0.7\\
+E4：一个声明，6 个分支 & 3.3 & 3.3 & 22.0 & 3.9 & 3.3 & 1.4 & 1.4 & 15.5 & 2.1 & 1.4\\
+E5：一个声明，26 个分支 & 8.6 & 8.6 & 85.2 & 13.3 & 9.1 & 5.0 & 5.0 & 61.3 & 7.8 & 5.0\\
+E6：10 个声明构成的环 & 7.5 & 8.1 & 10.4 & 11.0 & 7.4 & 2.6 & 2.6 & 4.2 & 4.2 & 2.6\\
+E7：160 个声明构成的环 & 92.9 & 100.6 & 50.1 & 158.3 & 76.2 & 36.1 & 36.1 & 15.3 & 60.4 & 27.8\\
+E8：40 个声明构成的倍增链 & 36.9 & 39.2 & 28.8 & 23.1 & 44.9 & 15.0 & 15.0 & 11.4 & 11.3 & 15.2\\
+E9：一个类的 60 个方法 & 10.0 & 9.8 & 15.5 & 4.9 & 4.3 & 3.9 & 3.9 & 7.1 & 1.8 & 1.6\\
+E10：100 个类 & 61.5 & 61.0 & 446.0 & 90.7 & 60.2 & 28.8 & 28.8 & 279.9 & 44.4 & 29.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在负载较高的机器上进行的首次运行，时间为上述数值的 1.7 至 10.6 倍，堆增长量则与其相差不超过 5\,\%（\file{results/raw/subsequent-revisions/cost.json}）。
+在空闲的机器上仅以两个已公开的构建版本进行的第二次运行，时间为表中数值的 0.71 至 1.42 倍（\file{evidence/validation/1.2.0/many-members/rerun-cost.txt}），因此只有超出这一范围的构建版本之间的比值才有意义。
+这些时间只能在表内比较，不能与实验 A 至 K 的时间比较。
+
+\subsubsection{含有大量成员的类}
+\label{sec:many-members}
+各上限的计数方式不同，其差别在含有大量成员的类上显现。
+\autoref{tab:later-cost} 中没有程序既有大量成员，又有来自许多声明的类型。本节的程序则兼有两者（\autoref{sec:adversarial-data}）。
+除少数普通形式外，这些程序是为使上限承受压力而编写的，不代表真实代码。
+\autoref{tab:comparison} 在所有数据集上比较两个较早的公开版本与四个上限变体。
+
+\begin{table}[!tb]
+\centering\small
+\caption{已公开的版本与本地变体的比较（\file{results/summaries/many-members.md} 和 \file{subsequent-revisions.md}）。按成员上限即 \sha{cbd1deb0a}，以 \sha{a30589dd9} 测量。\emph{漏报}和\emph{误报}为报告计数。
+最后三行是对一个有 100 个字段、每个字段的类型来自 100 个声明的类进行的一次检查；其中最后一行以 512~MB 的半空间测量。}
+\label{tab:comparison}
+\begin{tabular}{@{}L{0.31}R{0.09}R{0.09}R{0.11}R{0.12}R{0.115}R{0.165}@{}}
+\toprule
+ & \multicolumn{2}{c}{已公开} & \multicolumn{2}{c}{本地} & 已公开 & 本地\\
+指标 & \sha{bd0f} & \sha{fc90} & 共享 & 选择性 & 按成员 & 选择性 按成员\\
+\midrule
+用例集的 97 个用例，漏报 & 7 & 7 & 7 & 7 & 7 & 7\\
+真实代码中的 1,377 处使用，报告数 & 58 & 58 & 58 & 58 & 58 & 58\\
+36 个类字段，误报 & 24 & 0 & 0 & 0 & 0 & 0\\
+17 个有限推断类型，漏报 & 10 & 10 & 3 & 1 & 10 & 4\\
+8 个含有大量字段的类，漏报 & 0 & 2 & 0 & 0 & 0 & 0\\
+\midrule
+78 个边界程序，漏报 & 6 & 34 & 1 & 2 & 8 & 4\\
+同上，误报 & 24 & 0 & 0 & 0 & 0 & 0\\
+13 个类型数在 5,000 左右的类，漏报 & 1 & 7 & 13 & 0 & 6 & 6\\
+13 个有限的对抗性程序，漏报 & 1 & 13 & 10 & 0 & 10 & 10\\
+4 个有效的对抗性程序，误报 & 4 & 0 & 0 & 0 & 0 & 0\\
+7 个各成员具有同一类型的类，漏报 & 0 & 0 & 7 & 0 & 3 & 3\\
+2 个以两种顺序书写的程序，漏报 & 1 & 1 & 0 & 0 & 1 & 1\\
+同上，误报 & 1 & 0 & 0 & 0 & 0 & 0\\
+1{,}200 个随机类，漏报 & 0 & 183 & 0 & 0 & 0 & 0\\
+同上，误报 & 71 & 0 & 0 & 0 & 0 & 0\\
+\midrule
+创建的类型数，100 个字段、100 个声明 & 1 & 12{,}346 & 4{,}206 & 615{,}946 & 7{,}690 & 7{,}690\\
+指令数（十亿），同上 & 1.8 & 3.0 & 2.4 & 30.4 & 2.6 & 2.6\\
+堆增长量（MB），同上 & 5 & 43 & 21 & 790 & 26 & 27\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{判定。}
+在\autoref{sec:later-results}的数据集上，按成员上限的判定与 \sha{fc90becff} 相同，只是它还报告了两个含有超过 50 个字段的类。
+它漏掉 17 个有限类型中同样的十个；选择性按成员上限漏掉其中四个。
+在 78 个边界程序中，\sha{fc90becff} 漏掉 34 个，因为一个类的所有成员共享其 50 个类型。
+按成员上限漏掉 8 个：四个类在一个成员中有超过 50 个类型，另外四个类的字段相互构建，深度超过 50 层。
+共享上限漏掉 1 个，选择性上限漏掉 2 个。
+\sha{bd0fe74d3} 不推断字段的类型。它漏掉 6 个，它们均含有超过 50 个方法，并错误地报告了 24 个有效的类。
+在 1{,}200 个随机类中，\sha{fc90becff} 漏掉 183 个，四个上限变体均无漏报。
+在较小的数据集中，\sha{bd0fe74d3} 错误地报告了四个有效的对抗性程序，以及两个以两种顺序书写的程序中的一个；另一个是含有 60 个相互构建的方法的类，\sha{bd0fe74d3}、\sha{fc90becff} 和两种按成员上限都漏掉了它。
+在七个各成员具有同一类型的类中，共享上限全部漏掉，两种按成员上限漏掉三个。这些构建版本的判定都不取决于成员的顺序。
+按成员上限的提交增加了自己的测试。该规则和 \code{no-unnecessary-type-arguments} 的所有测试均在其上通过：在经典后端上为 466 个，在 tsgo 和 tsrs 上各为 462 个，其中与之前相同的 4 个测试被跳过（\file{results/raw/many-members/candidate/backends.json}）。
+
+所有构建版本在真实代码上的结果相同，但这不能说明各上限的情况，因为其中没有类接近这些上限。
+为此，另外搜索了 ajv、zod 的两个版本以及 typescript-eslint 的七个软件包的源代码，而不论类型参数是否接收 \code{void}（\file{experiments/scripts/real-class-types.mts}）。
+在 2{,}642 个类型参数中，有 87 个具有需要搜索的推断类型。
+没有任何一个需要超过 4 个来自同一声明的类型，其推断成员最多为 5 个。
+
+\paragraph{代价。}
+\autoref{tab:member-cost} 给出代价。以下指令数均以十亿条为单位。在普通形式上，各变体与 \sha{fc90becff} 最多相差 0.1，不超过同一构建版本重复运行之间的差异。
+在字段带有初始值的情况下，\sha{fc90becff} 本身的代价高于 \sha{bd0fe74d3}，因为它推断这些字段的类型。
+对于 300 个各有三个此类字段和一个方法的类，它使检查器创建 2{,}408 个类型，而不是 1{,}202 个；一次检查的 CPU 时间为 0.33~s，而不是 0.17~s。各变体均未改变这一点。
+
+普通形式没有显示各上限之间的差别，使成员与声明相乘的程序则显示了这一差别。
+在 100 个声明的情况下，对于 10、25、50 和 100 个字段，选择性上限的指令数分别为 5.6、9.2、15.1 和 30.4。
+\sha{fc90becff} 介于 2.9 与 3.0 之间，按成员上限介于 2.5 与 2.6 之间。
+对于 100 个字段，选择性上限使检查器创建 615{,}946 个类型，\sha{fc90becff} 为 12{,}346 个，按成员上限为 7{,}690 个。
+因此，选择性上限所需的指令数约为 \sha{fc90becff} 的 10 倍，所创建的类型数约为其 50 倍。
+它对这一程序的五次运行均为 30.4。在高负载下，三次运行介于 33.1 与 39.9 之间；
+以其他脚本进行的另一组三次运行介于 26.7 与 28.8 之间（\file{results/raw/many-members/second-series}）。三组的类型数相同，且各组的倍数均约为 10。
+工作量随成员数与声明数的乘积增长，因为选择性上限对每个成员和每个声明分别计数，而没有任何限制涵盖整个类。
+这证实了\autoref{sec:pr-tradeoff}所述的风险。
+
+较低的代价并非没有损失。在这些程序中，无效的 \code{void} 位于 \sha{fc90becff}、共享上限和按成员上限所展开的类型之外，因此三者均漏掉它，只有选择性上限予以报告。
+\sha{bd0fe74d3} 在字段中报告它，因为该版本不推断字段的类型；在方法中则漏掉它。
+
+\begin{table}[!tb]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{对含有大量成员的类进行一次检查的代价：进程的指令数减去创建程序的指令数，以及检查器创建的类型数（三次运行的中位数；有 100 个成员和 100 个声明的两行为五次）。星号表示漏报。}
+\label{tab:member-cost}
+\begin{tabular}{@{}L{0.24}R{0.06}R{0.06}R{0.066}R{0.074}R{0.078}R{0.083}R{0.083}R{0.083}R{0.09}R{0.083}@{}}
+\toprule
+ & \multicolumn{5}{c}{指令数（十亿）} & \multicolumn{5}{c}{检查器创建的类型数}\\
+程序 & bd0f & fc90 & 共享 & 选择性 & 按成员 & bd0f & fc90 & 共享 & 选择性 & 按成员\\
+\midrule
+\multicolumn{11}{l}{\emph{普通形式}}\\
+300 个类，成员有注解 & 2.2 & 2.2 & 2.2 & 2.2 & 2.2 & 300 & 300 & 300 & 300 & 300\\
+300 个类，成员由推断得出 & 2.6 & 3.2 & 3.3 & 3.2 & 3.2 & 1{,}202 & 2{,}408 & 2{,}408 & 2{,}408 & 2{,}408\\
+50 个字段 & 1.8 & 2.0 & 2.0 & 2.0 & 2.1 & 1 & 209 & 209 & 209 & 209\\
+50 个方法 & 2.1 & 2.1 & 2.1 & 2.1 & 2.1 & 209 & 209 & 209 & 209 & 209\\
+\addlinespace
+\multicolumn{11}{l}{\emph{大型类}}\\
+1,000 个字段 & 2.2 & 3.2 & 3.3 & 3.3 & 3.3 & 1 & 4{,}009* & 4{,}009 & 4{,}009 & 4{,}009\\
+1,000 个方法 & 3.3 & 3.3 & 3.4 & 3.4 & 3.4 & 4{,}009* & 4{,}009* & 4{,}009 & 4{,}009 & 4{,}009\\
+\addlinespace
+\multicolumn{11}{l}{\emph{对抗性：无限类型}}\\
+1,000 个字段 & 2.2 & 3.3 & 3.4 & 2.4 & 2.4 & 1 & 4{,}136 & 6{,}038 & 240 & 140\\
+\addlinespace
+\multicolumn{11}{l}{\emph{对抗性：成员数 $\times$ 声明数}}\\
+10 个字段 $\times$ 100 & 1.8 & 2.9 & 2.4 & 5.6 & 2.6 & 1 & 11{,}666* & 3{,}846* & 62{,}986 & 7{,}690*\\
+25 个字段 $\times$ 100 & 1.8 & 2.9 & 2.4 & 9.2 & 2.5 & 1 & 11{,}946* & 3{,}906* & 155{,}146 & 7{,}690*\\
+50 个字段 $\times$ 100 & 1.8 & 2.9 & 2.4 & 15.1 & 2.5 & 1 & 12{,}146* & 4{,}006* & 308{,}746 & 7{,}690*\\
+100 个字段 $\times$ 100 & 1.8 & 3.0 & 2.4 & 30.4 & 2.6 & 1 & 12{,}346* & 4{,}206* & 615{,}946 & 7{,}690*\\
+100 个字段 $\times$ 50 & 1.8 & 2.6 & 2.4 & 14.5 & 2.5 & 1 & 6{,}596* & 3{,}356* & 295{,}196 & 6{,}684*\\
+100 个字段 $\times$ 25 & 1.9 & 2.4 & 2.3 & 8.6 & 2.5 & 1 & 3{,}721* & 2{,}161* & 134{,}821 & 5{,}797*\\
+100 个方法 $\times$ 100 & 3.0 & 3.0 & 2.5 & 30.5 & 2.6 & 12{,}346* & 12{,}346* & 4{,}206* & 615{,}946 & 7{,}690*\\
+\addlinespace
+\multicolumn{11}{l}{\emph{对抗性：每个成员具有同一类型，该类型来自 70 个声明}}\\
+1 个成员 & 1.9 & 2.5 & 2.3 & 2.5 & 2.5 & 1 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+10 个成员 & 3.1 & 3.1 & 2.5 & 3.1 & 3.1 & 5{,}320 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+100 个成员 & 6.6 & 6.6 & 3.7 & 6.7 & 6.7 & 5{,}320 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+1,000 个成员 & 41.3 & 41.4 & 13.6 & 42.3 & 42.6 & 5{,}320 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{时间与内存。}
+在空闲的机器上，使用选择性上限的一次检查对 100 个字段用时 2.3~s（五次运行为 2.3 至 3.1~s），对 100 个方法用时 2.7~s（2.3 至 3.2~s）。
+\sha{fc90becff} 对两者各用时 0.13~s，按成员上限分别为 0.09~s 和 0.11~s。选择性上限的 CPU 时间分别为 4.1~s 和 4.6~s。
+在该机器重新启动之前进行的较早一轮测量中，字段程序用时 6.7~s，方法程序用时 10.0~s，而 \sha{fc90becff} 分别为 0.38~s 和 0.34~s。
+\textbf{这两个时间均为单次运行，当时平均负载介于 8 与 54 之间。重复测量没有证实它们：它们约为重复测量中位数的 3 倍和 4 倍。}
+在重新启动之后更高的负载下，同样两个程序用时介于 48 与 116~s 之间。因此，若不知道机器的负载，此类检查的时间几乎不能说明问题。
+
+内存数值得到证实。在 512~MB 的半空间下，检查期间几乎不进行垃圾回收。此时，选择性上限使堆在 100 个字段的情况下增长 790 至 791~MB，在 100 个方法的情况下增长 788 至 789~MB。
+对于字段程序，\sha{fc90becff} 使堆增长 43~MB，按成员上限使堆增长 26~MB（各运行三次）。
+较早一轮对字段程序测得 811~MB，整个进程的常驻内存为 1,210~MB，同样是单次运行。
+上述另一组测量对字段程序测得 811 至 853~MB，对方法程序测得 808 至 810~MB（各三次运行），因此 811~MB 并非上界。
+在 Node.js 的默认设置下，字段程序的堆增长量为 622~MB。
+
+\paragraph{按成员上限没有解决的问题。}
+按成员上限并非在每个方面都更好：
+\begin{itemize}
+\item \emph{它增加了一种漏报。}\sha{fc90becff} 会报告某些含有超过 5,000 个不同类型的类，而按成员上限漏掉它们。
+在 13 个类型总数在此数左右的类中，按成员上限漏掉 6 个。\sha{fc90becff} 漏掉 7 个，但能报告上述 6 个中的 3 个。
+它还能报告 3 个所有成员具有同一类型且该类型来自 100 个声明的类，而按成员上限漏掉它们。
+所找到的最小例子，一是含有来自 52 个声明、每个声明 49 个对象字面量的方法（50 个声明时仍判定正确），二是其类型经过 85 个声明的单个字段（82 个声明时仍判定正确）。
+\item \emph{它本身并不限制时间。}总数上限计数的是不同的类型，而不是步骤。若所有成员具有同一类型，搜索会为每个成员重新访问该类型。
+对于 1、10、100 和 1,000 个此类成员，按成员上限的指令数（十亿条）为 2.5、3.1、6.7 和 42.6，\sha{fc90becff} 为 2.5、3.1、6.6 和 41.4。
+对于 1,000 个此类成员，一次检查在按成员上限下用时 4.3~s，在 \sha{fc90becff} 下用时 4.2~s，均长于上述 100 个字段在选择性上限下的用时。
+所展开的不同类型的数量有上限，并且搜索总能结束。但这既不限制其时间，也不限制其内存。
+无需展开的类型（如联合类型和数组）不计入上限，并且在处理完一个成员之前，搜索会保留每次访问的记录。
+其时间仍随成员数增长，与 \sha{fc90becff} 相同。
+实验性提交 \sha{a30589dd9} 的说明声称时间保持有界。这是错误的。\sha{cbd1deb0a} 的说明只声称所展开类型的数量有上限。
+\item \emph{它仍然漏掉一个成员中超出 50 个的类型。}每个声明 50 个类型的上限现在对每个成员分别适用，而十个有限类型在单个成员中就超过了它。
+\item \emph{它没有修正其他问题。}十个有限类型、探测用例 P3 和 P12 以及缺陷 D1 和 D3 均与 \sha{fc90becff} 相同，仍然存在。
+\item \emph{没有证据表明它对真实代码有益。}所有从中受益的程序都是由作者编写的合成程序。
+\end{itemize}
+
+\paragraph{最终比较。}
+在提交按成员上限之前，又在 712 个程序和 2{,}400 个随机类上将其与 \sha{fc90becff} 和选择性按成员上限作了一次比较（\file{results/raw/final-comparison}）。
+这些程序包括先前各数据集的程序、成员以其他顺序排列的边界程序，以及为这次比较另行编写的程序。\autoref{tab:final-comparison} 给出错误。
+
+\begin{table}[!tb]
+\centering\small
+\caption{两种按成员上限与 \sha{fc90becff} 的最终比较（\file{results/raw/final-comparison}）。对于 712 个程序中的 35 个，参考语义没有给出判定；三个构建版本对它们的判定相同。}
+\label{tab:final-comparison}
+\begin{tabular}{@{}L{0.46}R{0.15}R{0.15}R{0.20}@{}}
+\toprule
+指标 & \sha{fc90becff} & 按成员 & 选择性 按成员\\
+\midrule
+712 个程序，其中 389 个应报告，漏报 & 204 & 68 & 52\\
+同上，误报 & 0 & 0 & 0\\
+\sha{fc90becff} 漏掉而新增的报告 & -- & 145 & 161\\
+\sha{fc90becff} 作出而丢失的报告 & -- & 9 & 9\\
+\midrule
+2{,}400 个随机类，其中 587 个应报告，漏报 & 302 & 0 & 0\\
+同上，误报 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+两种按成员上限丢失的是同样的九个报告，均出现在需要超过 5{,}000 个不同类型的类中（\autoref{tab:lost-reports}）。三个构建版本还都漏掉另外 43 个程序，原因是无效用法位于所有上限之外，或与这些上限无关。
+
+\begin{table}[!tb]
+\centering\small
+\caption{\sha{fc90becff} 能够作出而 \sha{cbd1deb0a} 漏掉的九个报告。T 和 S 是\autoref{tab:comparison} 中的程序，OT 和 OS 是为最终比较编写的程序。}
+\label{tab:lost-reports}
+\begin{tabular}{@{}L{0.12}L{0.62}R{0.22}@{}}
+\toprule
+用例 & 程序 & 不同的类型\\
+\midrule
+T3 & 一个方法，含有来自 52 个声明、每个声明 49 个的类型 & 5{,}097\\
+T4 & 一个方法，含有来自 110 个声明、每个声明 49 个的类型 & 10{,}781\\
+T13 & 一个字段，其类型经过 85 个声明 & 5{,}183\\
+S5 & 1 个成员，其类型来自 100 个声明 & 6{,}143\\
+S6 & 10 个成员，具有来自 100 个声明的同一类型 & 6{,}143\\
+S7 & 100 个成员，具有来自 100 个声明的同一类型 & 6{,}143\\
+OT3 & 一个方法，含有来自 52 个声明、每个声明 49 个的类型 & 5{,}097\\
+OT4 & 一个方法，含有来自 110 个声明、每个声明 49 个的类型 & 10{,}781\\
+OS3 & 100 个方法，具有由 3{,}200 个部分组成的同一类型 & 6{,}142\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在这些程序上，凡是按成员上限能够作出的报告，选择性按成员上限也都能作出，并且多出 16 个。这是有代价的。对于一个含有 1{,}000 个类型、每个类型 100 个属性的成员，其用时为 360~ms 而不是 28~ms，堆增长量为 141~MB 而不是 21~MB。
+其收益也会骤然消失：在有 50 个并列类型时，只要再有一个嵌套更深的类型，它就又会漏掉该报告。因此，它与选择性上限一样，作为实验性备选方案保留。
+在真实代码中的 1,377 处用法上，三个构建版本在相同位置给出相同的报告。其中没有一处触及有差异的代码，因此这些用法不支持其中任何一个构建版本。
+若调用嵌套得足够深，三者都会在编译器的函数中发生栈溢出，且所对应的输入与 \code{tsc} 相同（\autoref{sec:errors-compiler}）。
+
+\sha{cbd1deb0a} 公开之后，由该公开提交进行了构建，并重复了按成员上限的已记录判定：129 个含有大量成员的程序、用例集的 97 个用例、71 个后续修订的程序、15 个评审用例、12 个探测用例和 1{,}200 个随机类。
+没有任何判定不同（\file{evidence/validation/1.2.0/submitted-candidate}）。
+
+\paragraph{被否决的设计。}
+在按成员上限之前，还尝试过十种设计，均被否决（\autoref{tab:rejected-designs}）。
+其中一些能比按成员上限正确判定更多的程序，但每种设计都有更严重的缺陷：结果取决于代码的顺序、产生误报、工作量成倍增加，或漏掉 \sha{fc90becff} 能够作出的报告。
+
+\begin{table}[!tb]
+\centering\small
+\caption{被否决的设计：在边界程序和随机类上的错误，以及对 100 个字段和 100 个声明所需的指令数（十亿，三次运行的中位数）。
+\sha{fc90becff} 分别漏掉 34 个和 183 个，所需指令数为 3.0。这些设计均未公开。}
+\label{tab:rejected-designs}
+\begin{tabular}{@{}L{0.30}R{0.085}R{0.07}R{0.10}R{0.085}L{0.36}@{}}
+\toprule
+设计 & 漏报 & 误报 & 随机类漏报 & 指令数 & 否决的理由\\
+\midrule
+同 \sha{fc90becff}，但一旦出现未知用途即结束搜索 & 34 & 0 & 183 & 2.8 & 判定与 \sha{fc90becff} 相同；包含在以下所有设计和两种按成员上限中\\
+对每个成员分别计数，整个类没有上限 & 8 & 0 & 0 & 30.5 & 工作量与选择性上限一样成倍增加\\
+对每个字段分别计数，所有方法共用一个计数 & 14 & 0 & 0 & 30.6 & 仍漏掉含有许多方法的类，且字段的工作量成倍增加\\
+按成员上限，但 5,000 的总数为各成员之和 & 8 & 0 & 0 & 2.6 & 对具有同一类型的每个成员重复计数：漏掉 \sha{fc90becff} 能够报告的一个类，该类的 10 个成员具有同一类型（S2）\\
+总数为 1,000 的按成员上限 & 18 & 0 & 0 & 2.2 & 过小：漏掉 \sha{fc90becff} 能够报告的 49 个逐层相互构建的字段，以及 500 个各有两个类型的字段\\
+对每个成员分别计数，并略去搜索无法结束的字段 & 0 & 4 & 0 & 30.5 & 报告有效的类；判定取决于对象各部分的顺序（Q1）\\
+同上，总数为 5,000 & 2 & 4 & 0 & 2.6 & 误报相同，并漏掉类型数超过 5,000 的类\\
+对每个成员分别计数，且不再访问另一成员已到达的内容 & 4 & 0 & 0 & 31.7 & 判定取决于成员的顺序（Q2），且工作量成倍增加\\
+整个类共用一个计数，但不计每个成员从某一声明获得的第一个类型 & 10 & 0 & 10 & 2.9 & 仍漏掉其成员从同一声明获得两个类型的类\\
+打印结果相同的类型计为一个 & 30 & 0 & 183 & 42.8 & 仍漏掉其类型仅在属性名上不同的类；10 个程序在五分钟内未结束，2 个使栈溢出\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+若搜索对所有成员合计只访问每个不同的类型一次，按成员上限还能限制时间。表中以这种方式共享访问记录的设计取决于成员的顺序，因为一个成员已到达的内容不再为下一个成员访问和计数。
+这一问题仍未解决（\autoref{sec:future}）。
+

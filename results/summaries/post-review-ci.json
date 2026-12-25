@@ -407,5 +407,138 @@
     }
    ]
   }
+ },
+ "later_observations": [
+  {
+   "observed_at": "2026-12-23T10:12:38Z",
+   "sha": "fc90becff",
+   "check_runs": 34,
+   "conclusions": {
+    "success": 34
+   }
+  },
+  {
+   "observed_at": "2026-12-24T06:04:11Z",
+   "sha": "fc90becff",
+   "check_runs": 42,
+   "conclusions": {
+    "success": 38,
+    "skipped": 4
+   }
+  },
+  {
+   "observed_at": "2026-12-25T08:54:56Z",
+   "sha": "cbd1deb0a",
+   "check_runs": 34,
+   "conclusions": {
+    "success": 34
+   }
+  }
+ ],
+ "submitted_candidate": {
+  "sha": "cbd1deb0a0cbfb7cf6554addc5e115f41ebe612f",
+  "codecov": {
+   "codecov/patch": "99.76% of diff hit (target 90.00%)",
+   "codecov/project": "90.56% (-1.06%) compared to 6a7b0ea"
+  },
+  "ci_run": {
+   "id": 51758197360,
+   "head_sha": "cbd1deb0a0cbfb7cf6554addc5e115f41ebe612f",
+   "conclusion": "success",
+   "attempt": 1,
+   "jobs": 29,
+   "job_conclusions": {
+    "success": 29
+   },
+   "updated_at": "2026-12-25T08:54:10Z"
+  },
+  "tested_merges": [
+   {
+    "head": "cbd1deb0a0cbfb7cf6554addc5e115f41ebe612f",
+    "base": "5b4f20efc7cfcfe421b6468d5a81723f81464652"
+   }
+  ],
+  "rule_test_runs": [
+   {
+    "job": "Run Unit Tests (eslint-plugin, oldest TypeScript, 2/2)",
+    "file": "no-invalid-void-type",
+    "tests": "384 tests | 4 skipped"
+   },
+   {
+    "job": "Run Unit Tests (eslint-plugin, oldest TypeScript, 2/2)",
+    "file": "no-unnecessary-type-arguments",
+    "tests": "82 tests"
+   },
+   {
+    "job": "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=3/4)",
+    "file": "no-unnecessary-type-arguments",
+    "tests": "82 tests"
+   },
+   {
+    "job": "Run Unit Tests with Project Service (eslint-plugin, tsgo, 4/4)",
+    "file": "no-invalid-void-type",
+    "tests": "384 tests | 4 skipped"
+   },
+   {
+    "job": "Run Unit Tests with Project Service (eslint-plugin, tsgo, 3/4)",
+    "file": "no-unnecessary-type-arguments",
+    "tests": "82 tests"
+   },
+   {
+    "job": "Run Unit Tests (ubuntu-latest, 18, eslint-plugin, --shard=4/4)",
+    "file": "no-invalid-void-type",
+    "tests": "384 tests"
+   },
+   {
+    "job": "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=4/4)",
+    "file": "no-invalid-void-type",
+    "tests": "384 tests"
+   },
+   {
+    "job": "Run Unit Tests (ubuntu-latest, 24, eslint-plugin, --shard=3/4)",
+    "file": "no-unnecessary-type-arguments",
+    "tests": "82 tests"
+   }
+  ],
+  "pull_request": {
+   "state": "open",
+   "draft": false,
+   "merged": false,
+   "commits": 16,
+   "changed_files": 19,
+   "additions": 6122,
+   "deletions": 773,
+   "review_decision": "REVIEW_REQUIRED",
+   "labels": [
+    "enhancement",
+    "DO NOT MERGE",
+    "package: eslint-plugin",
+    "enhancement: plugin rule option",
+    "breaking change"
+   ],
+   "body_starts_with": "BREAKING CHANGE:",
+   "threads": [
+    {
+     "resolved": true,
+     "outdated": true,
+     "comments": 2
+    },
+    {
+     "resolved": true,
+     "outdated": true,
+     "comments": 2
+    },
+    {
+     "resolved": true,
+     "outdated": false,
+     "comments": 2
+    },
+    {
+     "resolved": true,
+     "outdated": true,
+     "comments": 2
+    }
+   ]
+  }
  }
 }

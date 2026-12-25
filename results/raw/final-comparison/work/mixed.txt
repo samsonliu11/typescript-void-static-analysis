@@ -1,0 +1,10 @@
+49 side by side and 1 one level deeper                             B reports  T reports  ET reports tsc 0
+50 side by side                                                    B reports  T reports  ET reports tsc 0
+51 side by side                                                    B MISSES  T MISSES  ET reports tsc 0
+60 side by side                                                    B MISSES  T MISSES  ET reports tsc 0
+1000 side by side                                                  B MISSES  T MISSES  ET reports tsc 0
+49 side by side and 2 one level deeper                             B MISSES  T MISSES  ET MISSES tsc 0
+50 side by side and 1 one level deeper                             B MISSES  T MISSES  ET MISSES tsc 0
+60 side by side and 1 one level deeper                             B MISSES  T MISSES  ET MISSES tsc 0
+1000 side by side and 1 one level deeper                           B MISSES  T MISSES  ET MISSES tsc 0
+a form: 60 fields with ref(), the last one holding another ref()   B MISSES  T MISSES  ET MISSES tsc 0

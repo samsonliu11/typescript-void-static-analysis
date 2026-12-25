@@ -1,0 +1,75 @@
+Cost of the published builds: the recorded series against the rerun, both on the idle machine. Medians.
+
+many-members/cost.json: net instructions in billions, CPU time of the lint in ms
+
+B1000.1  bd0fe74d3     2.23   2.21        81     80
+B1000.1  fc90becff     3.23   3.25       327    325
+B1000.11 bd0fe74d3     3.34   3.35       328    331
+B1000.11 fc90becff     3.32   3.35       332    327
+A7       bd0fe74d3     2.21   2.21        81     84
+A7       fc90becff     3.31   3.30       356    343
+A14      bd0fe74d3     1.82   1.84        19     19
+A14      fc90becff     2.85   2.89       190    195
+A15      bd0fe74d3     1.81   1.83        21     21
+A15      fc90becff     2.88   2.90       202    198
+A16      bd0fe74d3     1.83   1.84        22     23
+A16      fc90becff     2.91   2.94       212    209
+A17      bd0fe74d3     1.86   1.88        22     22
+A17      fc90becff     2.44   2.45       142    139
+A18      bd0fe74d3     1.84   1.86        23     22
+A18      fc90becff     2.59   2.59       163    165
+A19      bd0fe74d3     1.83   1.84        30     27
+A19      fc90becff     2.98   2.99       229    223
+A20      bd0fe74d3     3.00   2.99       239    212
+A20      fc90becff     2.99   3.00       231    229
+S1       bd0fe74d3     1.86   1.85        22     21
+S1       fc90becff     2.50   2.47       140    138
+S2       bd0fe74d3     3.06   3.03       219    215
+S2       fc90becff     3.10   3.08       228    224
+S3       bd0fe74d3     6.55   6.55       653    691
+S3       fc90becff     6.59   6.55       651    689
+S4       bd0fe74d3    41.31  41.29      4385   4443
+S4       fc90becff    41.38  41.38      4376   4392
+O1       bd0fe74d3     2.16   2.18       102    101
+O1       fc90becff     2.17   2.18       102    101
+O2       bd0fe74d3     2.64   2.63       167    163
+O2       fc90becff     3.23   3.25       334    321
+O3       bd0fe74d3     1.83   1.86        21     21
+O3       fc90becff     2.04   2.03        67     65
+O4       bd0fe74d3     2.06   2.08        66     68
+O4       fc90becff     2.06   2.08        67     67
+
+largest difference of the instructions: 0.04 billion; CPU time of the rerun: 0.89 to 1.07 of the record
+
+subsequent-revisions/cost-idle.json: elapsed time in ms, heap growth in MB
+
+N3       bd0fe74d3      5.6    6.1       2.6    2.7
+N3       fc90becff      5.5    6.2       2.5    2.7
+N5       bd0fe74d3     35.0   37.1      20.7   21.1
+N5       fc90becff     34.3   36.4      20.8   21.1
+N10      bd0fe74d3      4.0    4.2       2.3    2.4
+N10      fc90becff      4.0    4.2       2.3    2.4
+N12      bd0fe74d3     51.4   52.9      40.1   41.1
+N12      fc90becff     51.4   54.9      40.2   41.1
+E1       bd0fe74d3      2.2    2.4       0.6    0.6
+E1       fc90becff      2.1    2.4       0.6    0.6
+E2       bd0fe74d3      2.2    2.6       0.6    0.7
+E2       fc90becff      2.2    2.6       0.6    0.7
+E3       bd0fe74d3      2.2    2.8       0.7    0.7
+E3       fc90becff      2.2    2.7       0.7    0.7
+E4       bd0fe74d3      3.3    4.7       1.4    1.4
+E4       fc90becff      3.3    4.7       1.4    1.4
+E5       bd0fe74d3      8.6   10.7       5.0    5.1
+E5       fc90becff      8.6   10.0       5.0    5.0
+E6       bd0fe74d3      7.5    7.1       2.6    2.7
+E6       fc90becff      8.1    7.1       2.6    2.7
+E7       bd0fe74d3     92.9   76.2      36.1   36.1
+E7       fc90becff    100.6   75.6      36.1   36.1
+E8       bd0fe74d3     36.9   28.1      15.0   15.2
+E8       fc90becff     39.2   28.0      15.0   15.2
+E9       bd0fe74d3     10.0    8.6       3.9    4.0
+E9       fc90becff      9.8    8.6       3.9    4.0
+E10      bd0fe74d3     61.5   66.5      28.8   30.1
+E10      fc90becff     61.0   66.6      28.8   30.0
+
+time of the rerun: 0.71 to 1.42 of the record; heap growth: 1.00 to 1.07

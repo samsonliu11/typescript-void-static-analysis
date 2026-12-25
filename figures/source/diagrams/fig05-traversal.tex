@@ -1,4 +1,4 @@
-% Figure 5. typeParameterAcceptsVoid(R) on the graph of Figure 4, step by
+% fig05: typeParameterAcceptsVoid(R) on the graph of fig04, step by
 % step, with what the program cache holds afterwards.
 \begin{tikzpicture}[font=\footnotesize]
 \node[anchor=north west, inner sep=0pt] at (0,0) {%
@@ -17,6 +17,6 @@ Only the chain $U \leftarrow T \leftarrow R$ recorded in \texttt{passedFrom} is 
 $V$ was explored but stays uncached, so a later query through $V$ (for example
 \texttt{Chain<void>}) searches it again and then caches $V \mapsto \mathit{false}$.
 A query that ends without an accepting type parameter caches every
-explored type parameter as $\mathit{false}$. Section 9.6 measures the cost of
+explored type parameter as $\mathit{false}$. Experiment F measures the cost of
 re-exploring uncached type parameters.};
 \end{tikzpicture}

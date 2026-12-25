@@ -1,0 +1,83 @@
+\section{Additional Technical Material}
+\label{app:additional}
+
+\subsection{Evidence Manifest}
+\label{app:evidence}
+
+All claims of this report rest on files in the repository, except the description of the three local variants and of the rejected designs, whose source is not published (\autoref{sec:threats-reproducibility}), and the load during one earlier
+timing run, which was not stored (\autoref{sec:threats-internal}).
+\file{SHA256SUMS} lists the checksum of every file. GitHub data was fetched with
+the read-only API; nothing was posted. It is saved unchanged, except that
+personal e-mail addresses and one unrelated session link are redacted in six files
+(\file{evidence/README.md}).
+
+{\small
+\begin{longtable}{@{}L{0.44}L{0.36}L{0.20}@{}}
+\caption{Where the evidence is, and which sections use it.}
+\label{tab:evidence}\\
+\toprule
+Path & Content & Used in\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:evidence}, continued}}\\
+\toprule
+Path & Content & Used in\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\file{evidence/github/raw} & issues, pull requests, comments, timelines, check runs; observed 2026-12-20T09:21:13Z & \autoref{sec:background}, \autoref{sec:ci}\\
+\file{evidence/github/raw/ci-logs} & logs of 20 of the 29 CI jobs & \autoref{sec:ci-tests}\\
+\file{evidence/github/raw/review-snapshot-2026-12-20T18-11Z} & the review of \pr{13433}, its comments and threads & \autoref{sec:review}\\
+\file{evidence/github/raw/status-recheck} & state, labels, threads and timeline of \pr{13433}; 2026-12-23T02:10:53Z & \autoref{sec:status}\\
+\file{evidence/github/raw/post-review-2026-12-23} & pull request, reviews, threads and check runs of both heads, CI run 51253326205 and 19 job logs; 2026-12-23T05:18:53Z & \autoref{sec:ci-timeline}, \autoref{sec:ci-updated}\\
+\file{evidence/github/raw/typescript} & TypeScript issues, pull request 27522, releases & \autoref{sec:void-types}, \autoref{sec:generic-params}\\
+\file{evidence/baseline} & commits that changed the rule upstream & \autoref{sec:history-rule}\\
+\file{evidence/implementation} & the five milestones: commits, tags, diffs; the seven correction commits and their patch & \autoref{sec:milestones}\\
+\file{evidence/github/raw/new-head-2026-12-23} & the same for the head \sha{e7d9df92c}, without job logs; 2026-12-23T07:33:04Z & \autoref{sec:ci-newest}\\
+\file{evidence/github/raw/head-fc90becff-2026-12-23} & the same for the head \sha{fc90becff}, and \issue{8113}; 2026-12-23T10:12:38Z & \autoref{sec:ci-newest}, \autoref{sec:status}\\
+\file{evidence/github/raw/status-2026-12-24} & pull request, reviews, threads and check runs of \pr{13433}, and \issue{8113}; 2026-12-24T06:04:11Z & \autoref{sec:status}\\
+\file{evidence/github/raw/head-cbd1deb0a-2026-12-25} & the same for the head \sha{cbd1deb0a}, with 16 job logs and the figures of Codecov; 2026-12-25T08:54:56Z & \autoref{sec:ci-newest}, \autoref{sec:status}\\
+\file{evidence/implementation/later-commits.json} & the two commits after \sha{bd0fe74d3} and the unchanged files & \autoref{sec:ci-newest}\\
+\file{evidence/implementation/submitted-candidate.json} & \sha{cbd1deb0a} and the experimental commit \sha{a30589dd9}: tree, parent, dates and messages & \autoref{sec:later-revisions}\\
+\file{evidence/implementation/author-checks} & the author's own checks of the corrections: new tests, four environments, whole suite, mutants, budget & \autoref{sec:pr-tests}\\
+\file{evidence/validation} & logs of the validation of this repository & \autoref{app:reproduction}\\
+\file{experiments/regression} & correctness cases, patches, defect descriptions, class fields & \autoref{sec:errors}, \autoref{app:minimal}\\
+\file{experiments/datasets} & test files of the rule, ground truth and witnesses of the corpora, probe programs & \autoref{sec:rw-truth}, \autoref{sec:realworld}\\
+\file{results/raw/correctness} & outcomes per case and build; logs of the corrections & \autoref{sec:suite-results}, \autoref{sec:false-negatives}\\
+\file{results/raw/review} & reproduction of the review's findings & \autoref{sec:review}\\
+\file{results/raw/post-review} & cases, corpora, review cases, probes and budget measurements for \sha{bd0fe74d3}, with controls & \autoref{sec:pr-suite}, \autoref{sec:pr-real}, \autoref{sec:adversarial}, \autoref{sec:budget-results}\\
+\file{results/raw/subsequent-revisions} & the same experiments and the programs for the later revisions, for \sha{fc90becff}, the shared and the selective limit, with controls & \autoref{sec:later-results}, \autoref{sec:later-cost}\\
+\file{results/raw/many-members} & classes with many members: decisions, random classes, cost and memory of the published and local builds; the earlier datasets for the member limits, with controls; figures of the earlier round & \autoref{sec:many-members}\\
+\file{results/raw/final-comparison} & final comparison of \sha{fc90becff} with the two member limits: programs, decisions, random classes, work, time and memory & \autoref{sec:many-members}\\
+\file{results/raw/realworld} & occurrences and reports per corpus; witnesses & \autoref{sec:realworld}\\
+\file{results/raw/benchmarks} & every timed sample, machine state, memory runs & \autoref{sec:experiments}, \autoref{sec:exp-memory}\\
+\file{results/raw/backends} & test results per parser backend & \autoref{sec:exp-backends}\\
+\file{results/processed}, \file{results/summaries} & tables derived from the raw results by scripts & all\\
+\file{references} & metadata of the cited articles; access log of the cited web pages & bibliography\\
+\end{longtable}
+}
+
+\subsection{Licenses and Attribution}
+\label{app:licenses}
+
+\begin{itemize}
+\item The text, figures, data and scripts of this repository are by Samson Liu
+and are released under the MIT license (\file{LICENSE}).
+\item typescript-eslint is copyright (c) 2019 typescript-eslint and other
+contributors, MIT license. The repository contains two of its test files
+(\file{experiments/datasets/*.test.ts}), short excerpts, and patches against
+its source. The excerpts of \autoref{app:source} come from the author's
+contribution to it.
+\item The report template \cite{norlabTemplate} is copyright (c) 2018 Northern Robotics Laboratory, MIT
+license (\file{report/latex/LICENSE}), with its \file{latexGoodPractices}
+submodule, copyright (c) 2017, MIT license. Changes are listed in
+\file{technicalReportStyle.tex}.
+\item Comments, issues and pull requests saved in \file{evidence/github} belong to
+their authors. They are kept as evidence, with their authors' names and links.
+CI logs are output of the project's own workflows.
+\item TypeScript and the other packages of \autoref{tab:versions} are not
+redistributed. The results name declarations of installed packages by path and
+line only.
+\end{itemize}
+\file{LICENSES.md} repeats this list with the license texts.

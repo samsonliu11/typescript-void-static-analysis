@@ -1,0 +1,112 @@
+{
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3"
+ },
+ "build": "fc90becff",
+ "results": [
+  {
+   "tree": "ajv@8.20.0",
+   "files": 106,
+   "typeParameters": 95,
+   "withInferredTypes": 0,
+   "withInferredFields": 0,
+   "mostInferredMembers": 0,
+   "mostTypesOfOneDeclaration": 0,
+   "mostTypes": 0
+  },
+  {
+   "tree": "zod@3.25.76",
+   "files": 90,
+   "typeParameters": 992,
+   "withInferredTypes": 35,
+   "withInferredFields": 4,
+   "mostInferredMembers": 5,
+   "mostTypesOfOneDeclaration": 4,
+   "mostTypes": 7
+  },
+  {
+   "tree": "zod@4.6.7",
+   "files": 125,
+   "typeParameters": 1251,
+   "withInferredTypes": 42,
+   "withInferredFields": 4,
+   "mostInferredMembers": 5,
+   "mostTypesOfOneDeclaration": 4,
+   "mostTypes": 7
+  },
+  {
+   "tree": "eslint-plugin",
+   "files": 248,
+   "typeParameters": 65,
+   "withInferredTypes": 0,
+   "withInferredFields": 0,
+   "mostInferredMembers": 0,
+   "mostTypesOfOneDeclaration": 0,
+   "mostTypes": 0
+  },
+  {
+   "tree": "rule-tester",
+   "files": 26,
+   "typeParameters": 43,
+   "withInferredTypes": 0,
+   "withInferredFields": 0,
+   "mostInferredMembers": 0,
+   "mostTypesOfOneDeclaration": 0,
+   "mostTypes": 0
+  },
+  {
+   "tree": "scope-manager",
+   "files": 189,
+   "typeParameters": 9,
+   "withInferredTypes": 0,
+   "withInferredFields": 0,
+   "mostInferredMembers": 0,
+   "mostTypesOfOneDeclaration": 0,
+   "mostTypes": 0
+  },
+  {
+   "tree": "type-utils",
+   "files": 24,
+   "typeParameters": 1,
+   "withInferredTypes": 0,
+   "withInferredFields": 0,
+   "mostInferredMembers": 0,
+   "mostTypesOfOneDeclaration": 0,
+   "mostTypes": 0
+  },
+  {
+   "tree": "typescript-estree",
+   "files": 63,
+   "typeParameters": 39,
+   "withInferredTypes": 7,
+   "withInferredFields": 2,
+   "mostInferredMembers": 1,
+   "mostTypesOfOneDeclaration": 1,
+   "mostTypes": 3
+  },
+  {
+   "tree": "utils",
+   "files": 39,
+   "typeParameters": 130,
+   "withInferredTypes": 3,
+   "withInferredFields": 0,
+   "mostInferredMembers": 1,
+   "mostTypesOfOneDeclaration": 1,
+   "mostTypes": 2
+  },
+  {
+   "tree": "website",
+   "files": 127,
+   "typeParameters": 17,
+   "withInferredTypes": 0,
+   "withInferredFields": 0,
+   "mostInferredMembers": 0,
+   "mostTypesOfOneDeclaration": 0,
+   "mostTypes": 0
+  }
+ ]
+}

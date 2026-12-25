@@ -1,0 +1,11 @@
+--- a/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
++++ b/packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts
+@@ -51,7 +51,7 @@
+  * parameter: enough for a declaration instantiated dozens of times, few enough
+  * that types which expand without end take little time.
+  */
+-const expansionsPerDeclaration = 50;
++const expansionsPerDeclaration = 5000;
+ 
+ /**
+  * Once `void` is meaningful for a type parameter, nothing else about how it

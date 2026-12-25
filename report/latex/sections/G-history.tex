@@ -1,0 +1,339 @@
+\section{Implementation and Revision History}
+\label{app:git}
+
+\subsection{Commits}
+
+\autoref{tab:commits} lists the commits this report refers to. The five
+milestone commits carry the author's GitHub identity and form a
+linear history on the baseline (\file{evidence/implementation/milestones.json}).
+The commits made after the review continue it; \autoref{tab:pr-commits}
+lists them, and \file{evidence/implementation/post-review-commits.json} has the
+details of the seven corrections.
+The rule's upstream history up to the baseline is in
+\file{evidence/baseline/rule-history.txt}.
+
+{\small
+\begin{longtable}{@{}L{0.17}L{0.27}L{0.56}@{}}
+\caption{Commits. Dates of the milestones are UTC$-$6.}
+\label{tab:commits}\\
+\toprule
+Commit & Name, date & Subject\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:commits}, continued}}\\
+\toprule
+Commit & Name, date & Subject\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\commitlink{\shaBaseline}{05c212380} & baseline (upstream), 2026-12-17 & fix(typescript-estree): wrap JSDoc nodes on native backends (\#13383)\\
+\commitlink{\shaPRBase}{923f34778} & base of \pr{13433} on GitHub & upstream \code{main} when the pull request was opened\\
+\forkcommit{\shaVA}{6833de1ca} & \ms{v1.0.0}, 2026-12-19 11:25 & feat(eslint-plugin): [no-invalid-void-type] check type arguments with type information\\
+\forkcommit{\shaVB}{182411da3} & \ms{v1.1.0}, 2026-12-19 11:50 & feat(eslint-plugin): [no-invalid-void-type] resolve inferred, conditional and JSDoc types\\
+\forkcommit{\shaVC}{68d76d56d} & \ms{v1.2.0}, 2026-12-19 12:30 & feat(eslint-plugin): [no-invalid-void-type] allow trailing parameters and propagate allow\\
+\forkcommit{\shaVD}{686695f3f} & \ms{v1.3.0}, 2026-12-19 13:48 & perf(eslint-plugin): [no-invalid-void-type] share analysis across a program's files\\
+\forkcommit{\shaVE}{7e62194e0} & \ms{v2.0.0}, 2026-12-19 13:58 & feat(eslint-plugin): [no-invalid-void-type] use type information when available\\
+\forkcommit{\shaPost}{bd0fe74d3} & last correction, 2026-12-22 22:48 & fix(eslint-plugin): [no-invalid-void-type] search inferred types with a queue\\
+\forkcommit{\shaMerge}{9fc768dfe} & merge of \code{main}, 2026-12-23 00:03 & Merge branch 'main' into feat/advanced-void-analysis\\
+\forkcommit{\shaNewest}{e7d9df92c} & documentation, 2026-12-23 01:12 & docs(eslint-plugin): [no-invalid-void-type] fix examples that don't compile\\
+\forkcommit{\shaHead}{fc90becff} & types of initialized fields, 2026-12-23 02:38 & fix(eslint-plugin): [no-invalid-void-type] infer the types of initialized fields\\
+\forkcommit{\shaSubmitted}{cbd1deb0a} & submitted candidate (member limit), head when last observed, 2026-12-25 02:00 & fix(eslint-plugin): [no-invalid-void-type] limit expanded types per member\\
+\sha{6a02639a7} & shared limit, local, not published, 2026-12-23 02:51 & fix(eslint-plugin): [no-invalid-void-type] share one limit between expanded types\\
+\sha{46521b69b} & selective limit, local, not published, 2026-12-23 04:17 & fix(eslint-plugin): [no-invalid-void-type] expand types selectively\\
+\sha{a30589dd9} & member limit, original experimental commit, local, same source tree as \sha{cbd1deb0a}, 2026-12-23 23:07 & fix(eslint-plugin): [no-invalid-void-type] limit expanded types per member\\
+\sha{3b4194e56} & selective member limit, local, not published, 2026-12-23 23:07 & fix(eslint-plugin): [no-invalid-void-type] limit deeply nested types per member\\
+\commitlink{\shaPostMain}{6a7b0eaaa} & \code{main} that CI merged with \sha{bd0fe74d3} & upstream commit; from the logs of run 51253326205\\
+\end{longtable}
+}
+
+\subsection{Timeline}
+\label{sec:timeline}
+\autoref{tab:timeline} lists the events that this report refers to.
+
+{\small
+\begin{longtable}{@{}L{0.13}L{0.62}L{0.25}@{}}
+\caption{Verified timeline. Dates are UTC dates of the cited record.}
+\label{tab:timeline}\\
+\toprule
+Date & Event & Source\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:timeline}, continued}}\\
+\toprule
+Date & Event & Source\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+2015-08-10 & \tsissue{4260} asks to ignore trailing \code{void} parameters & TS issue 4260\\
+2018-03-27 & TypeScript 2.8 released (conditional types) & release v2.8.1\\
+2018-10-19 & \tspr{27522} merged: trailing \code{void} arguments may be omitted & TS PR 27522\\
+2018-11-29 & TypeScript 3.2 released, the first release with \tspr{27522} & release v3.2.1, compare\\
+2018-12-23 & \tsissue{29131} opened: not at generic calls (open) & TS issue 29131\\
+2019-01-26 & \issue{146}: ``type parameters'' vs.\ ``type arguments'' in the AST & issue 146\\
+2020-04-26 & \pr{1847} merged: the rule is created & PR 1847\\
+2020-05-17 & \#1960: unions with \code{void}; a list of type names for \code{allowInGenericTypeArguments} & rule history\\
+2020-09-28 & \#2481: \code{allowAsThisParameter} & rule history\\
+2021-07-06 & \issue{3612} opened & issue 3612\\
+2022-01-12 & \pr{4436} opened (type allowlist; merged 2023-03-20) & PR 4436\\
+2022-06-28 & \discussion{6017}: RFC for a common type-or-value option format & discussion 6017\\
+2022-10-02 & \#5671: \code{void} as a type parameter default & rule history\\
+2023-02-23 & \pr{5384} merged: \code{typeParameters} renamed to \code{typeArguments} & PR 5384\\
+2023-02-28 & \issue{6547} opened & issue 6547\\
+2023-07-14 & \issue{7227} opened & issue 7227\\
+2023-12-22 & \issue{8113} opened; \issue{6547} and \issue{7227} closed in its favor & issues 8113, 6547, 7227\\
+2024-03-18 & \issue{8113} labeled \emph{accepting prs} & issue 8113 timeline\\
+2024-06-01 & Josh-Cena: \code{void} may be part of a return type & issue 8113 comments\\
+2025-02-24 & \#10422: overload implementations & rule history\\
+2026-07-13 & long-lazuli: omissible \code{void} parameters (TanStack Query) & issue 8113 comments\\
+2026-11-21 & \pr{13228} opened (open) & PR 13228\\
+2026-12-17 & baseline commit \cBaseline{} & repository\\
+2026-12-18 & the author's comment on \issue{8113} & issue 8113 comments\\
+2026-12-19 & milestones \ms{v1.0.0}--\ms{v2.0.0} committed in the fork & milestones.json\\
+2026-12-20 & \pr{13433} opened; all 37 checks pass & PR 13433, check runs\\
+2026-12-20 & review of \pr{13433} by hoanle0126: four comments, five reported defects & review snapshot\\
+2026-12-21 & StyleShit labels \pr{13433} \emph{DO NOT MERGE} and \emph{breaking change}; the breaking-change check fails & status recheck, check runs\\
+2026-12-23 & \pr{13433} still open, not merged, at the reviewed head (02:10~UTC) & status recheck\\
+2026-12-23 & seven correction commits pushed (05:08~UTC); 33 of 34 checks pass & commits, check runs\\
+2026-12-23 & \code{main} merged and documentation corrected (\sha{e7d9df92c}); 37 of 37 checks pass & commits, check runs\\
+2026-12-23 & \sha{fc90becff} pushed; 34 of 34 checks pass & commits, check runs\\
+2026-12-23 & \pr{13433} open, not merged (10:12~UTC) & saved responses\\
+2026-12-24 & the author answers and resolves the four review threads (04:57~UTC); \pr{13433} open, not merged (06:04~UTC) & saved responses\\
+2026-12-25 & \sha{cbd1deb0a} pushed (08:50~UTC); 34 of 34 checks pass; \pr{13433} open, not merged (08:54~UTC) & commits, check runs\\
+\end{longtable}
+}
+
+\subsection{Independent Findings}
+\label{sec:overlap}
+
+Of the five findings, one overlaps this study:
+RV2 is D2. The study's write-ups of D1, D2 and D3 and their prototype patches
+were created on the author's machine between 09:34 and 10:36~UTC on
+2026-12-20, before the review was submitted at 13:09~UTC; the GitHub data saved
+at 09:21:13~UTC lists no review. These creation times are local file-system
+times that others cannot verify, and nothing of D1 to D3 had been published. The public report of the constructor defect is therefore the
+reviewer's. The review does not mention D1 or D3. RV1, RV3, RV4 and RV5 are the
+reviewer's findings alone; this study had not found them, and its correctness
+suite has no case for them, which is a gap in the suite. RV1 concerns
+\code{no-unnecessary-type-arguments}, whose type-argument lookup the pull
+request extends to \code{typeof} and \code{import()} types.
+
+\subsection{Checks of the Pull Request}
+\label{sec:ci}
+
+This subsection records what the continuous integration of typescript-eslint reported
+for \pr{13433}. \autoref{sec:ci-tests} evaluates the tests in the job logs. The data on the reviewed head
+\sha{7e62194e0} comes from the API responses and job logs saved on 2026-12-20 at
+09:21:13~UTC (\file{evidence/github/raw}, summarized by
+\file{experiments/scripts/summarize-ci.py} in \file{results/summaries/ci.md}).
+The later data comes from responses saved on
+2026-12-23 at 05:18:53, 07:33:04 and 10:12:38~UTC
+(\file{evidence/github/raw/post-review-2026-12-23}, and \file{new-head-2026-12-23} and \file{head-fc90becff-2026-12-23}
+beside it), on 2026-12-24 at 06:04:11~UTC (\file{status-2026-12-24}) and on 2026-12-25 at 08:54:56~UTC (\file{head-cbd1deb0a-2026-12-25}). All are summarized in
+\file{results/summaries/post-review-ci.md}.
+
+\paragraph{The pull request as reviewed.}
+
+On 2026-12-20 the pull request had 5 commits and changed 19 files, with 4,768 additions and
+770 deletions. Its head was \sha{7e62194e0} (\ms{v2.0.0}) and its base on GitHub
+\sha{923f34778}. All 37 check runs on this head had concluded \emph{success}: 35
+from GitHub Actions and two from Codecov (patch and project), among them the CI workflow run
+\href{\repoURL/actions/runs/50605453973}{50605453973} with 29 jobs. Logs of 20 of
+the 29 jobs were saved (\file{evidence/github/raw/ci-logs/job-ids.txt}).
+
+In short, on 2026-12-20 the pull request had 5 commits, 19
+files, 4,768 additions and 770 deletions, 37 successful checks, all modified and
+coverable lines covered, and 91.06\,\% overall coverage; the last figure is the
+project's, not the patch's.
+
+\paragraph{The checks over time.}
+
+\phantomsection
+
+\label{sec:ci-timeline}
+A list of checks belongs to a commit, but it can still change after CI has
+finished. \autoref{tab:ci-timeline} gives what was observed. Version 1.0.0
+of this report gave only the first.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Check runs of \pr{13433} at each observation.}
+\label{tab:ci-timeline}
+\begin{tabular}{@{}L{0.24}L{0.16}R{0.11}L{0.49}@{}}
+\toprule
+Observed (UTC) & Head & Check runs & Conclusions\\
+\midrule
+2026-12-20 09:21:13 & \sha{7e62194e0} & 37 & 37 success\\
+2026-12-23 05:18:53 & \sha{7e62194e0} & 44 & 41 success, 2 failure, 1 skipped\\
+2026-12-23 05:18:53 & \sha{bd0fe74d3} & 34 & 33 success, 1 failure\\
+2026-12-23 07:33:04 & \sha{e7d9df92c} & 37 & 37 success\\
+2026-12-23 10:12:38 & \sha{fc90becff} & 34 & 34 success\\
+2026-12-24 06:04:11 & \sha{fc90becff} & 42 & 38 success, 4 skipped\\
+2026-12-25 08:54:56 & \sha{cbd1deb0a} & 34 & 34 success\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[2026-12-20.] All 37 checks of the original revision had passed. One of them was
+\emph{Validate Breaking Change PR}; the pull request had no \emph{breaking
+change} label then. The review at 13:09~UTC started five more runs that do not test code: four
+of OctoGuide, which succeeded, and one that was skipped.
+\item[2026-12-21.] At 12:20:45~UTC a member of the project added the labels
+\emph{DO NOT MERGE} and \emph{breaking change} (\autoref{sec:status}).
+Ten and eleven seconds later the breaking-change check ran again, twice, and
+failed both times: ``Breaking change PR body should start with "BREAKING
+CHANGE:"''. No code had changed, and no test failed. The failure asks for a certain form of
+the description of a pull request that carries the label. Codecov also reported again at 12:21~UTC,
+with the same figures, in place of its two earlier runs. This gives the
+44 runs of the second observation: $37-2+5+2+2$.
+\item[2026-12-23.] The push of \sha{bd0fe74d3} at 05:08~UTC started a new set of
+checks. The same check failed again for the same reason; everything else passed.
+The author then changed the description, which now begins with ``BREAKING CHANGE:'',
+and pushed two more commits. All 37 checks of the new head
+\sha{e7d9df92c} passed, and later all 34 of \sha{fc90becff} (\autoref{sec:ci-newest}).
+\item[2026-12-25.] The push of \sha{cbd1deb0a} at 08:50~UTC started a new set of checks. All 34 passed (\autoref{sec:ci-newest}).
+\end{description}
+
+\paragraph{The corrected revision.}
+
+\phantomsection
+
+\label{sec:ci-updated}
+At \sha{bd0fe74d3} the pull request had 12 commits and changed 19 files, with
+5,613 additions and 770 deletions. The CI workflow
+\href{\repoURL/actions/runs/51253326205}{run 51253326205} finished at
+05:12:14~UTC on its first attempt, and all 29 of its jobs succeeded. The other
+five checks are zizmor, OctoGuide and the two of Codecov, which passed, and
+\emph{Validate Breaking Change PR}, which failed. That makes 33 of 34.
+
+CI tested the merge of \sha{bd0fe74d3} into the \code{main} of that time,
+\sha{6a7b0eaaa}, not the commit alone. \autoref{tab:ci-updated} gives the tests of the two rules.
+
+\paragraph{The newest revisions.}
+
+\phantomsection
+
+\label{sec:ci-newest}
+Four commits followed
+\sha{bd0fe74d3}. \sha{9fc768dfe} merges \code{main} (\sha{6a7b0eaaa}), and
+\sha{e7d9df92c} corrects three examples in the rule's documentation that did not compile,
+one of them because of D3 (\autoref{sec:d3}). The files of both rules, their
+utilities and their test files are identical at \sha{bd0fe74d3} and
+\sha{e7d9df92c} (\file{evidence/implementation/later-commits.json}), so what this
+report says about the rule at \sha{bd0fe74d3} also holds for \sha{e7d9df92c}.
+
+\href{\repoURL/actions/runs/51275532839}{Run 51275532839} finished at
+07:27:54~UTC with 29 successful jobs; with the eight other checks, all 37
+passed. Codecov gives the same patch coverage and a project coverage of
+91.75\,\%, now compared with \sha{6a7b0ea} ($+0.13$ percentage points).
+The third commit, \sha{fc90becff}, changes one source file and its tests
+(\autoref{sec:field-types}). \href{\repoURL/actions/runs/51301425212}{Run 51301425212} finished at
+09:49:50~UTC, again with 29 successful jobs, and all 34 checks passed.
+The job logs of these two runs were not saved or examined.
+
+The fourth commit, \sha{cbd1deb0a}, changes the same source file and its tests, with 244 additions and 6 deletions
+(\autoref{sec:later-revisions}). \href{\repoURL/actions/runs/51758197360}{Run 51758197360} finished on 2026-12-25 at
+08:54:10~UTC on its first attempt with 29 successful jobs. All 34 checks passed, among them \emph{Validate Breaking Change PR}.
+CI tested the merge of the commit into the \code{main} of that time, \sha{5b4f20efc}. The logs of 16 jobs were saved
+(\file{evidence/github/raw/head-cbd1deb0a-2026-12-25/ci-logs}): all 384 tests of the rule and all 82 of \code{no-unnecessary-type-arguments} pass on Node.js 18 and 24.
+With tsgo and with the oldest supported version of TypeScript, 4 of the 384 are skipped.
+
+Codecov gives a patch coverage of 99.76\,\% and a project coverage of 90.56\,\%, which is 1.06 percentage points less than at \sha{6a7b0ea}.
+The decrease lies in files of the package typescript-estree, which the pull request does not change. No job of the run uploads the coverage of this package, so
+Codecov took it from an earlier commit. \code{main} had changed these files since, and the earlier line numbers no longer match them
+(\file{evidence/github/raw/head-cbd1deb0a-2026-12-25/codecov.json}). Both checks of Codecov passed.
+
+\subsection{Status of the Pull Request}
+
+\label{sec:status}
+The status was recorded seven times after the review. On 2026-12-20 at
+18:11:25~UTC, \pr{13433} was \textbf{open, under review and not merged}. It
+was not a draft. One review had been submitted, with state \emph{commented}
+and four unresolved comments (\autoref{sec:review}); GitHub listed the review
+decision as \emph{review required} and the branch as \emph{behind} its base.
+
+On 2026-12-23 at 02:10:53~UTC (\file{evidence/github/raw/status-recheck}) all
+of this still held: the same head \sha{7e62194e0}, the same single review, four
+unresolved threads and no reply from the author. One thing had changed. On
+2026-12-21 at 12:20:45~UTC StyleShit, whom GitHub lists as a member of the
+typescript-eslint organization, added two labels. \emph{Breaking change} is
+described in the repository as ``This change will require a new major version
+to be released'', and \emph{DO NOT MERGE} as ``PRs which should not be merged
+yet''. No comment explains them. The first agrees with \issue{8113}, which has
+carried the same label since it was opened and which
+proposes its changes for a major version, and with the project's maintenance
+guide, which counts enhancements that can cause new reports as breaking. The
+labels defer a merge; they neither approve nor reject the design.
+
+The third record, on 2026-12-23 at 05:18:53~UTC, is ten minutes after the
+corrections were pushed. The head was \sha{bd0fe74d3}. The pull request was still
+\textbf{open, under review and not merged}, with both labels, the same single
+review, the decision \emph{review required} and a branch \emph{behind} its base.
+All four threads were unresolved; GitHub marked three of them as outdated,
+because the lines they refer to had changed. Nobody had answered in them.
+
+At the fourth record, at 07:33:04~UTC, the head was \sha{e7d9df92c}, with 14
+commits, and the branch was no longer behind \code{main}. Everything else was the same:
+\textbf{open, under review and not merged}, both labels, one review, \emph{review
+required}, four unresolved threads without an answer. GitHub
+gave the merge state as \emph{blocked}.
+
+At the fifth record, at 10:12:38~UTC, the head was \sha{fc90becff}, with 15 commits, 19 changed files, 5,881
+additions and 770 deletions. The status was unchanged: \textbf{open, under review and not merged}, both labels,
+one review, \emph{review required}, four unresolved threads without an answer, merge state \emph{blocked}.
+\issue{8113} was open and labeled \emph{accepting prs}.
+
+On 2026-12-24 between 04:57:28 and 04:58:12~UTC the author answered the four threads with
+the commits that correct the findings, and marked them as resolved. At the sixth record, at
+06:04:11~UTC, the head, the labels and the decision \emph{review required} were the same as before:
+\textbf{open, under review and not merged}. The reviewer had not responded, so the resolved
+threads show that the author considers the findings corrected, not that anyone has confirmed it.
+The branch was \emph{behind} its base again. The answers started eight more check runs that do
+not test code (\autoref{tab:ci-timeline}).
+
+At the last record, on 2026-12-25 at 08:54:56~UTC, the head was \sha{cbd1deb0a}, with 16 commits, 19 changed files, 6,122 additions and
+773 deletions. The status was unchanged: \textbf{open, under review and not merged}, both labels, \emph{review required}, no further review and no
+answer from the reviewer. The four threads were resolved, and the branch was \emph{behind} its base.
+
+No maintainer had approved or commented on the pull request at any of these times.
+Passing CI shows that the change builds, is tested and is covered; it is not
+an acceptance of the design. The related open pull request \pr{13228} changes
+six of the same files (\autoref{sec:rw-implementations}) and was also open when last observed, on 2026-12-20.
+
+\subsection{Versions of the Report}
+\label{sec:report-versions}
+Version 1.2.0 reorganizes the report and adds the later revisions. The results of versions 1.0.0 and 1.1.0 are contained
+unchanged. Scripts, evidence and validation records written for these versions refer to their section numbers, which
+\autoref{tab:sections} maps to the present ones.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Sections of version 1.1.0 and where their content is in version 1.2.0.}
+\label{tab:sections}
+\begin{tabular}{@{}L{0.46}L{0.54}@{}}
+\toprule
+Version 1.1.0 & Version 1.2.0\\
+\midrule
+2 Introduction & \autoref{sec:introduction}, \autoref{sec:related-work}, \autoref{sec:rq-map}\\
+3 History & \autoref{sec:background}, \autoref{sec:timeline}\\
+4 Baseline architecture & \autoref{sec:baseline}\\
+5 Methodology and threats to validity & \autoref{sec:problem}, \autoref{sec:methodology}, \autoref{sec:threats}\\
+6 Architecture of the implementation & \autoref{sec:arch-flow}, \autoref{sec:arch-uses}, \autoref{sec:implementation}\\
+7 The analysis & \autoref{sec:approach}\\
+8 Milestones & \autoref{sec:milestones}\\
+9 Performance engineering & \autoref{sec:caches}, \autoref{sec:performance}, \autoref{sec:computational-cost}\\
+10 Performance experiments & \autoref{sec:procedure}, \autoref{sec:experiments}, \autoref{sec:exp-memory}, \autoref{sec:exp-b}\\
+11 Correctness & \autoref{sec:suite-results}, \autoref{sec:review}, \autoref{sec:false-negatives}\\
+12 Real-world evaluation & \autoref{sec:corpora}, \autoref{sec:rw-truth}, \autoref{sec:realworld}\\
+13 Continuous integration and status & \autoref{sec:regression}, \autoref{sec:ci}, \autoref{sec:status}\\
+14 Post-review refinement and evaluation & \autoref{sec:pr-queue}, \autoref{sec:termination}, \autoref{sec:pr-causes}, \autoref{sec:adversarial}, \autoref{sec:pr-tradeoff}, \autoref{sec:pr-remaining}\\
+15 Limitations and future work & \autoref{sec:limitations}\\
+16 Conclusion & \autoref{sec:interpretation}, \autoref{sec:conclusion}\\
+Appendices A, B, C, D & \autoref{app:reproduction}, \autoref{app:dependencies}, \autoref{app:tables}, \autoref{app:source}\\
+Appendices E, F & \autoref{app:regression}, \autoref{app:minimal}, \autoref{app:git}\\
+Appendices G, H, I & \autoref{app:evidence}, \autoref{app:dependencies}, \autoref{app:licenses}\\
+\bottomrule
+\end{tabular}
+\end{table}

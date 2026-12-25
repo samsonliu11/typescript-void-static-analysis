@@ -1,0 +1,315 @@
+\section{分析方法}
+\label{sec:approach}
+
+本節獨立於實作程式碼介紹該分析。
+該分析經過多次修訂（\autoref{sec:milestones}）。
+本文描述其在 \sha{fc90becff} 處的狀態，並說明受審查版本 \ms{v2.0.0}（\sha{7e62194e0}）的不同之處。
+所提交的候選版本 \sha{cbd1deb0a} 與 \sha{fc90becff} 的差異僅在於搜尋的上限（\autoref{sec:termination}）。
+
+\subsection{分析概述}
+
+\label{sec:arch-flow}
+對於每個 \code{void} 型別引數，該分析找出接收它的型別參數，並考察該型別參數如何被使用。
+若某個用途在參考語意下賦予 \code{void} 含義，例如出現在回傳型別中，則該用途是\emph{有意義的}。
+若該型別參數沒有有意義的用途，但被傳遞給其他型別參數，則對那些型別參數提出同樣的問題。
+若找不到有意義的用途，則報告 \code{void}。
+該分析由三部分組成：
+\begin{enumerate}
+\item \emph{宣告分析}概括一個型別參數在其所有者的各處宣告中的用途（\autoref{sec:arch-uses}）。
+首先讀取寫出的型別；
+只有當寫出的型別不足以得出結論時，才解析由編譯器推論的型別（\autoref{sec:uses-inferred}）。
+\item \emph{傳播}把被傳遞的型別參數與接收它們的型別參數連接起來，形成一個可能含環的圖（第~\ref{sec:propagation}~節和第~\ref{sec:graph}~節）。
+\item \emph{搜尋}依據該圖中的可達性作出判定（\autoref{sec:search}），並在程式的生命週期內保存結果（\autoref{sec:caches}）。
+\end{enumerate}
+
+\autoref{fig:flow} 展示了一個型別引數經過各模組的過程。
+監聽器接收到 \code{Handler<void>} 中的 \code{void} 關鍵字。
+其父節點是 \code{TSTypeParameterInstantiation}，解析器服務將其映射到一個 \code{ts.TypeReferenceNode}。
+輔助函式把 \code{Handler} 解析到其宣告，並回傳其型別參數~$T$。\code{typeParameterAcceptsVoid} 在兩個快取中都沒有找到 $T$，於是查詢 $T$ 的用途，得知 $T$ 被傳遞給 \code{Box} 的 $U$，繼而得知 $U$ 用於 \code{get} 的回傳型別。
+兩者都被快取為接受，因此不產生報告。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{\figdir/fig03-ast-to-checker.pdf}
+\caption{對於 \code{type Result = Handler<void>}（其中 \code{type Handler<T> = Box<T>}，\code{interface Box<U> \{ get(): U \}}），\code{void} 型別引數在 \ms{v2.0.0} 中到達判定結果的過程。}
+\label{fig:flow}
+\end{figure}
+
+\subsection{宣告分析}
+
+\label{sec:arch-uses}
+函式 \code{getTypeParameterUses(symbol, checker)} 走訪該型別參數的所有者的各處宣告，並彙總到一個 \code{TypeParameterUses} 記錄中：
+\begin{itemize}
+\item \code{meaningful}：存在某個用途，無論選項如何設定都使 \code{void} 有意義（R1--R3）；
+\item \code{passedTo}：在回傳型別之外，它作為型別引數或預設值被傳遞給的型別參數；無法解析者記為 \code{undefined}（R4）；
+\item \code{thisParameter}：它是某個 \code{this} 參數的型別（R5）。
+\end{itemize}
+在宣告寫出型別之處，走訪是語法層面的。若函式或方法沒有寫出回傳型別，或帶初始化運算式的欄位沒有寫出型別，則走訪向檢查器查詢推論型別，但僅在所有宣告中寫出的型別均不足以得出結論之後才進行。
+
+\paragraph{寫出型別中的用途。}
+\phantomsection\label{sec:uses-syntax}
+此走訪逐一處理 $t$ 的所有者的各處宣告，並攜帶一個\emph{位置}，即 \code{return}、\code{element}、\code{parameter}、\code{other} 或「傳遞給 $p$」之一。
+在 \code{other} 以外的位置找到 $t$ 本身，則該用途有意義，走訪停止。
+在「傳遞」位置找到它，則加入一條邊。
+按程式碼應用的順序，規則如下：
+\begin{itemize}
+\item \emph{透明節點。}括號、聯集型別的成員、具名元組成員、可選元組成員和其餘元組成員保持位置不變。
+交集型別的成員同樣保持位置，但 \code{parameter} 變為 \code{other}：\code{T \& object} 不能省略（案例~B7）。
+\item \emph{條件型別。}若被檢查型別是 $t$（包括寫作 \code{[T] extends [U]} 的情形），且 extends 型別不取決於任何型別參數，則只走訪 \code{void} 所選中的分支，該分支由 \code{checker.isTypeAssignableTo(void, extends)} 確定。
+否則兩個分支都走訪。
+被檢查型別和 extends 型別從不構成用途。
+\item \emph{型別運算子。}\code{readonly T[]} 保持位置不變；\code{keyof T} 和 \code{unique} 不構成用途。
+\item \emph{陣列與元組。}元素型別以 \code{element} 位置走訪。
+\item \emph{型別引數。}在回傳型別內部，型別引數保持 \code{return} 位置：無論 \code{Box} 做什麼，\code{() => Box<T>} 都是一個回傳用途。
+在其他位置，第 $i$ 個型別引數被傳遞給接收宣告的第 $i$ 個型別參數；
+僅當該引數包含 $t$ 時，才用 \code{getTypeParametersForTypeArguments} 惰性解析接收宣告的型別參數。
+\item \emph{型別參數宣告。}預設值傳遞給所宣告的型別參數；約束不構成用途（案例~B10）。
+\item \emph{簽章。}回傳型別以 \code{return} 位置走訪。
+若回傳型別未寫出且函式有函式主體，則該簽章排隊等待推論（\autoref{sec:uses-inferred}）。
+最後一個必要參數，即最後一個非可選、無初始化運算式、非其餘參數且不是 \code{this} 的參數，以 \code{parameter} 位置走訪，其餘參數以 \code{other} 位置走訪。
+設定器沒有這樣的參數。
+型別為 $t$ 的 \code{this} 參數會設定 \code{thisParameter}。
+\item \emph{屬性與映射型別。}走訪其寫出的型別，在回傳型別內部以 \code{return} 位置走訪，否則以 \code{other} 位置走訪。
+映射型別的鍵不構成用途。
+未寫出型別的類別欄位的初始化運算式在\autoref{sec:field-types}中處理；\ms{v2.0.0} 忽略了它。
+\item \emph{JSDoc。}在 JavaScript 檔案中，\code{@param}、\code{@returns}、\code{@type}、\code{@typedef} 和 \code{@callback} 提供型別，\code{@template} 宣告型別參數。
+\item 其他節點走訪其子節點，\code{return} 位置保持不變，其他位置一律變為 \code{other}。
+\end{itemize}
+
+\subsection{型別參數傳播}
+\label{sec:propagation}
+在回傳型別之外被用作型別引數的型別參數，本身並不能說明 \code{void} 是否有意義。
+答案取決於接收它的型別參數。
+對於 \code{type Alias<T> = Box<T>}，\code{Alias} 的 \code{T} 被傳遞給 \code{Box} 的 \code{T}，因此對 \code{Alias<void>} 的評判與 \code{Box<void>} 相同。
+這就是參考語意的規則 R4。
+型別引數、型別參數的預設值以及實例化型別別名的引數均以這種方式傳播。
+選項 \code{allow} 沿相同的邊傳播：若型別參數的所有者被允許，則該型別參數接受 \code{void}，所有被傳遞給它的型別參數也同樣接受。
+
+\paragraph{無法解析的接收方與型別參數。}
+\phantomsection
+
+\label{sec:unresolved}
+有兩類資訊缺失按「接受」處理。
+第一，若找不到接收某個型別引數的型別參數，則接受該型別引數（\autoref{sec:arch-checker}）。
+這發生在名稱無法解析時，例如來自未安裝套件的型別（\autoref{sec:rw-truth}中的 \code{Observable}），以及輔助函式不處理的接收方。
+第二，若型別參數被傳遞給一個型別引數，而後者的接收方無法解析，則該型別參數得到一條指向 $\bot$ 的邊，視為接受。
+兩種選擇都是以召回率換取精確率：對分析無法看到的程式碼作出誤報，會與使用者的編譯器所接受的內容相矛盾。
+基線隱含地作出了同樣的選擇，即接受型別參考的每一個型別引數。
+
+\subsection{圖表示}
+
+\label{sec:graph}
+給定一個程式和該規則的選項。
+設 $V$ 為該程式中型別參數符號的集合，$\bot$ 為表示分析無法解析的型別參數的節點。
+對於 $t\in V$，$\mathit{uses}(t)$ 是\autoref{sec:arch-uses}中的記錄。\emph{型別參數圖}為 $G=(V\cup\{\bot\},E)$，對每個 $p\in\mathit{uses}(t).\mathit{passedTo}$ 有一條邊 $(t,p)$。
+節點 $t\in V$ 是\emph{接受的}，如果
+\begin{equation}
+\label{eq:accepting}
+\begin{split}
+&\mathit{uses}(t).\mathit{meaningful}
+\;\lor\; \bigl(\mathtt{allowAsThisParameter} \land \mathit{uses}(t).\mathit{thisParameter}\bigr)\\
+&\quad\lor\; \bot\in\mathit{uses}(t).\mathit{passedTo}
+\;\lor\; \mathit{owner}(t)\text{ 符合 }\mathtt{allow}.
+\end{split}
+\end{equation}
+若且唯若在 $G$ 中從 $t$ 可以到達某個接受節點時，該分析判定 $t$ 接受 \code{void}。
+若接收某個 \code{void} 型別引數的型別參數不接受 \code{void}，且其接收方不符合 \code{allow}，則報告該型別引數。
+這是\autoref{def:acceptance}在實作中的對應形式：可達性實作傳遞（R4），\autoref{eq:accepting} 的前兩個析取項實作 R1--R3 和 R5。
+
+\autoref{fig:graph} 給出一小組宣告對應的 $G$，由 \file{experiments/scripts/explain-uses.mts} 輸出（\file{results/raw/correctness/explain-figure-examples.txt}）。\code{Result} 的 $R$ 被傳遞給 \code{Handler} 的 $T$ 和 \code{Chain} 的 $V$；$T$ 被傳遞給 \code{Box} 的 $U$，後者用於 \code{get} 的回傳型別，因而是接受的。$V$ 只被傳遞給自身。
+因此 $R$、$T$ 和 $U$ 接受 \code{void}，而 \code{Chain<void>} 會被報告。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{\figdir/fig04-dependency-graph.pdf}
+\caption{所示宣告的型別參數圖 $G$，由 \code{getTypeParameterUses} 在 \ms{v2.0.0} 中給出。帶底色的節點是接受的；邊表示 \code{passedTo}。}
+\label{fig:graph}
+\end{figure}
+
+\subsection{遞迴型別解析}
+\label{sec:uses-inferred}
+當宣告把型別留給推論時，其寫出的型別可能不足以得出結論。此時該分析用檢查器解析推論型別並對其進行搜尋。推論型別可能是遞迴的，而遞迴型別可能無限展開，因此該分析的這一部分需要設定界限（\autoref{sec:termination}）。
+
+\subsubsection{推論的回傳型別}
+
+對於沒有寫出回傳型別的函式、方法或讀取器，各宣告中寫出的型別可能不足以得出結論。
+只有在對所有宣告的語法走訪均未找到有意義的用途之後，該分析才向檢查器查詢簽章的回傳型別，並用 \code{visitType} 走訪所得的 \code{ts.Type}。
+該函式在型別上對應於語法走訪：處理聯集型別與交集型別、型別別名實例化的引數（傳遞給該別名的型別參數）、陣列與元組（\code{element}）、型別參考（傳遞給目標的型別參數）、呼叫簽章與建構簽章（回傳型別、最後一個必要參數，其餘為 \code{other}）以及屬性。
+它維護一個已走訪型別物件的集合，以便在遇到環時停止。
+推論會使檢查器檢查函式主體，這是該分析中代價最高的步驟（\autoref{sec:cost-model}）。
+將其推遲到需要時才進行，是 \ms{v1.3.0} 的兩項變更之一。
+
+\ms{v2.0.0} 的走訪是遞迴的，並有兩項局限。
+已走訪集合僅以型別識別為鍵，而不是以型別和位置為鍵，因此先在 \code{other} 位置出現的型別，不會再次以 \code{return} 位置走訪（審查發現 RV4，\autoref{sec:review}）。
+此外，型別識別不一定重複：遞迴型別可能在每一層產生新的型別物件（審查發現 RV5）。
+審查之後，下文描述的基於佇列的搜尋取代了這一走訪。
+
+\subsubsection{基於佇列、區分位置的走訪}
+
+\label{sec:pr-queue}
+RV4 和 RV5 位於同一個函式中，即對推論回傳型別的走訪。
+自 \sha{bd0fe74d3} 起，該走訪搜尋一個圖，其節點是由型別 $t$ 與位置 $p$ 組成的二元組 $(t, p)$。
+位置為 \code{return}、\code{parameter}（最後一個必要參數）、\code{element}、\code{other}，或\emph{傳遞給}某個型別參數，每個型別參數各對應一個這樣的位置。\autoref{lst:pr-queue} 以虛擬碼給出該搜尋。
+
+\needspace{24\baselineskip}
+\begin{lstlisting}[style=pseudo, caption={\sha{bd0fe74d3} 中對推論回傳型別的搜尋（\code{visitInferredReturnType} 和 \code{visitNestedTypes}），已簡化。}, label={lst:pr-queue}]
+search(R, T):                       // R: inferred return type, T: type parameter
+  queue := [(R, return)];  visited := {(R, return)}
+  while queue is not empty:
+    (t, p) := dequeue(queue)
+    if t = T:
+      if p makes void meaningful: return true
+      record the use of T in position p
+      continue
+    if t is an object type, but not an array, tuple, type reference or alias:
+      d := the symbol that declares t, or t itself if there is none
+      if t is not in expanded[d]:
+        if |expanded[d]| = 50:
+          record "passed on to an unknown type parameter"
+          continue                  // t is not expanded; the search goes on
+        add t to expanded[d]
+    for each (t', p') that t consists of, seen from p:
+      if (t', p') is not in visited:
+        add (t', p') to visited;  enqueue(queue, (t', p'))
+  return false
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig13-queue-traversal.pdf}
+\caption{審查發現 RV4 在一個小程式上的表現：修正前後的走訪。
+兩個建置版本都在該程式上執行過。
+檢查器在兩處為 \code{T | null} 使用同一個型別物件。
+在 \sha{7e62194e0} 中，第二次走訪被跳過，因而漏掉了 \code{T} 的回傳用途；
+在 \sha{bd0fe74d3} 中，該二元組是新的。}
+\label{fig:pr-queue}
+\end{figure}
+
+\paragraph{位置敏感性（RV4）。} 一個型別的作用取決於它在何處使用：\code{T | null} 作為非末尾參數的型別時是資料，而作為回傳型別時則使 \code{void} 有意義。
+型別的集合無法表達這一點，而二元組的集合可以，代價是每個型別在每個位置各走訪一次（\autoref{fig:pr-queue}）。
+
+\subsubsection{已初始化欄位的型別}
+\label{sec:field-types}
+沒有寫出型別的類別欄位，其型別就是初始化運算式的型別。
+在 \ms{v2.0.0} 中，初始化運算式被忽略，因此對於欄位 \code{get = (): T => this.value} 回傳 \code{T} 的類別，\code{void} 會被報告（RV3）。\sha{bd0fe74d3} 把\emph{本身就是}箭頭函式或函式運算式的初始化運算式當作方法讀取。\sha{fc90becff} 還涵蓋其他初始化運算式：它取檢查器為該欄位推論的型別，並像搜尋推論回傳型別那樣對其進行搜尋，起始位置為 \code{other}。
+這樣，括號、斷言、\code{satisfies}、呼叫、物件和 JSDoc 型別轉換便以相同方式處理，而改變型別的運算式則依據其結果評判：對於 \code{size = count((): T => this.value)}（其中 \code{count} 回傳一個數字），\code{void} 仍會被報告。
+
+兩個條件限制了代價。僅當所有宣告中寫出的型別均不足以得出結論，並且初始化運算式的文本包含 \code{this}、\code{super} 或該型別參數的名稱時，才推論欄位的型別；若不包含這些內容，初始化運算式就不可能使用該型別參數。
+
+\subsection{環的處理}
+
+\label{sec:search}
+環出現在兩個層面。
+宣告之間可能循環傳遞型別參數，例如\autoref{fig:graph} 中 \code{Chain} 的 \code{V}；
+型別也可能參考自身。
+在這兩種情形下，該分析都記錄已到達的內容，不重複處理：在 $G$ 上的搜尋中記錄型別參數，在對推論型別的搜尋中記錄型別與位置的二元組（\autoref{sec:pr-queue}）。
+
+\autoref{lst:search} 以虛擬碼給出 \code{typeParameterAcceptsVoid} 所執行的搜尋。
+它從被查詢的型別參數出發，對 $G$ 進行廣度優先搜尋。$\mathit{cache}$ 是對應於該程式和選項的 \code{acceptingVoid} 映射；$\mathit{from}$ 為每個已到達的節點記錄把 $t$ 傳遞給它的節點。
+
+\begin{lstlisting}[style=pseudo, caption={\ms{v2.0.0} 中 \code{typeParameterAcceptsVoid} 的搜尋（\file{createTypeArgumentChecker.ts}），以虛擬碼表示。}, label={lst:search}]
+function accepts($t$)
+  if $\mathit{cache}[t]$ is defined then return $\mathit{cache}[t]$
+  $\mathit{from} \gets \{t \mapsto \bot\}$; $Q \gets [t]$
+  for each $c$ in $Q$ do                         // Q grows while it is read
+    $u \gets \mathit{uses}(c)$                      // computed once per program
+    if $\mathit{cache}[c] = \mathit{true}$ or accepting($c$, $u$) then
+      for $a \gets c$; $a \neq \bot$; $a \gets \mathit{from}[a]$ do $\mathit{cache}[a] \gets \mathit{true}$
+      return true
+    for each $p$ in $u.\mathit{passedTo}$ do
+      if $p \neq \bot$ and $p \notin \mathit{from}$ and $\mathit{cache}[p] \neq \mathit{false}$ then
+        $\mathit{from}[p] \gets c$; append $p$ to $Q$
+  for each $c$ in keys($\mathit{from}$) do $\mathit{cache}[c] \gets \mathit{false}$
+  return false
+\end{lstlisting}
+
+對於\autoref{sec:graph}中的可達性問題，該搜尋是正確的。
+肯定的答案只沿從 $t$ 到接受節點的路徑快取，因為已知能到達接受節點的只有這些節點。
+否定的答案為每個已到達的節點快取：除已快取為否定的節點外，該搜尋到達了從 $t$ 可達的所有節點，而那些已快取為否定的節點，其可達集合中不含接受節點，因此這些節點均無法到達接受節點。\autoref{fig:traversal} 在\autoref{fig:graph} 的圖上執行該搜尋。
+在 \code{Result<void>} 之後，$R$、$T$ 和 $U$ 被快取為接受；$V$ 已到達但未快取。
+隨後對 \code{Chain<void>} 的查詢不再重新計算任何用途（一次快取命中），並把 $V$ 快取為不接受（\file{results/raw/correctness/trace-figure5.txt}）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{\figdir/fig05-traversal.pdf}
+\caption{在\autoref{fig:graph} 的圖上對 $R$ 的逐步搜尋，以及搜尋結束後程式快取的內容。}
+\label{fig:traversal}
+\end{figure}
+
+\subsection{記憶化}
+
+\label{sec:caches}
+該分析儲存兩類結果：每個型別參數的用途，以及它是否接受 \code{void}。
+在 \ms{v1.2.0} 及更早版本中，快取位於規則的 \code{create} 函式內，ESLint 對每個檔案呼叫該函式一次。
+因此，每個檔案都會重新計算此前的檔案已就共用宣告得出的結果。\ms{v1.3.0} 在模組層級的 \code{WeakMap} 中以 \code{ts.Program} 為鍵保存快取（\autoref{fig:cache}）。
+程式是不可變的：檔案發生變化時，解析器會建立新的程式，舊程式的項目隨舊程式一起變為不可達。\code{uses} 映射不取決於選項。\code{acceptingVoid} 映射則按選項鍵分別保存，因為在一次程式碼檢查中，該規則的兩種組態（例如透過 overrides 設定）可能作出不同的判定。 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{\figdir/fig06-cache-lifecycle.pdf}
+\caption{\ms{v2.0.0} 中該規則快取的生命週期（\file{createTypeArgumentChecker.ts} 中的 \code{cachesByProgram}）：在程式的第一個型別引數處建立，由使用該程式檢查的所有檔案共用，並在該程式不可達後隨之不可達。}
+\label{fig:cache}
+\end{figure}
+
+\autoref{sec:exp-b}給出快取對檢查時間的影響，\autoref{sec:gc}則驗證快取會隨其程式一起釋放。
+
+\subsection{終止性與分析界限}
+\label{sec:termination}
+
+\subsubsection{終止性}
+型別參數圖上的搜尋會終止，因為一個程式宣告的型別參數是有限的，且每個型別參數最多處理一次。對推論型別的搜尋則需要另外論證。
+
+佇列把待處理的工作保存在堆積上，因此型別的深度不再影響堆疊。
+但這並不能使搜尋終止，因為遞迴型別可以無止境地產生新型別。
+使搜尋終止的是預算。
+聯集型別、陣列、參考和別名只會通向書寫它們時所用的有限個型別，因此永不結束的搜尋必須不斷展開來自宣告的物件型別。
+一個程式的宣告是有限的，每個宣告最多貢獻 50 個型別。
+該論證有一處缺口：沒有符號的型別被視為其自身的宣告。
+作者找到的此類型別只有 \code{\{\}}，它是單一的固定型別；
+但 TypeScript 從不無止境地建立此類型別，這只是一個假設，而不是證明。
+
+\paragraph{與順序無關。} 判定結果不取決於走訪型別的順序。
+若沒有宣告達到其預算，則無論順序如何，搜尋要麼找到有意義的用途，要麼走訪所有可達的二元組。
+若某個宣告有超過 50 個可達型別，則任何順序要麼先找到有意義的用途，要麼到達第 51 個型別，而 \code{void} 在兩種情況下都被接受。
+
+\subsubsection{50 次展開的預算}
+
+\label{sec:pr-budget}
+該預算針對一個型別參數，統計搜尋所展開的來自同一宣告的型別數。
+第 51 個型別不會被展開。
+此時，搜尋會記錄 \code{T} 被傳遞給一個無法解析的型別參數；
+這是該分析原有的一種情形，會接受 \code{void}（\autoref{sec:unresolved}）。
+隨後，搜尋繼續處理其他二元組。
+因此，預算可能掩蓋無效的 \code{void}，但不會導致報告。
+
+50 這一數值是選定的常數。\autoref{sec:budget-results}測量其影響。
+所提交的候選版本 \sha{cbd1deb0a} 保留這一數值，但對每個推論成員分別計數，並且一個類別的所有成員合計最多展開 5,000 個不同的型別。
+\autoref{sec:later-revisions}描述該版本和三個本地變體：共用上限和選擇性上限取代了這一數值；選擇性依成員上限則對巢狀深度不超過第一個型別的型別放寬這一數值。
+
+\subsubsection{漸近代價}
+
+\label{sec:complexity}
+設 $n=|V|$、$m=|E|$ 分別為從程式的型別引數可達的型別參數數與邊數，$q$ 為查詢次數（到達檢查器的型別引數和 \code{void} 預設值）。
+\begin{itemize}
+\item \emph{用途。}$\mathit{uses}(t)$ 在每個程式中最多計算一次，其代價與所有者各處宣告的大小呈線性關係，另加每個被傳遞的型別引數呼叫一次 \code{getTypeParametersForTypeArguments} 的代價，以及推論語法上未寫出的回傳型別的代價。
+最後一項是檢查器的工作，其代價不受該規則控制。
+\item \emph{一次查詢}中，每個可達節點最多出列一次，每條邊最多經過一次：需要 $O(n+m)$ 次映射運算。
+\item \emph{全部查詢。}否定答案為整個已到達的集合快取，因此一個節點最多參與一次失敗的搜尋。
+肯定答案只沿路徑快取，因此成功的搜尋已到達但並不需要的節點，可能在下一次搜尋中再次被到達。
+總代價因此為 $O(q\,(n+m))$，並且該上界可以達到：在\autoref{sec:hub}的樞紐圖族中，$n$ 個型別參數共用一個帶有 $n$ 個死端的樞紐，各次搜尋合計恰好出列 $n(n+5)$ 個節點。
+\item \emph{推論型別。}\code{visitType} 在每次走訪中對每個不同的型別物件最多走訪一次。
+一個程式的型別所對應的型別物件是有限的，但在走訪查詢屬性型別時，檢查器會依需要建立新的型別物件。
+審查發現 RV5 給出了一個每一層都是新物件的遞迴型別，因此無法保證 \ms{v2.0.0} 的走訪在堆疊耗盡之前終止。
+自 \sha{bd0fe74d3} 起，該走訪對每個宣告最多展開 50 個型別（\autoref{sec:pr-budget}）。
+\end{itemize}
+若像 Tarjan 求強連通分量的演算法 \cite{tarjan1972} 那樣，一次性計算一個強連通分量中所有節點的答案，則全部查詢的總代價將與 $n+m$ 呈線性關係。
+程序間資料流分析 \cite{reps1995} 也以同類的可達性表述為基礎。
+這屬於未來工作（\autoref{sec:future}）。
+
+\subsubsection{近似}
+\label{sec:approximation}
+
+該分析把每個型別參數抽象為關於其出現位置的少量事實，這與抽象解釋 \cite{cousot1977} 的思想一致：它不實例化宣告，並且評判的是接收型別引數的宣告，而不是使用處的實例化。
+這既是其速度的來源，也是其盲點的來源。
+它無法看到僅由實例化產生的用途，例如型別為型別參數的其餘參數（案例~C8）；
+它還在 TypeScript 並不適用之處應用了參數例外（D3，\autoref{sec:d3}）。

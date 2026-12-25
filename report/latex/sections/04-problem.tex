@@ -1,0 +1,116 @@
+\section{Problem Definition}
+\label{sec:problem}
+
+\subsection{Scope}
+\label{sec:scope}
+The problem concerns one kind of position: \code{void} as a type argument, or as
+the default of a type parameter. For each such occurrence the analysis has to
+decide whether \code{void} has a meaning for the type parameter that receives it.
+Type arguments occur in type references, calls, \code{new} expressions, heritage
+clauses, instantiation expressions, tagged templates, JSX elements, \code{typeof}
+queries and \code{import()} types. All other positions of \code{void}, such as
+property types, unions and return types, are decided by the syntactic checks of
+the baseline (\autoref{sec:baseline-procedure}) and are included in the evaluation only as
+controls.
+
+The decision depends on the declarations a program can see. The analysis does
+not judge whether \code{void} is a good choice of type, nor whether an
+occurrence causes an error at run time.
+
+\subsection{Terminology}
+\label{sec:terminology}
+The following terms are used throughout the report.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[Owner and receiver.] The \emph{owner} of a type parameter is the
+declaration that declares it. The \emph{receiver} of a type argument is the type,
+function or class that the type arguments are written after. The \emph{receiving type
+parameter} is the one that a type argument is passed to.
+\item[Use and position.] A \emph{use} is an occurrence of a type parameter in
+the declarations of its owner. Its \emph{position} states the role of the type
+there: \code{return}, \code{element}, \code{parameter}, \code{other}, or passed
+on to another type parameter.
+\item[Forwarding.] A type parameter is \emph{passed on} (or forwarded) if it is itself
+used as a type argument, as \code{T} in \code{type Alias<T> = Box<T>}.
+\item[Program.] A \code{ts.Program}: the immutable set of source files,
+with the type checker over them, that one lint uses.
+\item[Occurrence.] One \code{void} type argument or type parameter default in a corpus.
+\item[Typed and untyped lint.] A lint with and without a program.
+\end{description}
+
+\subsection{Reference Semantics}
+
+\label{sec:reference}
+Precision and recall require a ground truth: for each \code{void} type argument,
+whether the rule \emph{should} report it. Neither the issue nor the
+documentation defines this completely. The report therefore fixes a
+reference semantics~R and judges every build against it, including the
+implementation. R is written from \issue{8113} and its discussion
+(\autoref{sec:history-8113}) and from the behavior of TypeScript described in
+Sections~\ref{sec:void-types} and~\ref{sec:generic-params}. It is a model of the proposal, not a statement of
+what the maintainers want.
+
+\begin{definition}[Meaningful use]
+\label{def:meaningful}
+Let $T$ be a type parameter of a declaration $D$. \code{void} is
+\emph{meaningful} for $T$ if a declaration of $D$ uses $T$:
+\begin{description}[leftmargin=2.6em, labelwidth=2.2em, font=\normalfont]
+\item[R1] within a return type of a signature, at any depth (\code{() => T},
+\code{() => Promise<T>}, a method of a returned object), including a return
+type inferred from a body and the branch of a conditional type that
+\code{void} selects;
+\item[R2] as the element type of an array or tuple (\code{T[]}, \code{[T]});
+\item[R3] as the type of a parameter that callers may omit because its type
+is \code{void}: the last required parameter of a signature, through an
+instantiated type (\code{Handler<void>}) whose signature TypeScript checks
+after instantiation;
+\item[R5] as the type of a \code{this} parameter, when \code{allowAsThisParameter} is set.
+\end{description}
+\end{definition}
+
+\begin{definition}[Acceptance]
+\label{def:acceptance}
+\code{void} may be passed to $T$ if it is meaningful for $T$, or if \code{allow}
+matches $D$ or the value or type that receives the type arguments (R5), or if
+$T$ is passed on, as a type argument outside a return type, to a type
+parameter that accepts \code{void} (R4, forwarding). A \code{void} type
+argument or default is \emph{correctly reported} if and only if it is passed
+to a type parameter that does not accept \code{void} (R6). Positions other
+than type arguments keep the baseline's syntactic checks (R7). The deprecated
+\code{allowInGenericTypeArguments: false} and name lists keep their baseline
+reports (R8).
+\end{definition}
+
+\subsection{Classification Criteria}
+\label{sec:criteria}
+Each decision of a build is compared with the decision that R prescribes. A
+report is a \emph{true positive} if R requires it and a \emph{false positive}
+otherwise. The absence of a report is a \emph{true negative} if R accepts
+\code{void} and a \emph{false negative} otherwise. A case is \emph{decided} if R
+prescribes a result and \emph{ambiguous} if it does not; ambiguous cases are reported separately and enter
+no count. A case is \emph{not run} if the build rejects its options.
+
+For R1--R3, the suite contains \emph{compiler witnesses}
+(\file{experiments/scripts/witnesses.mts}). A probe program is compiled twice,
+once with \code{void} and once with \code{undefined}. A meaningful use must
+change what TypeScript accepts: \code{h()} compiles for
+\code{Handler<void>} and fails with TS2554 for \code{Handler<undefined>}.
+
+\subsection{Assumptions}
+\label{sec:assumptions}
+
+R rests on three assumptions. First, R3 holds only where TypeScript
+actually allows the omission. TypeScript decides it before instantiating a
+generic signature with explicit type arguments (\tsissue{29131}). So
+\code{f<void>()} for \code{f<T>(value: T)} does not compile, and the
+parameter use does not make \code{void} meaningful at such a call. It does
+through an instantiated type such as \code{Handler<void>}. Second, R judges
+the declaration that receives the argument, not the place where the
+instantiation is used. \code{Id<void>} in \code{() => Id<void>} is therefore
+left \emph{ambiguous}. The suite contains four cases that R does not decide
+(\autoref{sec:suite-results}).
+
+Third, a use counts in the same way whether
+its type is written or inferred. R1 states this for return types. For fields, the
+report applies the same reading, so a field whose inferred type is a function returning
+\code{T} makes \code{void} meaningful however its initializer is written
+(\autoref{sec:field-types}).

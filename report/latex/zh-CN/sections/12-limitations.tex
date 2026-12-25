@@ -1,0 +1,65 @@
+\section{局限性与未来工作}
+
+\label{sec:limitations}
+
+\subsection{开放的语义问题及与提议的差异}
+\label{sec:open-questions}
+\issue{8113} 留下了若干开放问题。对其中每一个，该实现都给出一种答案；维护者可能更倾向于另一种。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[布尔选项被弃用，而不是被移除。] \issue{8113} 要求移除 \code{allowInGenericTypeArguments}（O2）。\ms{v1.0.0} 移除了它。\ms{v2.0.0} 则予以保留并标记为已弃用，使设置为 \code{false} 或名称列表的配置保持其原有报告。
+代价是该规则多了一种模式，并且有两种列出例外的方式。
+显式设置的 \code{true} 不再表示“接受每个类型实参”：它等同于新的默认值，因此设置它的配置在有类型信息时会得到新的报告。
+\item[该规则不要求类型信息。] \ms{v2.0.0} 仍属于 \code{strict} 配置，并且仅在有程序可用时检查类型实参。若一个项目只对部分文件启用类型感知的代码检查，则其余文件会得到不同的报告，且没有消息说明这一点。
+\item[消息标识发生变化。] 三个消息标识被重命名，另有两个是新增的（\autoref{sec:arch-rule}）。\code{eslint-disable} 注释不受影响，但匹配消息标识的工具会受到影响。
+\item[类似恒等映射的别名。] \code{type Id<T> = T} 没有在任何有意义的位置使用 \code{T}，因此尽管该别名代表 \code{() => void}，\code{() => Id<void>} 仍会被报告（用例 G9 和 G10）。
+若要接受它，则需要评判该实例化的使用位置，而不仅是声明。
+\item[参数例外。] 参数规则 R3 来自 \issue{8113} 中的一条评论（O8）。
+它是否应适用于 TypeScript 不允许省略的直接调用（D3），以及是否应适用于函数自身类型参数的默认值（在这一点上，\pr{13228} 的方向与本报告的参考语义相反），应由维护者决定。
+\item[剩余元组的元素。] 对于作为剩余元组非末尾元素的类型参数，R2 与 R3 相互矛盾（用例 C10）。该实现将其作为元素接受。
+\end{description}
+
+\subsection{评判声明的局限}
+\label{sec:limits-declaration}
+该分析评判接收 \code{void} 的声明，而不对其进行实例化。这使其代价较低，并使一个答案能够服务于某个声明的所有使用处，但它无法看到取决于其他类型实参或使用位置的内容。
+\begin{itemize}
+\item \emph{泛型剩余参数。}对于 \code{(value: T, ...args: A)}，\code{value} 能否省略取决于每次实例化时的 \code{A}。
+该分析假定可以省略（用例 C8，即元组剩余参数实验的形式 S13）。D1 的原型修正不改变这一点。
+\item \emph{由泛型代码调用的回调。}在 \code{subscribe<void>(listener, 'label')} 处，监听器在 \code{subscribe} 内部被调用，此时 \code{T} 仍是泛型的，因此没有人能省略该实参（用例 H7）。
+该分析只能看到 \code{T} 是该监听器的最后一个必需参数。
+\item \emph{无法解析的接收方。}若类型实参的接收方无法解析，则接受该类型实参（\autoref{sec:unresolved}）。缺少依赖项会在没有提示的情况下关闭对其类型的检查。
+\item \emph{任何返回位置都计入。}R1 接受在返回类型中任何位置出现的类型参数，即使在该处 \code{void} 与 \code{undefined} 的效果相同。\autoref{sec:rw-truth}中的 \code{AsyncSeriesHook} 即为一例。
+
+\item \emph{一个成员中来自同一声明的类型超过 50 个。}若类型参数的用途位于这些类型之外，则不经检查即予以接受（\autoref{sec:pr-tradeoff}）。
+在 \sha{fc90becff} 处，一个类的所有成员的类型都计入这 50 个（\autoref{sec:errors-inferred}）；自 \sha{cbd1deb0a} 起，对每个成员分别计数。
+\item \emph{一个类中的类型超过 5,000 个。}自 \sha{cbd1deb0a} 起，一个类的所有成员合计最多展开 5,000 个不同的类型。
+在最终比较中，这使 712 个程序中丢失了 \sha{fc90becff} 能够作出的九个报告（\autoref{tab:lost-reports}）。
+\item \emph{许多成员具有同一大型类型。}这些上限限制的是所展开的类型数，而不是时间或内存。搜索会为具有某一类型的每个成员重新访问该类型，因此其时间随此类成员的数量增长（\autoref{sec:many-members}）。
+对于 1,000 个共享同一类型且该类型来自 70 个声明的成员，搜索重复约 4.2 百万次访问，一次检查用时 4.7 至 5.3~s（\file{results/raw/final-comparison/work-time-memory.md}）。
+\item \emph{没有证据表明在真实代码中有所改进。}1,377 处用法中没有一处触及 \sha{cbd1deb0a} 所更改的代码。它们表明没有出现回归，但不能表明有所收益（\autoref{sec:pr-real}）。
+\item \emph{编译器中的栈溢出。}若调用嵌套得足够深，编译器自身的栈会溢出，在该规则中与在 \code{tsc} 中一样。该规则的任何上限都不能防止这一点（\autoref{sec:errors-compiler}）。
+\end{itemize}
+
+\subsection{评估的局限}
+\label{sec:limits-evaluation}
+评估涵盖声明文件、一个仓库的源文件以及由作者编写的程序。其中没有应用代码，接收方由一名标注者分类，并且性能实验没有在评审之后的版本上重复。\autoref{sec:threats}讨论这些问题。
+
+\subsection{未来工作}
+\label{sec:future}
+以下各项均不属于 \sha{cbd1deb0a} 处的 \pr{13433}。
+\begin{enumerate}
+\item \emph{类表达式。}可以从变量所持有的类中获取类表达式的类型参数（P3）。
+\item \emph{推断类型的界限。}采用其他上限的各变体表明，50 的预算并非唯一可能的选择，而每种其他选择各有其漏报（\autoref{sec:many-members}）。选定一种设计需要了解应用代码需要多少个类型。
+对十个源代码目录的统计只是初步迹象，其中没有任何一个接近上限。
+若某种设计对所有成员只访问每个不同的类型一次，且结果与成员顺序无关，则它还能限制时间。目前尚未找到这样的设计；\autoref{tab:rejected-designs} 中的尝试取决于顺序。
+
+\item \emph{缺陷 D1 和 D3。}D1 的原型通过所有既有测试，可以原样提出。
+对于 D3，本报告建议采取较小的步骤：更正不能通过编译的文档示例（已在 \sha{e7d9df92c} 中完成）和测试，并把直接调用与实例化类型之间的区分留给维护者决定。
+若 \tsissue{29131} 得到修复，D3 将随之消失。
+\item \emph{搜索代价。}为每个已得出结论的节点缓存答案，或按强连通分量计算答案 \cite{tarjan1972}，可以消除枢纽上的二次行为（\autoref{sec:hub}）。
+只有当此类枢纽在真实代码中出现时才值得这样做，而这一点未经测量。
+
+\item \emph{更有力的评估。}为 27 个接收方增加第二名评定者、采用应用代码语料，并为评审所涉及的模式增加用例，可以应对\autoref{sec:threats}中的主要威胁。
+其中应用代码最为重要，因为只有含有函数体的代码才能检验对推断类型的分析（\autoref{sec:pr-real}）。
+性能实验应在最终版本上重复。
+\item \emph{开发者的判断。}开发者是否认为增加的报告有用，尚未研究（\autoref{sec:implications}）。
+\end{enumerate}

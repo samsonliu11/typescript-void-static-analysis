@@ -1,0 +1,31 @@
+\section{数据集构建}
+\label{app:datasets}
+
+\subsection{正确性用例集}
+每个用例是一个只有几行、只含一项判定的程序（\file{experiments/regression/correctness-cases.mts}）。
+其记录包含源代码、类别、所适用的 R 规则、R 所要求的报告数，以及针对参数规则、供编译器使用的探测程序。
+用例的纳入条件是：能够单独体现判定的某一性质，并且能通过编译；
+有关无法解析的名称的用例除外。
+该用例集在评估受评审提交之前即已确定，此后未作更改。\autoref{tab:cases} 列出全部用例。
+
+\subsection{真实代码语料}
+若某个文件在按 \sha{7e62194e0} 的锁文件安装的版本中属于\autoref{sec:corpora}的某个语料，则将其纳入。
+没有任何文件是依据其内容选取的。
+一处出现是指作为类型实参或类型参数默认值的 \code{void} 关键字。\code{void} 的所有其他用法均不在范围之内，也不予记录。
+各处出现存储于 \file{results/processed/realworld-occurrences.csv}，字段包括语料、文件、位置、接收方、预期结果以及每个构建版本的报告。
+这些文件本身属于其各自的软件包，本仓库不再分发。
+
+\autoref{tab:receivers} 列出 27 个接收声明与类型参数以及 R 所规定的结果。每项分类的理由见 \file{experiments/datasets/realworld-classification.json}。
+
+\input{\tabledir/receivers}
+
+\subsection{对抗性程序}
+评审的 15 个用例在修正出现之前依据评审者的评论编写。
+每个所报告的示例至少有一个对照，二者仅在所检验的性质上不同。12 个探测用例在阅读修正之后编写。
+用于后续修订的 71 个程序由作者在开发这些修订期间编写，因此包含这些修订所针对的模式。\file{experiments/regression/field-shapes.json} 包含类字段；
+其他程序由 \file{experiments/scripts/subsequent-revisions.mts} 生成。
+含有大量成员的程序和随机类以同样的方式在开发按成员上限期间编写，由 \file{experiments/scripts/many-members.mts} 生成。
+所有程序均能通过编译，且没有诊断信息。
+
+\subsection{数据集的局限}
+预期结果由一人确定。语料几乎只包含声明文件。对抗性程序不是任何总体的样本。\autoref{sec:threats}讨论其影响。

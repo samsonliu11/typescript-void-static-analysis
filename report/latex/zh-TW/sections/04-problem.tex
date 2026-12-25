@@ -1,0 +1,80 @@
+\section{問題定義}
+\label{sec:problem}
+
+\subsection{範圍}
+\label{sec:scope}
+該問題只涉及一類位置：\code{void} 作為型別引數，或作為型別參數的預設值。
+對於每一處此類出現，分析必須判定 \code{void} 對接收它的型別參數是否有意義。
+型別引數出現在型別參考、呼叫、\code{new} 運算式、繼承子句、實例化運算式、標籤範本、JSX 元素、\code{typeof} 查詢以及 \code{import()} 型別中。\code{void} 的所有其他位置，例如屬性型別、聯集型別和回傳型別，均由基線的語法檢查判定（\autoref{sec:baseline-procedure}），在評估中僅作為對照。
+
+判定取決於程式能夠看到的宣告。該分析既不評判 \code{void} 是否是一個好的型別選擇，也不評判某處出現是否會在執行階段引發錯誤。
+
+\subsection{術語}
+\label{sec:terminology}
+本報告使用下列術語。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[所有者與接收方。] 型別參數的\emph{所有者}是宣告它的那個宣告。型別引數的\emph{接收方}是其後書寫該型別引數的型別、函式或類別。\emph{接收型別參數}是型別引數所傳遞給的那個型別參數。
+\item[用途與位置。] \emph{用途}是型別參數在其所有者的各處宣告中的一次出現。
+其\emph{位置}表明該處型別的作用：\code{return}、\code{element}、\code{parameter}、\code{other}，或傳遞給另一個型別參數。
+\item[傳遞。] 若型別參數自身被用作型別引數，則稱其被\emph{傳遞}（或轉發），例如 \code{type Alias<T> = Box<T>} 中的 \code{T}。
+\item[程式。] 一個 \code{ts.Program}：一次程式碼檢查所使用的不可變原始檔集合，以及作用於其上的型別檢查器。
+\item[出現。] 語料中的一處 \code{void} 型別引數或型別參數預設值。
+\item[有型別檢查與無型別檢查。] 使用程式與不使用程式的程式碼檢查。
+\end{description}
+
+\subsection{參考語意}
+
+\label{sec:reference}
+精確率和召回率需要一個基準真值：對每個 \code{void} 型別引數，規則\emph{是否應當}報告它。
+該議題和文件均未完整定義這一點。
+因此，本報告確定了一個參考語意~R，並據此評判每個建置版本，包括該實作。R 依據 \issue{8113} 及其討論（\autoref{sec:history-8113}），以及第~\ref{sec:void-types}~節和第~\ref{sec:generic-params}~節所描述的 TypeScript 行為寫成。
+它是該提議的一個模型，而不是對維護者意圖的陳述。
+
+\begin{definition}[有意義的用途]
+\label{def:meaningful}
+設 $T$ 是宣告 $D$ 的一個型別參數。若 $D$ 的某處宣告以下列方式使用 $T$，則 \code{void} 對 $T$ 是\emph{有意義的}：
+\begin{description}[leftmargin=2.6em, labelwidth=2.2em, font=\normalfont]
+\item[R1] 位於某個簽章的回傳型別之內，深度不限（\code{() => T}、\code{() => Promise<T>}、回傳物件的方法），包括由函式主體推論出的回傳型別，以及 \code{void} 所選中的條件型別分支；
+\item[R2] 作為陣列或元組的元素型別（\code{T[]}、\code{[T]}）；
+\item[R3] 作為呼叫端因其型別為 \code{void} 而可以省略的參數的型別：即簽章的最後一個必要參數，且經由實例化後的型別（\code{Handler<void>}）使用，TypeScript 在實例化之後檢查其簽章；
+\item[R5] 在設定了 \code{allowAsThisParameter} 時，作為 \code{this} 參數的型別。
+\end{description}
+\end{definition}
+
+\begin{definition}[接受]
+\label{def:acceptance}
+\code{void} 可以傳遞給 $T$，如果它對 $T$ 有意義；
+或者 \code{allow} 符合 $D$ 或接收該型別引數的值或型別（R5）；
+或者 $T$ 在回傳型別之外作為型別引數被傳遞給一個接受 \code{void} 的型別參數（R4，傳遞）。
+若且唯若 \code{void} 型別引數或預設值被傳遞給一個不接受 \code{void} 的型別參數時，它才\emph{應被報告}（R6）。
+型別引數以外的位置沿用基線的語法檢查（R7）。
+已棄用的 \code{allowInGenericTypeArguments: false} 和名稱列表保留其在基線中的報告（R8）。
+\end{definition}
+
+\subsection{分類標準}
+\label{sec:criteria}
+將建置版本的每個判定與 R 所規定的判定進行比較。
+若 R 要求報告，則該報告為\emph{真陽性}，否則為\emph{誤報}（偽陽性）。
+若 R 接受 \code{void}，則未報告為\emph{真陰性}，否則為\emph{漏報}（偽陰性）。
+若 R 規定了結果，則案例是\emph{已判定的}，否則是\emph{有歧義的}；
+有歧義的案例單獨列出，不計入任何計數。
+若建置版本拒絕某案例的選項，則該案例為\emph{未執行}。
+
+對於 R1--R3，案例集包含\emph{編譯器見證程式}（\file{experiments/scripts/witnesses.mts}）。
+每個探測程式編譯兩次，一次使用 \code{void}，一次使用 \code{undefined}。
+有意義的用途必定會改變 TypeScript 所接受的內容：對於 \code{Handler<void>}，\code{h()} 能夠通過編譯；
+對於 \code{Handler<undefined>}，則以 TS2554 失敗。
+
+\subsection{假設}
+\label{sec:assumptions}
+
+R 基於三個假設。
+第一，R3 僅在 TypeScript 實際允許省略之處成立。TypeScript 在用顯式型別引數實例化泛型簽章之前作出這一判定（\tsissue{29131}）。
+因此，對於 \code{f<T>(value: T)}，\code{f<void>()} 不能通過編譯，該參數用途在此類呼叫處並不使 \code{void} 有意義；
+而經由 \code{Handler<void>} 這樣的實例化型別時則有意義。
+第二，R 評判的是接收引數的宣告，而不是使用該實例化的位置。
+因此，\code{() => Id<void>} 中的 \code{Id<void>} 被歸為\emph{有歧義}。
+案例集包含四個 R 無法判定的案例（\autoref{sec:suite-results}）。
+
+第三，無論型別是寫出的還是推論的，用途的計入方式相同。R1 對回傳型別明確規定了這一點。
+對於欄位，本報告採用同樣的解釋，因此，若欄位的推論型別是回傳 \code{T} 的函式，則無論其初始化運算式如何書寫，該欄位都使 \code{void} 有意義（\autoref{sec:field-types}）。

@@ -1,0 +1,14 @@
+Decisions of cbd1deb0a, built from the public commit, compared with those recorded
+for fc90becff-member (a30589dd9), and those of the control fc90becff with its record.
+2026-12-25, Node.js 25.9.0, TypeScript 6.0.3, six steps at a time.
+
+many-members/decisions.json: 129 of 129 programs compared, 0 different
+many-members/random-1.json to random-6.json: 1200 of 1200 classes; missed 0 (record 0), false 0 (record 0); control missed 183 (record 183), false 0 (record 0)
+many-members/candidate/correctness/cases.json: 97 of 97 cases compared, 0 different
+many-members/candidate/cases.json: 71 of 71 programs compared, 0 different
+many-members/candidate/review/review-symptoms.json: 15 of 15 cases compared, 0 different
+many-members/candidate/review/probes.json: 12 of 12 probes compared, 0 different
+
+The compiled rule (packages/eslint-plugin/src, 248 files) is identical, byte for byte,
+to the one built from a30589dd9. Cost, memory and the real-world corpora were not measured
+again for this reason.

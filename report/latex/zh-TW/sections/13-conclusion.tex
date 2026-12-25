@@ -1,0 +1,66 @@
+\section{結論}
+\label{sec:conclusion}
+
+\code{void} 型別引數是否有意義，取決於其型別參數如何被使用。
+只能看到語法的規則無法得知這一用途：\code{no-invalid-void-type} 的基線接受 \code{Container<void>} 並報告 \code{mx<void>()}，兩者均為錯誤。\pr{13433} 實作了 \issue{8113} 的提議：考察接收該引數的宣告，並追蹤被傳遞給其他型別參數的型別參數，直至找到有意義的用途或已考察全部型別參數。
+
+\subsection{研究問題的回答}
+\label{sec:answers}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[RQ1、RQ2：原有規則。] 該規則依據 \code{void} 關鍵字的父節點和祖父節點作出判定。在人工建構案例集上，其 24 個報告中有 11 個是誤報，並漏掉 40 個必要報告中的 27 個；在真實程式碼上，參考語意所拒絕的 58 處出現，它一處也沒有發現。
+\item[RQ3、RQ4：背景。] 該問題由兩項 TypeScript 特性決定：條件型別，以及末尾 \code{void} 引數的省略。\autoref{tab:issues} 的十一個議題中有八個涉及 \code{void} 型別引數，而只有接收宣告才能對其作出判定。
+\item[RQ5、RQ6：提議與實作。] \autoref{tab:objectives} 列出各項目標。其中七項已在該拉取請求中實作，尚存的不足在表中列出。另有一項，即移除布林選項，改為將其棄用。
+\item[RQ7：演算法。] 該演算法由每個型別參數的概括和型別參數圖上的可達性搜尋構成。一次查詢的代價為 $O(n+m)$ 次映射運算；全部查詢在最壞情況下合計為 $O(q(n+m))$，合成的樞紐圖可達到該上界。
+\item[RQ8：改進。] 在案例集上，精確率由 0.542 提高到 1.000，召回率由 0.325 提高到 0.805。
+在真實程式碼上，召回率由 0 提高到 1.000，且沒有誤報；
+若把三處有歧義的出現計為漏報，則召回率為 0.951。
+應用審查之後的修正後，案例集上的召回率為 0.829，由審查撰寫的全部 15 個案例均得到預期結果，而 \ms{v2.0.0} 有七個未得到預期結果。\sha{fc90becff} 還對全部 36 個類別欄位判定正確，而 \sha{bd0fe74d3} 錯誤地報告了其中 24 個。
+真實程式碼上的結果沒有變化，但不能說明這些修正是否有效，因為真實程式碼並未觸及其程式碼（\autoref{sec:pr-real}）。
+\item[RQ9：代價。] 沒有 \code{void} 型別引數或沒有型別資訊時，沒有可測量的代價；
+在含有 \code{void} 型別引數的合成情境中，冷檢查額外負擔為 18 至 120~ms；
+在為使搜尋承受壓力而撰寫的最大的樞紐圖上為 615~ms；
+在 \code{calls} 情境中，行程的首次檢查比基線多 27~ms。
+在該專案自身的 248 個原始檔上，差異低於雜訊。
+\item[RQ10：局限性。] 在 \ms{v2.0.0} 處，存在本研究發現的三個缺陷（D1 至 D3）、審查者報告的五個缺陷（RV1 至 RV5，其中 RV2 即 D2），以及評判宣告這一方法的局限（\autoref{sec:limitations}）。
+在所提交的候選版本 \sha{cbd1deb0a} 處，D1 和 D3 仍然存在；
+而使走訪得以終止的上限，會掩蓋一個成員中同一宣告的 50 個型別之外，以及一個類別中 5,000 個型別之外的無效用途（\autoref{tab:pr-remaining}）。
+該版本和三個未公開的本地變體移動了 \sha{fc90becff} 的界限，但沒有任何一個在每個方面都優於 \sha{fc90becff}（\autoref{sec:many-members}）。
+\end{description}
+
+\subsection{提議的目標}
+\label{sec:objectives}
+\autoref{tab:objectives} 將該實作與 \issue{8113} 的目標進行比較。
+
+{\small
+\begin{longtable}{@{}L{0.16}L{0.17}L{0.24}L{0.24}L{0.19}@{}}
+\caption{\issue{8113} 及其討論的目標（\autoref{sec:history-8113}）。「已實作」指已在 \pr{13433} 中實作，而該拉取請求處於開啟狀態，正在審查，尚未合併。}
+\label{tab:objectives}\\
+\toprule
+目標 & 基線 & 提出的方案 & 證據 & 狀態\\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small\emph{\autoref{tab:objectives}，續}}\\
+\toprule
+目標 & 基線 & 提出的方案 & 證據 & 狀態\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+O1：依據型別資訊判定型別引數 & 僅依據父節點和祖父節點 & 接收型別參數的用途，型別參數圖上的搜尋 & 案例集召回率由 0.325 提高到 0.805（\sha{bd0fe74d3} 處為 0.829），精確率由 0.542 提高到 1.000；真實程式碼召回率由 0 提高到 1.000 & 已實作；所報告案例的 RV1 至 RV5 已在 \sha{bd0fe74d3} 處修正，局限見\autoref{tab:pr-remaining}\\
+O2：移除 \code{allowInGenericTypeArguments} & 布林值或名稱列表 & 已棄用；\code{false} 和列表保留語法檢查 & 案例 K9 至 K11 & 有所不同：棄用而非移除\\
+O3：採用通用格式的 \code{allow} & 列表比較原始碼文字 & \code{TypeOrValueSpecifier}，與接收方和所有者比對 & 案例 K1 至 K5；實驗 K & 已實作\\
+O4：正確的文件與選項 & 範例依照語法規則撰寫 & 重寫規則頁面；更新選項結構描述和快照 & CI 文件測試；案例 C19 & 已實作；在 \sha{e7d9df92c} 之前，文件中有一個範例不能通過編譯（D3）\\
+O5：\code{this} 參數 & 僅 \code{this: void} 本身 & 設定 \code{allowAsThisParameter} 時計入 \code{this: T} & 案例 K6 至 K8 & 已實作\\
+O6：回傳型別中的 \code{void} & 接受型別參考，報告呼叫 & 寫出或推論的回傳型別中的任意深度；條件型別的分支 & 分類 A（14 個中的 14 個）；案例 B8、B9、E1 & 已實作；RV3 和 RV4 是這一方面的誤報，已在 \sha{bd0fe74d3} 和 \sha{fc90becff} 處修正\\
+O7: \code{Promise<void[]>}, \code{Promise<[void, void]>} & 被報告 & 接受 \code{void} 作為陣列和元組的元素 & 分類 D（8 個中的 8 個） & 已實作\\
+O8：可省略的 \code{void} 參數 & 型別參考被接受，呼叫被報告 & 簽章的最後一個必要參數 & 案例 C1、C7、C14、C17、C18、F4；編譯器見證程式 & 已實作；在直接呼叫處（D3）和必要的元組其餘參數之前（D1）接受過多\\
+\end{longtable}
+}
+
+\subsection{結語}
+評判接收型別參數，既消除了使用者所描述的誤報，又能發現語法無法顯示的誤用；在檔案共用宣告之處，程式層級快取降低其代價。對推論型別的分析無法既始終終止又始終精確；已公開的版本能夠終止，並接受其尚未看到的內容。
+
+2026-12-25 最後一次記錄其狀態時，\pr{13433} 處於開啟狀態，正在審查，尚未合併，並帶有標籤 \emph{DO NOT MERGE} 和 \emph{breaking change}。
+這些修正尚未經過審查，已知缺陷仍然存在。
+維護者尚未接受該設計，本報告也不宣稱他們將會接受。

@@ -1,0 +1,205 @@
+\section{誤差分析}
+\label{sec:errors}
+
+本節依種類和原因分析錯誤判定，涵蓋本研究發現的三個缺陷（D1 至 D3）、\pr{13433} 的審查者報告的五個缺陷（RV1 至 RV5，\autoref{tab:review}；RV2 即 D2），以及後續修訂中的錯誤。\autoref{tab:pr-causes} 給出 RV1 至 RV5 的根本原因，\autoref{app:minimal} 彙集最小重現範例。
+
+\subsection{誤報}
+\label{sec:false-positives}
+該型別感知規則的誤報有四種原因：
+\begin{itemize}
+\item \emph{模型中缺少用途。}\ms{v1.0.0} 和 \ms{v1.1.0} 尚無參數規則 R3，因而在真實程式碼中報告了 \code{IEvent} 的 40 處正確用法（\autoref{sec:rw-results}）；\ms{v1.0.0} 則無法看到推論的回傳型別。
+\item \emph{未讀取的初始化運算式}（RV3）。\ms{v2.0.0} 忽略類別欄位的初始化運算式。\sha{bd0fe74d3} 只讀取寫成函式的初始化運算式，因此在探測案例中留下四個誤報（P6 至 P9，\autoref{lst:pr-p6}），在 36 個類別欄位中留下 24 個。\sha{fc90becff} 修正了所有這些誤報。
+\item \emph{取決於順序}（RV4）。首先作為資料出現的型別，不會再作為回傳型別走訪。已在 \sha{bd0fe74d3} 處修正（\autoref{sec:pr-queue}）。
+\item \emph{另一條規則}（RV1）。\code{no-unnecessary-type-arguments} 移除了 \code{typeof import()} 查詢的型別引數。已在 \sha{bd0fe74d3} 處修正。
+\end{itemize}
+
+\needspace{17\baselineskip}
+\begin{lstlisting}[style=ts, caption={\sha{bd0fe74d3} 的一個誤報（探測案例 P6）及其被接受的對應形式。兩個類別的型別相同。\sha{fc90becff} 接受兩者。}, label={lst:pr-p6}]
+class Reported<T> {
+  value!: T;
+  get = ((): T => this.value); // parentheses: the initializer is not read
+}
+class Accepted<T> {
+  value!: T;
+  get = (): T => this.value;
+}
+type A = Reported<void>; // reported, although get returns T
+type B = Accepted<void>; // accepted
+\end{lstlisting}
+
+此類誤報相對於已發布的規則是迴歸，因為後者預設接受型別參考的每一個型別引數。在 \sha{fc90becff} 處，本研究的任何案例或程式上均沒有已知的誤報。這並不排除存在其他誤報。
+
+\subsection{漏報}
+\label{sec:false-negatives}
+
+\ms{v2.0.0} 漏掉了人工建構案例集所要求的 41 個報告中的八個。
+其中三個案例是直接呼叫，參數規則在此假定了 TypeScript 並不執行的省略（C4、C5、C19；D3，\autoref{sec:d3}）。C6 是必要的元組其餘參數（D1，\autoref{sec:d1}）。H8 是對宣告了建構函式的類別使用 \code{new}（D2，\autoref{sec:d2}）；C15 與之相同，但使用參數屬性，需要同時修正 D2 和 D3。
+在所有修正之後，C8 和 H7 仍然存在（\autoref{sec:combined}）。
+
+自 \sha{bd0fe74d3} 起，H8 會被報告。
+
+\subsubsection{D1：必要的元組其餘參數被視為可選參數}
+\label{sec:d1}
+參數規則把最後一個非可選、無初始化運算式且非其餘參數的參數視為最後一個必要參數。
+然而，若其餘參數的型別是含有必要元素的元組，則仍需要提供引數（\autoref{lst:d1}）。
+因此，對於 \code{Handler<void>}，\code{value} 永遠不能省略，\code{void} 也就沒有有意義的用途。\ms{v1.2.0} 至 \ms{v2.0.0} 均接受它；
+而不使用其餘參數書寫的同一簽章則會被報告。
+文件的措辭（「every parameter after it is optional, has a default value, or is a rest parameter」）與程式碼一致，但與文件為該例外給出的理由（即該引數可以省略）不一致。
+
+\begin{lstlisting}[style=ts, caption={D1 的最小重現範例（\file{experiments/regression/tuple-rest}）。}, label={lst:d1}]
+type Handler<T> = (value: T, ...args: [label: string]) => void;
+type Result = Handler<void>;   // v1.2.0 to v2.0.0: no report
+
+declare const handle: Result;
+handle();                      // TS2554: Expected 2 arguments, but got 0.
+handle(undefined, 'label');    // the only call shape TypeScript accepts
+\end{lstlisting}
+
+\file{experiments/scripts/tuple-rest.mts} 分別以 \code{T = void} 和 \code{T = undefined} 編譯 18 種形式的其餘參數，並用每個建置版本進行檢查（\file{results/raw/correctness/tuple-rest.txt}）。
+有九種形式需要提供引數，卻被 \ms{v2.0.0} 接受：\code{[label: string]}、其 \code{readonly} 形式及其別名、\code{[string, ...number[]]}、兩個必要元組的聯集型別、一個介面方法，以及結果具有此類簽章的三個呼叫。
+元組可以為空的形式，例如 \code{[label?: string]}、\code{string[]}、\code{[]} 和 \code{[label: string] | []}，被正確地接受。
+原型修正（\file{proposed-fix.patch}）把其餘參數視為可選，除非其型別是 \code{minLength} 為正的元組，或僅由此類元組構成的聯集型別。
+它需要向檢查器查詢該參數的型別，而該分析本已使用檢查器。
+型別為型別參數的其餘參數（C8）仍被視為可選。
+應用該修正後，兩條規則的所有既有測試均通過；
+八個新的無效案例測試在沒有該修正時失敗、應用該修正後通過，在三個後端上均如此（\file{results/raw/correctness/verify-tuple-rest.log}）。
+在案例集中，它使 C6 成為真陽性，而不改變任何其他案例。
+
+\subsubsection{D2：當類別宣告了建構函式時，\texttt{new} 的型別引數無法解析}
+\label{sec:d2}
+對於呼叫或 \code{new}，\code{getTypeParametersForTypeArguments} 從解析所得簽章的宣告中取得型別參數。
+對宣告了建構函式的類別使用 \code{new} 時，該宣告是 \code{ConstructorDeclaration}，它沒有宣告型別參數，宣告型別參數的是類別。
+於是，這些型別引數無法解析並被接受（\autoref{sec:unresolved}）。
+沒有建構函式的類別，其隱含簽章沒有宣告，因此程式碼會回退到該類別並找到其型別參數（\autoref{lst:d2}）。
+
+\begin{lstlisting}[style=ts, caption={D2 的最小重現範例（\file{experiments/regression/constructor-type-parameters}）。}, label={lst:d2}]
+class Box<T> {
+  value!: T;
+  constructor(label: string) {}
+}
+const box = new Box<void>('label'); // v1.0.0 to v2.0.0: no report
+
+class Bare<T> {
+  value!: T;
+}
+const bare = new Bare<void>();      // reported
+\end{lstlisting}
+
+這段程式碼來自上游：基線的 \code{no-unnecessary-type-arguments} 使用同樣的查找方式，當 \code{number} 是 \code{C} 的型別參數的預設值且 \code{C} 宣告了建構函式時，會漏掉 \code{new C<number>()}（\file{results/raw/correctness/constructor-unnecessary-type-arguments.txt}）。
+原型修正只有一行：對於建構函式，使用其所在的類別。
+應用該修正後，兩條規則的所有既有測試均通過；
+兩個新的無效案例測試在沒有該修正時失敗、應用該修正後通過，在所有後端上均如此；H8 成為真陽性。
+由於該輔助函式是共用的，該修正也使 \code{no-unnecessary-type-arguments} 報告上述案例；
+這符合該規則文件所述的意圖，但變更了第二條規則。
+
+\pr{13433} 的審查者獨立報告了該缺陷（\autoref{sec:review}，RV2）。
+
+作者在 \sha{bd0fe74d3} 處的修正不同於這一原型（\autoref{sec:pr-causes}）。
+
+\subsubsection{D3：參數規則假定了 TypeScript 在泛型呼叫處並不執行的省略}
+\label{sec:d3}
+參數規則實作了 long-lazuli 在 \issue{8113} 中的提議：若型別引數到達某個因型別為 \code{void} 而可由呼叫端省略的參數，則接受該型別引數（\tspr{27522}）。TypeScript 在實例化泛型簽章之前作出這一判定（\autoref{sec:generic-params}、\tsissue{29131}）。
+因此，當值的型別為實例化所得時，省略有效，例如 \code{declare const h: Handler<void>; h()}、\code{new Promise<void>(resolve => resolve())} 或 TanStack Query 的 \code{mutation.mutate()}；
+在實例化運算式之後同樣有效。
+在提供型別引數的直接呼叫處，省略無效；
+函式自身型別參數的預設值也不會使該引數成為可選（\autoref{lst:d3}）。\file{experiments/scripts/void-omission.sh} 用 TypeScript~6.0.3、tsgo 和 tsrs 檢查包含所有這些形式的探測程式；
+三者均恰好在標記的五行上報告錯誤（\file{results/raw/correctness/void-omission.log}）。
+
+\needspace{6\baselineskip}
+\begin{lstlisting}[style=ts, caption={D3 的最小重現範例（\file{experiments/regression/use-site-omission}）。}, label={lst:d3}]
+declare function resolve<T>(value: T, options?: { delay: number }): void;
+resolve<void>();         // TS2554; listed as correct in the PR's documentation
+
+declare function retry<T>(value: T, attempts?: number): void;
+retry<void>(undefined);  // compiles, but void adds nothing over undefined
+
+declare function printLater<T = void>(value: T): void;
+printLater();            // TS2554: the default does not make the argument optional
+\end{lstlisting}
+
+這些漏報的風險較低：在此類呼叫處，要麼省略該引數，TypeScript 本就會報告 TS2554；
+要麼傳遞該引數，此時 \code{void} 的行為與 \code{undefined} 相同。
+有誤的是該拉取請求的文件和測試所給出的理由。
+文件中的正確範例 \code{resolve<void>();} 不能通過編譯，有效案例測試 \code{spread<void>();}（TS2555）和 \code{emit<void>('done');}（TS2554）也不能通過編譯（\file{results/raw/correctness/use-site-omission-changed-tests.txt}）。
+
+原型修正單獨記錄簽章自身型別參數的參數用途，在該簽章的直接呼叫的型別引數處以及對其自身的預設值，均不計入該用途。
+應用該修正後，四個新的無效案例測試通過，但有 11 個既有測試在每個後端上均失敗（\file{results/raw/correctness/verify-use-site-omission.log}）：該拉取請求的六個有效案例測試和基線的兩個有效案例測試變為報告；
+基線的三個無效案例測試因其 \code{<T extends void = void>} 預設值而得到第二個報告。
+基線的測試 \code{functionDeclaration1<T = void>(arg: T)} 和 \code{arrowGeneric1} 是有效案例，其依據是被該拉取請求取代的一項語法理由。
+維護者的一個開啟中的拉取請求 \pr{13228} 把 \code{function printArg<T = void>(arg: T) \{\}} 移至文件的正確範例，而原型會報告它。
+因此，本研究沒有向該拉取請求提出這一原型。
+本報告建議更正其文件和測試，使每個範例都能通過編譯，並把使用處的區分留給維護者決定（\autoref{sec:future}）。
+若 \tsissue{29131} 得到修復，當前的行為將成為精確的。
+
+\subsubsection{各原型修正的組合}
+\label{sec:combined}
+\code{v2.0.0-allfixes} 同時應用三項修正（\file{experiments/regression/all-corrections}）。
+在案例集上，它在 93 個案例中有 91 個與 R 一致：39 個真陽性，沒有誤報，兩個漏報（\autoref{tab:correctness}）。
+其測試執行結果等於三項修正之和：14 個新的無效案例測試在沒有這些修正時失敗；
+應用這些修正後，11 個既有測試失敗，與僅應用 D3 修正時相同；tsgo 和 tsrs 的結果一致（\file{results/raw/correctness/verify-all-corrections.log}）。
+在真實程式碼語料上，它不改變任何結果（\autoref{sec:realworld}）。
+在效能實驗中，其在 \code{trailing-with-bodies} 上的代價與 D3 修正相同（\autoref{sec:deferred}）。
+
+其餘兩個漏報屬於不同的種類。C8（\code{type Handler<T, A extends unknown[] = [label: string]> = (value: T, ...args: A) => void}）需要 \code{A} 的實例化，而對宣告的分析無法看到它。H7，即 \code{subscribe<void>(listener, 'label')}，其中 \code{listener: (value: T) => void}，把參數規則應用於由 \code{subscribe} 自身以泛型 \code{T} 呼叫的回呼；
+沒有任何呼叫端可以省略該引數。
+兩者都是評判接收宣告這一方法的局限（\autoref{sec:limitations}）。
+
+\subsection{遞迴型別}
+\label{sec:errors-recursive}
+遞迴型別導致了唯一一種沒有產生判定的失敗。在 \ms{v2.0.0} 處，對推論回傳型別的走訪會跟隨一個在每一層都產生新型別物件的型別（RV5），直至堆疊耗盡。例外從 ESLint 中擲出，該檔案得不到任何規則的結果。
+
+儘管所記錄的堆疊的最內層框架屬於 TypeScript，但這一失敗是由該規則引起的：\code{tsc} 編譯\autoref{sec:later-results}的全部十個無限程式時均沒有診斷訊息。
+在其中一個程式上，即由 40 個宣告構成、每個宣告使型別數量加倍的鏈上，\ms{v2.0.0} 沒有使堆疊溢位，而是耗盡了堆積。
+自 \sha{bd0fe74d3} 起，所有建置版本在每個此類程式上均能結束。
+
+該界限把錯誤由失敗轉變為無提示。來自同一宣告的型別超過 50 個時，其餘型別不再搜尋，因此隱藏在其後的無效 \code{void} 會被漏掉（P12 以及 17 個有限程式中的十個）。這些程式是有限的，\ms{v2.0.0} 會報告它們。
+
+\subsection{推論型別}
+\label{sec:errors-inferred}
+五個審查發現中有三個涉及未寫出的型別。RV3 和 RV4 是誤報，RV5 則不能終止。\sha{fc90becff} 中的欄位型別推論消除了欄位上的誤報，但有一種副作用：在該版本中，一個類別的所有欄位的型別計入同一預算。
+若一個類別有超過 50 個形如 \code{f0 = ref(\{ x: this.n \})} 的欄位，且其型別來自同一宣告，則預算耗盡，無效的 \code{void} 被接受。
+其條件是初始化運算式提及 \code{this}、\code{super} 或該型別參數的名稱；
+若有 60 個不提及這些內容的欄位，\code{void} 仍會被報告。
+所提交的候選版本 \sha{cbd1deb0a} 會報告這些類別，因為它對每個成員分別計數。三個本地變體同樣會報告它們。
+
+\subsection{編譯器的限制}
+\label{sec:errors-compiler}
+有三點觀察涉及 TypeScript，而不是該規則。
+\begin{itemize}
+\item \emph{泛型呼叫處的省略。}D3 源於 TypeScript 檢查可省略的 \code{void} 參數與實例化簽章的先後順序（\tsissue{29131}）。
+\item \emph{巢狀層次很深的有限型別。}對於某個泛型函式的 500 層及更多層巢狀呼叫，TypeScript~6.0.3 本身就會超出 Node.js~25.9.0 的預設堆疊：在新行程中編譯該程式，不使用任何程式碼檢查規則，也會以同樣的錯誤告終（\file{results/raw/subsequent-revisions/depth.json}）。
+在 100 層和 250 層時可以編譯。
+結果還取決於行程的狀態：\autoref{tab:later-results} 中的 500 層程式是在同一行程中繼其他程式之後檢查的，並未溢位。
+這些溢位不計為該規則的失敗。
+\item \emph{沒有符號的型別。}終止性論證假定 TypeScript 不會無止境地建立此類型別（\autoref{sec:termination}）。
+\end{itemize}
+
+\subsection{尚存的缺陷}
+\phantomsection
+
+\label{sec:pr-remaining}
+\autoref{tab:pr-remaining} 列出在所提交的候選版本 \sha{cbd1deb0a} 處已知的錯誤判定。它們均為漏報。
+\sha{fc90becff} 所引入的兩個漏報，即含有超過 50 個欄位的 M51a 和 M60a，已得到修正。
+
+\begin{table}[htbp]
+\centering\small
+\caption{在參考語意 R 下，\sha{cbd1deb0a} 處已知的錯誤判定。}
+\label{tab:pr-remaining}
+\begin{tabular}{@{}L{0.20}L{0.38}L{0.16}L{0.26}@{}}
+\toprule
+種類 & 模式 & 案例 & 狀態\\
+\midrule
+漏報 & 對由變數持有的類別運算式使用 \code{new} & P3 & 存在於包括基線在內的每個建置版本\\
+漏報 & 一個成員的推論型別中來自同一宣告的型別超過 50 個 & P12、N3 至 N7、N9 至 N11、N14、N16 & 自 \sha{bd0fe74d3} 起；\ms{v2.0.0} 會報告它們\\
+漏報 & 一個類別的各推論成員中不同的型別超過 5,000 個 & T3, T4, T13, S5, S6, S7（\autoref{tab:lost-reports}） & 在 \sha{cbd1deb0a} 處\textbf{新出現}；\sha{fc90becff} 會報告它們\\
+漏報 & TypeScript 不執行省略的直接呼叫（D3） & C4, C5, C19, C15 & 未變\\
+漏報 & 必要的元組其餘參數（D1） & C6 & 未變\\
+漏報 & 評判宣告這一方法的局限（\autoref{sec:limits-declaration}） & C8, H7 & 未變\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+該拉取請求尚未處理 D1 和 D3。
+作者在一個單獨的本地分支上保留了對 D1 的修正。
+該規則仍接受 D3 的呼叫，其部分測試不能通過編譯；
+在 \sha{e7d9df92c} 之前，其文件一直把此類呼叫列為正確範例。\textbf{因此，這些修正並未解決所有已知缺陷。}

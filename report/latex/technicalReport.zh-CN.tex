@@ -1,0 +1,88 @@
+% technicalReport.zh-CN.tex
+%
+% Simplified Chinese edition of report TR-VOID-13433, a translation of the
+% English edition, technicalReport.tex, which is authoritative. See there for
+% the template and its license.
+%
+% Build (see ../../BUILD.md):  latexmk -xelatex technicalReport.zh-CN.tex
+\documentclass[11pt,letterpaper,oneside]{article}
+
+\input{chinesePreamble}
+
+%==============================================================
+\newcommand{\reportTitle}{TypeScript 中 void 类型用法的类型感知静态分析}
+\newcommand{\reportSubtitle}{设计、实现与实证评估}
+\newcommand{\reportAuthors}{Samson Liu}
+\newcommand{\reportGitHub}{\href{https://github.com/samsonliu11}{@samsonliu11}}
+\newcommand{\reportAffiliation}{独立开源贡献者}
+\newcommand{\reportProject}{typescript-eslint}
+\newcommand{\reportID}{TR-VOID-13433}
+\newcommand{\reportVersion}{1.2.0}
+\newcommand{\reportDate}{2026 年 12 月 25 日}
+\newcommand{\reportLanguages}{\href{\reportSourceURL/technical-report.pdf}{English} \textbar{} 简体中文 \textbar{} \href{\reportSourceURL/technical-report.zh-TW.pdf}{\traditionalfont 繁體中文}}
+
+\newcommand{\reportVersions}{
+1.0.0 & 2026 年 12 月 23 日 & 拉取请求 \#13433 在 \sha{7e62194e0} 处的设计、实现与评估 \\
+1.1.0 & 2026 年 12 月 23 日 & 增加评审之后的修正（\sha{bd0fe74d3}）及其评估 \\
+1.2.0 & 2026 年 12 月 25 日 & 重新组织；增加 \sha{fc90becff}、所提交的候选版本 \sha{cbd1deb0a}、三个本地变体以及中文版
+}
+
+\newcommand{\reportInformation}{
+报告 & \reportID{}，版本 \reportVersion{}；独立研究，未经同行评审 \\
+对象 & \href{\repoURL}{\reportProject{}} 的规则 \code{@typescript-eslint/no-invalid-void-type} \\
+议题 & \issue{8113} \textendash{} Rework \code{no-invalid-void-type}: enable type checking and correct docs and options（处于开放状态） \\
+拉取请求 & \pr{13433}；最后一次查看时（2026-12-25T08:54:56Z）\textbf{处于开放状态，正在评审，尚未合并} \\
+实现 & 基线 \cBaseline{}；受评审版本 \forkcommit{\shaVE}{7e62194e0}（\ms{v2.0.0}）；评审之后的 \forkcommit{\shaPost}{bd0fe74d3} 和 \forkcommit{\shaHead}{fc90becff}；所提交的候选版本 \forkcommit{\shaSubmitted}{cbd1deb0a}，即最新公开的提交 \\
+数据与脚本 & \href{\reportRepoURL}{github.com/samsonliu11/typescript-void-static-analysis} \\
+译文 & 本版译自英文版；如有出入，以英文版为准
+}
+
+\newcommand{\reportDisclaimer}{\upshape
+本文是一位开源贡献者就其本人尚未合并的拉取请求撰写的独立技术报告。它不是 typescript-eslint 项目、Microsoft（TypeScript）、Northern Robotics Laboratory（NorLab）、Universit\'e Laval 或 University of Alberta 的官方出版物，也未得到它们的认可。本报告仅在版式和字体排印方面使用了以 MIT 许可证发布的 NorLab 报告模板。}
+
+\addbibresource{references.bib}
+%==============================================================
+
+% Fixed words, in place of those in technicalReportStyle.tex and reportSetup.tex
+\newcommand{\reportVersionName}{版本}
+\newcommand{\reportDateName}{日期}
+\newcommand{\reportCommentsName}{说明}
+\newcommand{\reportItemName}{项目}
+\newcommand{\reportValueName}{内容}
+\newcommand{\reportKindName}{技术报告}
+\newcommand{\reportAbstractName}{摘要}
+\newcommand{\reportReferencesName}{参考文献}
+\newcommand{\reportListingName}{代码}
+\newcommand{\reportListingsName}{代码目录}
+\newcommand{\definitionname}{定义}
+\newcommand{\refSection}[1]{第~#1~节}
+\newcommand{\refAppendix}[1]{附录~#1}
+\newcommand{\refFigure}[1]{图~#1}
+\newcommand{\refTable}[1]{表~#1}
+\newcommand{\refListing}[1]{代码~#1}
+\newcommand{\refDefinition}[1]{定义~#1}
+\newcommand{\refEquation}[1]{式~(#1)}
+\renewcommand{\contentsname}{目录}
+\renewcommand{\listfigurename}{图目录}
+\renewcommand{\listtablename}{表目录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+
+% Fonts of Noto CJK for this edition, see chineseSetup.tex
+\newcommand{\cjkRegion}{SC}
+\input{technicalReportStyle.tex}
+\input{reportSetup.tex}
+\input{chineseSetup}
+
+\newcommand{\sectiondir}{zh-CN/sections}
+\newcommand{\tabledir}{zh-CN/generated}
+\newcommand{\figdir}{../../figures/generated/zh-CN}
+
+%================================================================
+\begin{document}
+\makeCustomTitle
+\thispagestyle{titlePage}
+
+\input{reportBody}
+
+\end{document}

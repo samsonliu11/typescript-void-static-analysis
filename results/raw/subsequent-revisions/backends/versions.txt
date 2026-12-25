@@ -1,0 +1,5 @@
+node v25.9.0
+TypeScript 6 compiler API: 6.0.3
+tsgo: Version 7.1.0-dev.20261009.1
+tsrs: Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)
+vitest: vitest/5.1.0 darwin-x64 node-v25.9.0

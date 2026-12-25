@@ -1,0 +1,1645 @@
+{
+ "suite": {
+  "v2.0.0": {
+   "TP": 33,
+   "FP": 0,
+   "TN": 52,
+   "FN": 8,
+   "precision": 1.0,
+   "recall": 0.805,
+   "missed": [
+    "C4",
+    "C5",
+    "C6",
+    "C8",
+    "C15",
+    "C19",
+    "H7",
+    "H8"
+   ]
+  },
+  "bd0fe74d3": {
+   "TP": 34,
+   "FP": 0,
+   "TN": 52,
+   "FN": 7,
+   "precision": 1.0,
+   "recall": 0.829,
+   "missed": [
+    "C4",
+    "C5",
+    "C6",
+    "C8",
+    "C15",
+    "C19",
+    "H7"
+   ]
+  },
+  "fc90becff": {
+   "TP": 34,
+   "FP": 0,
+   "TN": 52,
+   "FN": 7,
+   "precision": 1.0,
+   "recall": 0.829,
+   "missed": [
+    "C4",
+    "C5",
+    "C6",
+    "C8",
+    "C15",
+    "C19",
+    "H7"
+   ]
+  },
+  "fc90becff-shared": {
+   "TP": 34,
+   "FP": 0,
+   "TN": 52,
+   "FN": 7,
+   "precision": 1.0,
+   "recall": 0.829,
+   "missed": [
+    "C4",
+    "C5",
+    "C6",
+    "C8",
+    "C15",
+    "C19",
+    "H7"
+   ]
+  },
+  "fc90becff-selective": {
+   "TP": 34,
+   "FP": 0,
+   "TN": 52,
+   "FN": 7,
+   "precision": 1.0,
+   "recall": 0.829,
+   "missed": [
+    "C4",
+    "C5",
+    "C6",
+    "C8",
+    "C15",
+    "C19",
+    "H7"
+   ]
+  }
+ },
+ "tupleRestDifferentFromReviewed": {
+  "v2.0.0": 0,
+  "bd0fe74d3": 0,
+  "fc90becff": 0,
+  "fc90becff-shared": 0,
+  "fc90becff-selective": 0
+ },
+ "reviewCasesNotAsExpected": {
+  "v2.0.0": [
+   "R1a",
+   "R1b",
+   "R2a",
+   "R3a",
+   "R3c",
+   "R4a",
+   "R5a"
+  ],
+  "bd0fe74d3": [],
+  "fc90becff": [],
+  "fc90becff-shared": [],
+  "fc90becff-selective": []
+ },
+ "probesNotAsExpected": {
+  "v2.0.0": [
+   "P1",
+   "P3",
+   "P4",
+   "P5",
+   "P6",
+   "P7",
+   "P8",
+   "P9",
+   "P10"
+  ],
+  "bd0fe74d3": [
+   "P3",
+   "P6",
+   "P7",
+   "P8",
+   "P9",
+   "P12"
+  ],
+  "fc90becff": [
+   "P3",
+   "P12"
+  ],
+  "fc90becff-shared": [
+   "P3"
+  ],
+  "fc90becff-selective": [
+   "P3"
+  ]
+ },
+ "realCode": {
+  "sources": {
+   "occurrences": 4,
+   "unitsDifferentFromBd0fe74d3": {
+    "v2.0.0": 0,
+    "bd0fe74d3": 0,
+    "fc90becff": 0,
+    "fc90becff-shared": 0,
+    "fc90becff-selective": 0
+   },
+   "reportsOnVoidTypeArgumentsAndDefaults": {
+    "v2.0.0": 0,
+    "bd0fe74d3": 0,
+    "fc90becff": 0,
+    "fc90becff-shared": 0,
+    "fc90becff-selective": 0
+   }
+  },
+  "libs": {
+   "occurrences": 346,
+   "unitsDifferentFromBd0fe74d3": {
+    "v2.0.0": 0,
+    "bd0fe74d3": 0,
+    "fc90becff": 0,
+    "fc90becff-shared": 0,
+    "fc90becff-selective": 0
+   },
+   "reportsOnVoidTypeArgumentsAndDefaults": {
+    "v2.0.0": 0,
+    "bd0fe74d3": 0,
+    "fc90becff": 0,
+    "fc90becff-shared": 0,
+    "fc90becff-selective": 0
+   }
+  },
+  "packages": {
+   "occurrences": 1027,
+   "unitsDifferentFromBd0fe74d3": {
+    "v2.0.0": 0,
+    "bd0fe74d3": 0,
+    "fc90becff": 0,
+    "fc90becff-shared": 0,
+    "fc90becff-selective": 0
+   },
+   "reportsOnVoidTypeArgumentsAndDefaults": {
+    "v2.0.0": 58,
+    "bd0fe74d3": 58,
+    "fc90becff": 58,
+    "fc90becff-shared": 58,
+    "fc90becff-selective": 58
+   }
+  },
+  "tests": {
+   "occurrences": 444,
+   "unitsDifferentFromBd0fe74d3": {
+    "v2.0.0": 0,
+    "bd0fe74d3": 0,
+    "fc90becff": 0,
+    "fc90becff-shared": 0,
+    "fc90becff-selective": 0
+   },
+   "reportsOnVoidTypeArgumentsAndDefaults": {
+    "v2.0.0": 83,
+    "bd0fe74d3": 83,
+    "fc90becff": 83,
+    "fc90becff-shared": 83,
+    "fc90becff-selective": 83
+   }
+  }
+ },
+ "sets": {
+  "fields": {
+   "programs": 36,
+   "expectReport": 11,
+   "wrong": {
+    "v2.0.0": {
+     "falseReports": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F7",
+      "F8",
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14",
+      "F15",
+      "F16",
+      "F17",
+      "F18",
+      "F20",
+      "F22",
+      "F23",
+      "F27",
+      "F28",
+      "F29",
+      "F32",
+      "F33",
+      "F36"
+     ],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "bd0fe74d3": {
+     "falseReports": [
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F7",
+      "F8",
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14",
+      "F15",
+      "F16",
+      "F17",
+      "F18",
+      "F20",
+      "F22",
+      "F23",
+      "F27",
+      "F28",
+      "F29",
+      "F32",
+      "F33",
+      "F36"
+     ],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff-shared": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff-selective": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    }
+   }
+  },
+  "finite": {
+   "programs": 17,
+   "expectReport": 16,
+   "wrong": {
+    "v2.0.0": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "bd0fe74d3": {
+     "falseReports": [],
+     "missedReports": [
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N9",
+      "N10",
+      "N11",
+      "N14",
+      "N16"
+     ],
+     "didNotFinish": []
+    },
+    "fc90becff": {
+     "falseReports": [],
+     "missedReports": [
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N9",
+      "N10",
+      "N11",
+      "N14",
+      "N16"
+     ],
+     "didNotFinish": []
+    },
+    "fc90becff-shared": {
+     "falseReports": [],
+     "missedReports": [
+      "N7",
+      "N12",
+      "N13"
+     ],
+     "didNotFinish": []
+    },
+    "fc90becff-selective": {
+     "falseReports": [],
+     "missedReports": [
+      "N11"
+     ],
+     "didNotFinish": []
+    }
+   }
+  },
+  "endless": {
+   "programs": 10,
+   "expectReport": 0,
+   "wrong": {
+    "v2.0.0": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ]
+    },
+    "bd0fe74d3": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff-shared": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff-selective": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    }
+   }
+  },
+  "many-fields": {
+   "programs": 8,
+   "expectReport": 8,
+   "wrong": {
+    "v2.0.0": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "bd0fe74d3": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff": {
+     "falseReports": [],
+     "missedReports": [
+      "M51a",
+      "M60a"
+     ],
+     "didNotFinish": []
+    },
+    "fc90becff-shared": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    },
+    "fc90becff-selective": {
+     "falseReports": [],
+     "missedReports": [],
+     "didNotFinish": []
+    }
+   }
+  }
+ },
+ "heapExhausted": [
+  "E8"
+ ],
+ "depth": [
+  {
+   "nested": 100,
+   "tsc": "compiles",
+   "v2.0.0": "report",
+   "bd0fe74d3": "accept",
+   "fc90becff": "accept"
+  },
+  {
+   "nested": 250,
+   "tsc": "compiles",
+   "v2.0.0": "report",
+   "bd0fe74d3": "accept",
+   "fc90becff": "accept"
+  },
+  {
+   "nested": 500,
+   "tsc": "stack overflow",
+   "v2.0.0": "stack overflow",
+   "bd0fe74d3": "stack overflow",
+   "fc90becff": "stack overflow"
+  },
+  {
+   "nested": 750,
+   "tsc": "stack overflow",
+   "v2.0.0": "stack overflow",
+   "bd0fe74d3": "stack overflow",
+   "fc90becff": "stack overflow"
+  },
+  {
+   "nested": 1000,
+   "tsc": "stack overflow",
+   "v2.0.0": "stack overflow",
+   "bd0fe74d3": "stack overflow",
+   "fc90becff": "stack overflow"
+  },
+  {
+   "nested": 1500,
+   "tsc": "stack overflow",
+   "v2.0.0": "stack overflow",
+   "bd0fe74d3": "stack overflow",
+   "fc90becff": "stack overflow"
+  },
+  {
+   "nested": 2000,
+   "tsc": "stack overflow",
+   "v2.0.0": "stack overflow",
+   "bd0fe74d3": "stack overflow",
+   "fc90becff": "stack overflow"
+  },
+  {
+   "nested": 3000,
+   "tsc": "stack overflow",
+   "v2.0.0": "stack overflow",
+   "bd0fe74d3": "stack overflow",
+   "fc90becff": "stack overflow"
+  }
+ ],
+ "cost": [
+  {
+   "id": "N3",
+   "description": "51 types side by side",
+   "medianMs": {
+    "fc90becff-shared": 5.4,
+    "fc90becff-selective": 5.6,
+    "fc90becff-member": 5.4,
+    "fc90becff-member-selective": 5.6,
+    "bd0fe74d3": 5.6,
+    "fc90becff": 5.5
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     5.3,
+     6.1
+    ],
+    "fc90becff-selective": [
+     5.4,
+     6.2
+    ],
+    "fc90becff-member": [
+     5.3,
+     6.1
+    ],
+    "fc90becff-member-selective": [
+     5.4,
+     6.9
+    ],
+    "bd0fe74d3": [
+     5.3,
+     6.7
+    ],
+    "fc90becff": [
+     5.3,
+     5.9
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 2.5,
+    "fc90becff-selective": 2.6,
+    "fc90becff-member": 2.5,
+    "fc90becff-member-selective": 2.6,
+    "bd0fe74d3": 2.6,
+    "fc90becff": 2.5
+   }
+  },
+  {
+   "id": "N5",
+   "description": "500 types side by side",
+   "medianMs": {
+    "fc90becff-shared": 38.2,
+    "fc90becff-selective": 38.5,
+    "fc90becff-member": 35.8,
+    "fc90becff-member-selective": 39.0,
+    "bd0fe74d3": 35.0,
+    "fc90becff": 34.3
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     35.7,
+     39.8
+    ],
+    "fc90becff-selective": [
+     37.7,
+     40.4
+    ],
+    "fc90becff-member": [
+     34.0,
+     37.0
+    ],
+    "fc90becff-member-selective": [
+     37.6,
+     41.3
+    ],
+    "bd0fe74d3": [
+     34.1,
+     36.4
+    ],
+    "fc90becff": [
+     33.7,
+     35.3
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 22.5,
+    "fc90becff-selective": 22.7,
+    "fc90becff-member": 20.8,
+    "fc90becff-member-selective": 22.7,
+    "bd0fe74d3": 20.7,
+    "fc90becff": 20.8
+   }
+  },
+  {
+   "id": "N10",
+   "description": "100 types nested",
+   "medianMs": {
+    "fc90becff-shared": 4.1,
+    "fc90becff-selective": 4.2,
+    "fc90becff-member": 4.0,
+    "fc90becff-member-selective": 4.0,
+    "bd0fe74d3": 4.0,
+    "fc90becff": 4.0
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     4.0,
+     4.3
+    ],
+    "fc90becff-selective": [
+     4.0,
+     4.4
+    ],
+    "fc90becff-member": [
+     4.0,
+     4.2
+    ],
+    "fc90becff-member-selective": [
+     3.9,
+     4.2
+    ],
+    "bd0fe74d3": [
+     3.9,
+     4.1
+    ],
+    "fc90becff": [
+     3.9,
+     4.1
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 2.4,
+    "fc90becff-selective": 2.4,
+    "fc90becff-member": 2.4,
+    "fc90becff-member-selective": 2.4,
+    "bd0fe74d3": 2.3,
+    "fc90becff": 2.3
+   }
+  },
+  {
+   "id": "N12",
+   "description": "49 types from each of 25 declarations, one level",
+   "medianMs": {
+    "fc90becff-shared": 50.6,
+    "fc90becff-selective": 50.9,
+    "fc90becff-member": 51.7,
+    "fc90becff-member-selective": 50.6,
+    "bd0fe74d3": 51.4,
+    "fc90becff": 51.4
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     48.8,
+     57.8
+    ],
+    "fc90becff-selective": [
+     48.0,
+     51.8
+    ],
+    "fc90becff-member": [
+     49.8,
+     57.5
+    ],
+    "fc90becff-member-selective": [
+     48.2,
+     54.5
+    ],
+    "bd0fe74d3": [
+     49.5,
+     54.8
+    ],
+    "fc90becff": [
+     50.1,
+     53.0
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 39.9,
+    "fc90becff-selective": 40.3,
+    "fc90becff-member": 40.2,
+    "fc90becff-member-selective": 40.4,
+    "bd0fe74d3": 40.1,
+    "fc90becff": 40.2
+   }
+  },
+  {
+   "id": "E1",
+   "description": "one declaration",
+   "medianMs": {
+    "fc90becff-shared": 6.9,
+    "fc90becff-selective": 2.4,
+    "fc90becff-member": 2.2,
+    "fc90becff-member-selective": 2.2,
+    "bd0fe74d3": 2.2,
+    "fc90becff": 2.1
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     6.5,
+     7.1
+    ],
+    "fc90becff-selective": [
+     2.3,
+     2.5
+    ],
+    "fc90becff-member": [
+     2.1,
+     2.3
+    ],
+    "fc90becff-member-selective": [
+     2.1,
+     2.3
+    ],
+    "bd0fe74d3": [
+     2.1,
+     2.2
+    ],
+    "fc90becff": [
+     2.1,
+     2.2
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 3.8,
+    "fc90becff-selective": 0.7,
+    "fc90becff-member": 0.6,
+    "fc90becff-member-selective": 0.6,
+    "bd0fe74d3": 0.6,
+    "fc90becff": 0.6
+   }
+  },
+  {
+   "id": "E2",
+   "description": "one declaration, mapped type",
+   "medianMs": {
+    "fc90becff-shared": 8.8,
+    "fc90becff-selective": 2.6,
+    "fc90becff-member": 2.2,
+    "fc90becff-member-selective": 2.2,
+    "bd0fe74d3": 2.2,
+    "fc90becff": 2.2
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     8.4,
+     9.1
+    ],
+    "fc90becff-selective": [
+     2.5,
+     2.8
+    ],
+    "fc90becff-member": [
+     2.2,
+     2.3
+    ],
+    "fc90becff-member-selective": [
+     2.2,
+     2.3
+    ],
+    "bd0fe74d3": [
+     2.2,
+     2.3
+    ],
+    "fc90becff": [
+     2.2,
+     2.4
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 5.4,
+    "fc90becff-selective": 0.9,
+    "fc90becff-member": 0.6,
+    "fc90becff-member-selective": 0.7,
+    "bd0fe74d3": 0.6,
+    "fc90becff": 0.6
+   }
+  },
+  {
+   "id": "E3",
+   "description": "one declaration with 2 branches",
+   "medianMs": {
+    "fc90becff-shared": 9.8,
+    "fc90becff-selective": 2.5,
+    "fc90becff-member": 2.3,
+    "fc90becff-member-selective": 2.2,
+    "bd0fe74d3": 2.2,
+    "fc90becff": 2.2
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     9.4,
+     10.1
+    ],
+    "fc90becff-selective": [
+     2.5,
+     2.8
+    ],
+    "fc90becff-member": [
+     2.1,
+     2.4
+    ],
+    "fc90becff-member-selective": [
+     2.2,
+     2.4
+    ],
+    "bd0fe74d3": [
+     2.2,
+     2.3
+    ],
+    "fc90becff": [
+     2.1,
+     2.5
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 6.0,
+    "fc90becff-selective": 0.9,
+    "fc90becff-member": 0.7,
+    "fc90becff-member-selective": 0.7,
+    "bd0fe74d3": 0.7,
+    "fc90becff": 0.7
+   }
+  },
+  {
+   "id": "E4",
+   "description": "one declaration with 6 branches",
+   "medianMs": {
+    "fc90becff-shared": 22.0,
+    "fc90becff-selective": 3.9,
+    "fc90becff-member": 3.3,
+    "fc90becff-member-selective": 3.4,
+    "bd0fe74d3": 3.3,
+    "fc90becff": 3.3
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     21.2,
+     22.8
+    ],
+    "fc90becff-selective": [
+     3.9,
+     4.3
+    ],
+    "fc90becff-member": [
+     3.3,
+     3.5
+    ],
+    "fc90becff-member-selective": [
+     3.3,
+     3.5
+    ],
+    "bd0fe74d3": [
+     3.2,
+     3.4
+    ],
+    "fc90becff": [
+     3.2,
+     3.5
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 15.5,
+    "fc90becff-selective": 2.1,
+    "fc90becff-member": 1.4,
+    "fc90becff-member-selective": 1.4,
+    "bd0fe74d3": 1.4,
+    "fc90becff": 1.4
+   }
+  },
+  {
+   "id": "E5",
+   "description": "one declaration with 26 branches",
+   "medianMs": {
+    "fc90becff-shared": 85.2,
+    "fc90becff-selective": 13.3,
+    "fc90becff-member": 9.1,
+    "fc90becff-member-selective": 9.0,
+    "bd0fe74d3": 8.6,
+    "fc90becff": 8.6
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     83.4,
+     86.3
+    ],
+    "fc90becff-selective": [
+     10.6,
+     13.6
+    ],
+    "fc90becff-member": [
+     8.7,
+     10.8
+    ],
+    "fc90becff-member-selective": [
+     8.6,
+     9.4
+    ],
+    "bd0fe74d3": [
+     8.5,
+     8.9
+    ],
+    "fc90becff": [
+     8.5,
+     9.1
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 61.3,
+    "fc90becff-selective": 7.8,
+    "fc90becff-member": 5.0,
+    "fc90becff-member-selective": 5.0,
+    "bd0fe74d3": 5.0,
+    "fc90becff": 5.0
+   }
+  },
+  {
+   "id": "E6",
+   "description": "ring of 10 declarations",
+   "medianMs": {
+    "fc90becff-shared": 10.4,
+    "fc90becff-selective": 11.0,
+    "fc90becff-member": 7.4,
+    "fc90becff-member-selective": 7.7,
+    "bd0fe74d3": 7.5,
+    "fc90becff": 8.1
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     8.7,
+     19.0
+    ],
+    "fc90becff-selective": [
+     8.5,
+     16.3
+    ],
+    "fc90becff-member": [
+     6.0,
+     13.9
+    ],
+    "fc90becff-member-selective": [
+     6.2,
+     12.9
+    ],
+    "bd0fe74d3": [
+     5.9,
+     13.1
+    ],
+    "fc90becff": [
+     5.8,
+     18.6
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 4.2,
+    "fc90becff-selective": 4.2,
+    "fc90becff-member": 2.6,
+    "fc90becff-member-selective": 2.6,
+    "bd0fe74d3": 2.6,
+    "fc90becff": 2.6
+   }
+  },
+  {
+   "id": "E7",
+   "description": "ring of 160 declarations",
+   "medianMs": {
+    "fc90becff-shared": 50.1,
+    "fc90becff-selective": 158.3,
+    "fc90becff-member": 76.2,
+    "fc90becff-member-selective": 82.3,
+    "bd0fe74d3": 92.9,
+    "fc90becff": 100.6
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     47.5,
+     55.1
+    ],
+    "fc90becff-selective": [
+     138.2,
+     172.5
+    ],
+    "fc90becff-member": [
+     65.7,
+     90.3
+    ],
+    "fc90becff-member-selective": [
+     75.8,
+     91.7
+    ],
+    "bd0fe74d3": [
+     81.1,
+     101.6
+    ],
+    "fc90becff": [
+     91.3,
+     122.1
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 15.3,
+    "fc90becff-selective": 60.4,
+    "fc90becff-member": 27.8,
+    "fc90becff-member-selective": 27.9,
+    "bd0fe74d3": 36.1,
+    "fc90becff": 36.1
+   }
+  },
+  {
+   "id": "E8",
+   "description": "doubling chain of 40 declarations",
+   "medianMs": {
+    "fc90becff-shared": 28.8,
+    "fc90becff-selective": 23.1,
+    "fc90becff-member": 44.9,
+    "fc90becff-member-selective": 69.0,
+    "bd0fe74d3": 36.9,
+    "fc90becff": 39.2
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     24.2,
+     34.5
+    ],
+    "fc90becff-selective": [
+     18.5,
+     32.3
+    ],
+    "fc90becff-member": [
+     29.7,
+     47.2
+    ],
+    "fc90becff-member-selective": [
+     58.8,
+     82.8
+    ],
+    "bd0fe74d3": [
+     28.6,
+     44.3
+    ],
+    "fc90becff": [
+     27.6,
+     45.2
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 11.4,
+    "fc90becff-selective": 11.3,
+    "fc90becff-member": 15.2,
+    "fc90becff-member-selective": 31.2,
+    "bd0fe74d3": 15.0,
+    "fc90becff": 15.0
+   }
+  },
+  {
+   "id": "E9",
+   "description": "60 methods of one class",
+   "medianMs": {
+    "fc90becff-shared": 15.5,
+    "fc90becff-selective": 4.9,
+    "fc90becff-member": 4.3,
+    "fc90becff-member-selective": 5.7,
+    "bd0fe74d3": 10.0,
+    "fc90becff": 9.8
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     14.1,
+     18.9
+    ],
+    "fc90becff-selective": [
+     4.5,
+     7.0
+    ],
+    "fc90becff-member": [
+     4.0,
+     5.8
+    ],
+    "fc90becff-member-selective": [
+     4.2,
+     6.4
+    ],
+    "bd0fe74d3": [
+     8.7,
+     12.6
+    ],
+    "fc90becff": [
+     9.0,
+     12.1
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 7.1,
+    "fc90becff-selective": 1.8,
+    "fc90becff-member": 1.6,
+    "fc90becff-member-selective": 1.6,
+    "bd0fe74d3": 3.9,
+    "fc90becff": 3.9
+   }
+  },
+  {
+   "id": "E10",
+   "description": "100 classes",
+   "medianMs": {
+    "fc90becff-shared": 446.0,
+    "fc90becff-selective": 90.7,
+    "fc90becff-member": 60.2,
+    "fc90becff-member-selective": 63.5,
+    "bd0fe74d3": 61.5,
+    "fc90becff": 61.0
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     417.8,
+     464.6
+    ],
+    "fc90becff-selective": [
+     80.4,
+     98.1
+    ],
+    "fc90becff-member": [
+     58.3,
+     65.9
+    ],
+    "fc90becff-member-selective": [
+     59.6,
+     67.0
+    ],
+    "bd0fe74d3": [
+     58.4,
+     68.3
+    ],
+    "fc90becff": [
+     58.8,
+     66.0
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 279.9,
+    "fc90becff-selective": 44.4,
+    "fc90becff-member": 29.1,
+    "fc90becff-member-selective": 29.4,
+    "bd0fe74d3": 28.8,
+    "fc90becff": 28.8
+   }
+  }
+ ],
+ "costUnderLoad": [
+  {
+   "id": "N3",
+   "description": "51 types side by side",
+   "medianMs": {
+    "fc90becff-shared": 12.6,
+    "fc90becff-selective": 11.9,
+    "bd0fe74d3": 11.6,
+    "fc90becff": 12.4
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     11.1,
+     17.3
+    ],
+    "fc90becff-selective": [
+     11.1,
+     17.5
+    ],
+    "bd0fe74d3": [
+     11.0,
+     16.5
+    ],
+    "fc90becff": [
+     10.8,
+     13.2
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 2.6,
+    "fc90becff-selective": 2.7,
+    "bd0fe74d3": 2.6,
+    "fc90becff": 2.7
+   }
+  },
+  {
+   "id": "N5",
+   "description": "500 types side by side",
+   "medianMs": {
+    "fc90becff-shared": 71.8,
+    "fc90becff-selective": 71.4,
+    "bd0fe74d3": 65.4,
+    "fc90becff": 65.6
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     64.3,
+     80.0
+    ],
+    "fc90becff-selective": [
+     66.4,
+     86.1
+    ],
+    "bd0fe74d3": [
+     59.6,
+     89.2
+    ],
+    "fc90becff": [
+     58.9,
+     74.2
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 22.8,
+    "fc90becff-selective": 23.0,
+    "bd0fe74d3": 21.0,
+    "fc90becff": 21.0
+   }
+  },
+  {
+   "id": "N10",
+   "description": "100 types nested",
+   "medianMs": {
+    "fc90becff-shared": 7.4,
+    "fc90becff-selective": 7.7,
+    "bd0fe74d3": 7.0,
+    "fc90becff": 6.8
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     7.0,
+     13.9
+    ],
+    "fc90becff-selective": [
+     6.9,
+     15.6
+    ],
+    "bd0fe74d3": [
+     6.6,
+     13.7
+    ],
+    "fc90becff": [
+     6.6,
+     14.9
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 2.4,
+    "fc90becff-selective": 2.4,
+    "bd0fe74d3": 2.3,
+    "fc90becff": 2.4
+   }
+  },
+  {
+   "id": "N12",
+   "description": "49 types from each of 25 declarations, one level",
+   "medianMs": {
+    "fc90becff-shared": 120.5,
+    "fc90becff-selective": 128.8,
+    "bd0fe74d3": 127.4,
+    "fc90becff": 105.2
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     98.8,
+     219.2
+    ],
+    "fc90becff-selective": [
+     93.8,
+     233.7
+    ],
+    "bd0fe74d3": [
+     95.1,
+     311.9
+    ],
+    "fc90becff": [
+     96.2,
+     246.7
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 39.9,
+    "fc90becff-selective": 40.4,
+    "bd0fe74d3": 40.3,
+    "fc90becff": 40.2
+   }
+  },
+  {
+   "id": "E1",
+   "description": "one declaration",
+   "medianMs": {
+    "fc90becff-shared": 17.4,
+    "fc90becff-selective": 5.6,
+    "bd0fe74d3": 5.0,
+    "fc90becff": 5.3
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     15.8,
+     21.0
+    ],
+    "fc90becff-selective": [
+     5.5,
+     7.1
+    ],
+    "bd0fe74d3": [
+     4.6,
+     6.4
+    ],
+    "fc90becff": [
+     4.8,
+     7.5
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 3.8,
+    "fc90becff-selective": 0.7,
+    "bd0fe74d3": 0.6,
+    "fc90becff": 0.6
+   }
+  },
+  {
+   "id": "E2",
+   "description": "one declaration, mapped type",
+   "medianMs": {
+    "fc90becff-shared": 39.2,
+    "fc90becff-selective": 11.5,
+    "bd0fe74d3": 7.8,
+    "fc90becff": 9.9
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     23.0,
+     51.5
+    ],
+    "fc90becff-selective": [
+     6.5,
+     14.2
+    ],
+    "bd0fe74d3": [
+     5.7,
+     14.4
+    ],
+    "fc90becff": [
+     6.6,
+     11.9
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 5.4,
+    "fc90becff-selective": 0.9,
+    "bd0fe74d3": 0.6,
+    "fc90becff": 0.6
+   }
+  },
+  {
+   "id": "E3",
+   "description": "one declaration with 2 branches",
+   "medianMs": {
+    "fc90becff-shared": 40.8,
+    "fc90becff-selective": 12.4,
+    "bd0fe74d3": 8.6,
+    "fc90becff": 9.8
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     27.2,
+     73.6
+    ],
+    "fc90becff-selective": [
+     7.3,
+     25.7
+    ],
+    "bd0fe74d3": [
+     6.2,
+     14.1
+    ],
+    "fc90becff": [
+     6.0,
+     16.1
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 6.1,
+    "fc90becff-selective": 0.9,
+    "bd0fe74d3": 0.7,
+    "fc90becff": 0.7
+   }
+  },
+  {
+   "id": "E4",
+   "description": "one declaration with 6 branches",
+   "medianMs": {
+    "fc90becff-shared": 115.7,
+    "fc90becff-selective": 20.7,
+    "bd0fe74d3": 19.1,
+    "fc90becff": 22.0
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     76.0,
+     152.0
+    ],
+    "fc90becff-selective": [
+     12.8,
+     28.9
+    ],
+    "bd0fe74d3": [
+     9.3,
+     26.4
+    ],
+    "fc90becff": [
+     10.9,
+     23.9
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 15.5,
+    "fc90becff-selective": 2.1,
+    "bd0fe74d3": 1.4,
+    "fc90becff": 1.4
+   }
+  },
+  {
+   "id": "E5",
+   "description": "one declaration with 26 branches",
+   "medianMs": {
+    "fc90becff-shared": 761.9,
+    "fc90becff-selective": 113.1,
+    "bd0fe74d3": 90.9,
+    "fc90becff": 73.7
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     597.1,
+     1382.2
+    ],
+    "fc90becff-selective": [
+     68.8,
+     159.8
+    ],
+    "bd0fe74d3": [
+     48.7,
+     308.8
+    ],
+    "fc90becff": [
+     49.4,
+     175.6
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 61.3,
+    "fc90becff-selective": 7.8,
+    "bd0fe74d3": 5.0,
+    "fc90becff": 5.0
+   }
+  },
+  {
+   "id": "E6",
+   "description": "ring of 10 declarations",
+   "medianMs": {
+    "fc90becff-shared": 58.3,
+    "fc90becff-selective": 69.5,
+    "bd0fe74d3": 38.1,
+    "fc90becff": 34.0
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     41.9,
+     120.3
+    ],
+    "fc90becff-selective": [
+     50.2,
+     126.9
+    ],
+    "bd0fe74d3": [
+     30.7,
+     51.6
+    ],
+    "fc90becff": [
+     29.0,
+     51.8
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 4.2,
+    "fc90becff-selective": 4.2,
+    "bd0fe74d3": 2.6,
+    "fc90becff": 2.6
+   }
+  },
+  {
+   "id": "E7",
+   "description": "ring of 160 declarations",
+   "medianMs": {
+    "fc90becff-shared": 195.5,
+    "fc90becff-selective": 660.4,
+    "bd0fe74d3": 397.3,
+    "fc90becff": 425.7
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     154.0,
+     237.3
+    ],
+    "fc90becff-selective": [
+     567.0,
+     1004.3
+    ],
+    "bd0fe74d3": [
+     348.5,
+     535.5
+    ],
+    "fc90becff": [
+     347.7,
+     487.8
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 15.4,
+    "fc90becff-selective": 60.4,
+    "bd0fe74d3": 36.1,
+    "fc90becff": 36.1
+   }
+  },
+  {
+   "id": "E8",
+   "description": "doubling chain of 40 declarations",
+   "medianMs": {
+    "fc90becff-shared": 110.0,
+    "fc90becff-selective": 84.8,
+    "bd0fe74d3": 151.9,
+    "fc90becff": 155.1
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     87.7,
+     175.3
+    ],
+    "fc90becff-selective": [
+     68.7,
+     120.3
+    ],
+    "bd0fe74d3": [
+     112.5,
+     286.8
+    ],
+    "fc90becff": [
+     118.5,
+     196.3
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 11.5,
+    "fc90becff-selective": 11.3,
+    "bd0fe74d3": 15.2,
+    "fc90becff": 15.1
+   }
+  },
+  {
+   "id": "E9",
+   "description": "60 methods of one class",
+   "medianMs": {
+    "fc90becff-shared": 63.4,
+    "fc90becff-selective": 22.1,
+    "bd0fe74d3": 37.2,
+    "fc90becff": 38.4
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     54.8,
+     92.6
+    ],
+    "fc90becff-selective": [
+     12.2,
+     28.4
+    ],
+    "bd0fe74d3": [
+     32.3,
+     50.4
+    ],
+    "fc90becff": [
+     37.8,
+     50.0
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 7.1,
+    "fc90becff-selective": 1.8,
+    "bd0fe74d3": 4.0,
+    "fc90becff": 4.0
+   }
+  },
+  {
+   "id": "E10",
+   "description": "100 classes",
+   "medianMs": {
+    "fc90becff-shared": 1813.4,
+    "fc90becff-selective": 347.5,
+    "bd0fe74d3": 254.3,
+    "fc90becff": 254.5
+   },
+   "rangeMs": {
+    "fc90becff-shared": [
+     1488.7,
+     3000.6
+    ],
+    "fc90becff-selective": [
+     280.6,
+     553.3
+    ],
+    "bd0fe74d3": [
+     206.0,
+     598.3
+    ],
+    "fc90becff": [
+     211.0,
+     606.4
+    ]
+   },
+   "rounds": 9,
+   "medianHeapGrowthMb": {
+    "fc90becff-shared": 279.5,
+    "fc90becff-selective": 44.6,
+    "bd0fe74d3": 28.8,
+    "fc90becff": 28.8
+   }
+  }
+ ]
+}

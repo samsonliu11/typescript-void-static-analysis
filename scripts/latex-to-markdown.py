@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Writes report/technical-report.md from the LaTeX sources of the report.
+"""Writes report/technical-report[.<language>].md from the LaTeX sources.
 
 The Markdown edition has the text, tables, listings and figures of the PDF.
 Section, table, figure and listing numbers come from the .aux file of the last
 latexmk run, so the PDF has to be built first. Only the LaTeX that the report
 uses is supported; an unknown command stops the conversion.
 
-Usage: latex-to-markdown.py      (no arguments; paths are fixed)
+Usage: latex-to-markdown.py [en|zh-CN|zh-TW]      (default: en)
 """
 import pathlib
 import re
@@ -14,12 +14,32 @@ import sys
 
 root = pathlib.Path(__file__).resolve().parents[1]
 latex = root / 'report/latex'
-aux = (latex / 'build/technicalReport.aux').read_text()
-bbl = (latex / 'build/technicalReport.bbl').read_text()
+language = sys.argv[1] if len(sys.argv) > 1 else 'en'
+suffix = '' if language == 'en' else f'.{language}'
+directory = latex if language == 'en' else latex / language  # sections and generated tables
+images = '../figures/generated' + ('' if language == 'en' else f'/{language}')
+aux = (latex / f'build/technicalReport{suffix}.aux').read_text()
+bbl = (latex / f'build/technicalReport{suffix}.bbl').read_text()
+toc_file = (latex / f'build/technicalReport{suffix}.toc').read_text()
 setup = (latex / 'reportSetup.tex').read_text()
 
-KINDS = {'section': 'Section', 'subsection': 'Section', 'appendix': 'Appendix', 'figure': 'Figure', 'table': 'Table',
+KINDS = {'section': 'Section', 'subsection': 'Section', 'subsubsection': 'Section', 'appendix': 'Appendix', 'figure': 'Figure', 'table': 'Table',
          'lstlisting': 'Listing', 'equation': 'Equation', 'definition': 'Definition'}
+# The words that the converter adds, by language.
+WORDING = {
+    'en': {'ref': {k: k + ' {}' for k in ('Section', 'Appendix', 'Figure', 'Table', 'Listing', 'Equation', 'Definition')},
+           'title': '**{} {}.** ', 'definition': '**Definition {} ({}).** ', 'item': ['Item', 'Value'], 'version': ['Version', 'Date', 'Comments'],
+           'colon': ': ', 'contents': 'Contents', 'references': 'References', 'accessed': 'accessed',
+           'line': 'Report {id}, version {version}, {date}. PDF edition: [{pdf}]({pdf}).'},
+    'zh-CN': {'ref': {'Section': '第 {} 节', 'Appendix': '附录 {}', 'Figure': '图 {}', 'Table': '表 {}', 'Listing': '代码 {}', 'Equation': '式 ({})', 'Definition': '定义 {}'},
+              'title': '**{} {}** ', 'definition': '<strong>定义 {}（{}）。</strong>', 'item': ['项目', '内容'], 'version': ['版本', '日期', '说明'],
+              'colon': '：', 'contents': '目录', 'references': '参考文献', 'accessed': '访问日期',
+              'line': '报告 {id}，版本 {version}，{date}。PDF 版：[{pdf}]({pdf})。'},
+    'zh-TW': {'ref': {'Section': '第 {} 節', 'Appendix': '附錄 {}', 'Figure': '圖 {}', 'Table': '表 {}', 'Listing': '程式碼 {}', 'Equation': '式 ({})', 'Definition': '定義 {}'},
+              'title': '**{} {}** ', 'definition': '<strong>定義 {}（{}）。</strong>', 'item': ['項目', '內容'], 'version': ['版本', '日期', '說明'],
+              'colon': '：', 'contents': '目錄', 'references': '參考文獻', 'accessed': '存取日期',
+              'line': '報告 {id}，版本 {version}，{date}。PDF 版：[{pdf}]({pdf})。'},
+}[language]
 
 
 def argument(s, i):
@@ -61,8 +81,8 @@ for m in re.finditer(r'\\newlabel\{([^}]+)\}', aux):
     page, k = argument(body, k)
     title, k = argument(body, k)
     anchor, k = argument(body, k)
-    kind = KINDS.get(anchor.split('.')[0])
-    if kind:
+    kind = KINDS.get(anchor.split('.')[0].rstrip('*'))
+    if kind and number:
         labels[m.group(1)] = (kind if not (kind == 'Section' and number[0].isalpha()) else 'Appendix', number)
 cites = {key: n for n, key in enumerate(re.findall(r'\\entry\{([^}]+)\}', bbl), 1)}
 SHA = dict(re.findall(r'\\newcommand\{\\(sha\w+)\}\{([0-9a-f]{40})\}', setup))
@@ -77,14 +97,14 @@ def anchor(label):
 
 def ref(label):
     kind, number = labels[label]
-    return f'[{kind} {number}](#{anchor(label)})'
+    return f"[{WORDING['ref'][kind].format(number)}](#{anchor(label)})"
 
 
 SYMBOLS = {'{': '{', '}': '}', '_': r'\_', '#': '#', '%': '%', '&': '&amp;', '$': r'\$', ' ': ' ', ',': '\u202f', '\\': ' ', '/': ''}
 WORDS = {'dots': '…', 'TP': 'TP', 'FP': 'FP', 'TN': 'TN', 'FN': 'FN', 'pass': 'PASS', 'fail': 'FAIL', 'textless': '&lt;', 'textgreater': '&gt;',
          'textbar': '&#124;', 'textquotesingle': "'", 'textasciitilde': '~', 'textasciicircum': '^', 'textbackslash': '&#92;', 'o': 'ø',
          'cBaseline': f"[`05c212380`]({REPO}/commit/{SHA['shaBaseline']})", 'allowbreak': '', 'codebreak': '', 'small': '', 'centering': '',
-         'scriptsize': '', 'footnotesize': '', 'textendash': '–'}
+         'scriptsize': '', 'footnotesize': '', 'textendash': '–', 'phantomsection': '', 'par': '', 'upshape': '', 'shaPost': SHA['shaPost']}
 CODE = {'{': '{', '}': '}', '_': '_', '#': '#', '%': '%', '&': '&', '$': '$', ' ': ' ', '\\': ' '}
 CODE_WORDS = {'dots': '...', 'codebreak': '', 'allowbreak': '', 'textless': '<', 'textgreater': '>', 'textbar': '|', 'textbackslash': '\\',
               'textasciitilde': '~', 'textasciicircum': '^'}
@@ -128,6 +148,26 @@ def ticks(text, table=False):
     return f'`` {text} ``' if '`' in text else f'`{text}`'
 
 
+CJK = r'[\u3400-\u9fff]'
+WIDE = r'[\u3000-\u303f\uff00-\uffef\u2018-\u201d\u2026]'  # punctuation of Chinese text
+
+
+def emphasis(text, mark):
+    """Emphasized text. Between Chinese characters, Markdown does not see the end
+    of an emphasis that has punctuation at its edge, so that needs HTML."""
+    if language != 'en' and mark and re.search(r'^[^\w\s]|[^\w\s]$', text):
+        tag = {'*': 'em', '**': 'strong'}[mark]
+        return f'<{tag}>{text}</{tag}>'
+    return mark + text + mark
+
+
+def join_lines(text):
+    """Puts the lines of a paragraph on one, without spaces inside Chinese text."""
+    text = re.sub(r'\s*\n\s*', '\n', text)
+    text = re.sub(rf'(?<={WIDE})\n|\n(?={WIDE})|(?<={CJK})\n(?={CJK})', '', text) if language != 'en' else text
+    return text.replace('\n', ' ')
+
+
 def math(s):
     for name, value in {'TP': r'\mathrm{TP}', 'FP': r'\mathrm{FP}', 'TN': r'\mathrm{TN}', 'FN': r'\mathrm{FN}'}.items():
         s = re.sub(rf'\\{name}\b', lambda _: value, s)
@@ -153,6 +193,12 @@ def inline(s, table=False):
             name, j = command(s, i)
             if name in SYMBOLS and not name.isalpha():
                 out += SYMBOLS[name]
+            elif name == 'anchor':
+                a, j = argument(s, j)
+                out += f'<a id="{anchor(a)}"></a>'
+            elif name in ('addcontentsline',):
+                for _ in range(3):
+                    _, j = argument(s, j)
             elif name in ('label', 'hspace', 'vspace', 'needspace', 'renewcommand', 'setlength'):
                 _, j = argument(s, j)
                 if name in ('renewcommand', 'setlength'):
@@ -175,7 +221,7 @@ def inline(s, table=False):
                 a = rec(a)
                 mark = {'emph': '*', 'textbf': '**'}.get(name, '')
                 lead, trail = re.match(r'\s*', a).group(), re.search(r'\s*$', a).group()
-                out += lead + mark + a.strip() + mark + trail
+                out += lead + emphasis(a.strip(), mark) + trail
             elif name in ('issue', 'pr', 'discussion', 'tsissue', 'tspr'):
                 a, j = argument(s, j)
                 base = TS if name.startswith('ts') else REPO
@@ -223,7 +269,7 @@ def inline(s, table=False):
 
 
 def para(s):
-    return re.sub(r'\s*\n\s*', ' ', inline(s)).strip(' \n')
+    return join_lines(inline(s)).strip(' \n')
 
 
 def split_top(s, separator):
@@ -244,12 +290,22 @@ def split_top(s, separator):
 
 
 def table_rows(s):
-    s = re.sub(r'\\(toprule|midrule|bottomrule)\b', '', s)
+    s = re.sub(r'\\(toprule|midrule|bottomrule|addlinespace)\b', '', s)
     rows = []
     for row in split_top(s, r'\\'):
         row = row.lstrip('*')
         if row.strip():
-            rows.append([re.sub(r'\s+', ' ', inline(cell, table=True)).strip() for cell in split_top(row, '&')])
+            cells, parts = [], split_top(row, '&')
+            for cell in parts:
+                span = re.match(r'\s*\\multicolumn\{(\d+)\}\{[^}]*\}', cell)
+                if span:
+                    cell, _ = argument(cell, span.end())
+                cells += [re.sub(r'\s+', ' ', join_lines(inline(cell, table=True))).strip()] * (int(span.group(1)) if span else 1)
+            # A title over all columns stays in the first one.
+            rows.append(cells[:1] if len(parts) == 1 else cells)
+    # A heading over several columns goes into the heading of each of them.
+    if r'\multicolumn' in s and len(rows) > 1 and not rows[0][0]:
+        rows[:2] = [[a + WORDING['colon'] + b if a else b for a, b in zip(rows[0], rows[1])]]
     return rows
 
 
@@ -257,7 +313,12 @@ def caption(s, kind):
     k = s.index(r'\caption{') + len(r'\caption')
     text, k = argument(s, k)
     label = re.search(r'\\label\{([^}]+)\}', s[k:]).group(1)
-    return f'<a id="{anchor(label)}"></a>\n\n**{kind} {labels[label][1]}.** {para(text)}', label
+    return f'<a id="{anchor(label)}"></a>\n\n{numbered(kind, label)}{para(text)}', label
+
+
+def numbered(kind, label):
+    name = WORDING['ref'][kind].format('').strip()
+    return WORDING['title'].format(name, labels[label][1])
 
 
 def markdown_table(rows):
@@ -300,7 +361,7 @@ def environment(name, options, body):
         for n, item in enumerate(items(body), 1):
             if name == 'description':
                 label, k = optional(item, 0)
-                lead = f'- **{para(label)}** '
+                lead = f"- {emphasis(para(label), '**')} "
                 item = item[k:]
             elif prefix:
                 lead = f'- **{prefix.group(1)}{n}.** '
@@ -313,7 +374,7 @@ def environment(name, options, body):
         title = options or title
         label = re.search(r'\\label\{([^}]+)\}', body).group(1)
         text = re.sub(r'\\label\{[^}]+\}', '', body)
-        return f'<a id="{anchor(label)}"></a>\n\n**Definition {labels[label][1]} ({title}).** ' + blocks(text)
+        return f'<a id="{anchor(label)}"></a>\n\n' + WORDING['definition'].format(labels[label][1], para(title)) + blocks(text)
     if name == 'table':
         cap, _ = caption(body, 'Table')
         inner = re.search(r'\\begin\{tabular\}(.*)\\end\{tabular\}', body, re.S).group(1)
@@ -327,11 +388,11 @@ def environment(name, options, body):
         return cap + '\n\n' + markdown_table(table_rows(header) + table_rows(rest.split(r'\endfoot')[1]))
     if name == 'figure':
         cap, _ = caption(body, 'Figure')
-        file = re.search(r'generated/([\w-]+)\.pdf', body).group(1)
+        file = re.search(r'figdir/([\w-]+)\.pdf', body).group(1)
         alt = re.sub(r'\*|`|\$|\[|\]\([^)]*\)', '', cap.split('\n\n')[1]).replace('<', '&lt;').replace('>', '&gt;')
-        alt = '. '.join(alt.split('. ')[:2]).rstrip('.')
+        alt = re.split(r'(?<=[^\d])[.。](?:\s|$)|。', alt, maxsplit=1)[0].rstrip('.')
         a, text = cap.split('\n\n')
-        return f'{a}\n\n![{alt}](../figures/generated/{file}.png)\n\n{text}'
+        return f'{a}\n\n![{alt}]({images}/{file}.png)\n\n{text}'
     if name in ('equation', 'align'):
         tags = re.findall(r'\\label\{([^}]+)\}', body)
         text = re.sub(r',?\s*\\label\{[^}]+\}', '', body).replace('{split}', '{aligned}')
@@ -339,12 +400,12 @@ def environment(name, options, body):
         if name == 'align':
             text = r'\begin{aligned} ' + text + r' \end{aligned}'
         anchors = ''.join(f'<a id="{anchor(t)}"></a>' for t in tags)
-        return f"{anchors}\n\n```math\n{text}\n```\n\n({', '.join('Equation ' + labels[t][1] for t in tags)})"
+        return f"{anchors}\n\n```math\n{text}\n```\n\n({', '.join(WORDING['ref']['Equation'].format(labels[t][1]) for t in tags)})"
     if name == 'lstlisting':
         cap = re.search(r'caption=', options)
         text, _ = argument(options, cap.end())
         label = re.search(r'label=\{([^}]+)\}', options).group(1)
-        return f'<a id="{anchor(label)}"></a>\n\n**Listing {labels[label][1]}.** {para(text)}\n\n' + listing(body, options)
+        return f'<a id="{anchor(label)}"></a>\n\n{numbered("Listing", label)}{para(text)}\n\n' + listing(body, options)
     raise SystemExit(f'unknown environment {name}')
 
 
@@ -359,7 +420,7 @@ def blocks(s):
                 out.append(p)
         text = ''
 
-    pattern = re.compile(r'\\(begin|section|subsection|paragraph|input|lstinputlisting)(?![a-zA-Z])')
+    pattern = re.compile(r'\\(begin|section|subsection|subsubsection|paragraph|input|lstinputlisting|label)(?![a-zA-Z])')
     while i < len(s):
         m = pattern.search(s, i)
         if not m:
@@ -371,6 +432,11 @@ def blocks(s):
             flush()
             title, i = argument(s, i)
             text += r'\textbf{' + title + '}'
+            continue
+        if kind == 'label':
+            # A label in the text, usually after \\phantomsection.
+            name, i = argument(s, i)
+            text += rf'\anchor{{{name}}}'
             continue
         flush()
         if kind == 'begin':
@@ -386,10 +452,15 @@ def blocks(s):
                     break
             out.append(environment(name, options, s[i:end]))
             i = after
-        elif kind in ('section', 'subsection'):
+        elif kind == 'section' and s[i] == '*':
+            title, i = argument(s, i + 1)
+            m = re.match(r'\s*\\label\{([^}]+)\}', s[i:])
+            i += m.end()
+            out.append(f'<a id="{anchor(m.group(1))}"></a>\n\n## {para(title)}')
+        elif kind in ('section', 'subsection', 'subsubsection'):
             title, i = argument(s, i)
             m = re.match(r'\s*\\label\{([^}]+)\}', s[i:])
-            level = '##' if kind == 'section' else '###'
+            level = {'section': '##', 'subsection': '###', 'subsubsection': '####'}[kind]
             if m:
                 i += m.end()
                 out.append(f'<a id="{anchor(m.group(1))}"></a>\n\n{level} {labels[m.group(1)][1]} {para(title)}')
@@ -398,7 +469,7 @@ def blocks(s):
                 out.append(f'{level} {number} {para(title)}')
         elif kind == 'input':
             name, i = argument(s, i)
-            out.append(blocks((latex / f'{name}.tex').read_text()))
+            out.append(blocks((directory / f'generated/{name.removeprefix(chr(92) + "tabledir/")}.tex').read_text()))
         else:
             options, i = optional(s, i)
             path, i = argument(s, i)
@@ -409,9 +480,8 @@ def blocks(s):
 
 # Numbers of the sections without a label, from the table of contents.
 NUMBERS = {}
-for m in re.finditer(r'\\contentsline \{(?:sub)?section\}\{\\numberline \{([^}]+)\}', (latex / 'build/technicalReport.toc').read_text()):
-    toc = (latex / 'build/technicalReport.toc').read_text()
-    line = toc[m.start():toc.index('\n', m.start())]
+for m in re.finditer(r'\\contentsline \{(?:sub)*section\}\{\\numberline \{([^}]+)\}', toc_file):
+    line = toc_file[m.start():toc_file.index('\n', m.start())]
     title, _ = argument(line, line.index('section}') + len('section}'))
     title = title[title.index('}') + 1:]
     NUMBERS.setdefault(para(re.sub(r'(\\\w+) \{', r'\1{', title)), []).append(m.group(1))
@@ -426,7 +496,7 @@ def bibliography():
         k, body = 0, m.group(3)
         while (f := re.compile(r'\s*(\w+)\s*=\s*').match(body, k)):
             value, k = argument(body, f.end())
-            fields[f.group(1)] = re.sub(r"\{\\'\{?\\?(\w)\}?\}", lambda x: {'i': 'í', 'e': 'é'}[x.group(1)], value).replace(r'{\o}', 'ø')
+            fields[f.group(1)] = re.sub(r"\{\\'\{?\\?(\w)\}?\}", lambda x: {'i': 'í', 'e': 'é'}[x.group(1)], value).replace(r'{\o}', 'ø').replace('{\\"u}', 'ü')
             fields[f.group(1)] = re.sub(r'[{}]', '', fields[f.group(1)]).replace(r'\&', '&').replace('--', '–')
             k += len(re.compile(r'[,\s]*').match(body, k).group())
         entries[m.group(2)] = fields
@@ -439,50 +509,66 @@ def bibliography():
             volume = f" {f['volume']}({f['number']})," if 'volume' in f else ''
             rest = f"*{where}*,{volume} pp. {f['pages']}, {f['year']}. [doi:{f['doi']}](https://doi.org/{f['doi']})"
         else:
-            rest = f"<{f['url']}> (accessed {f['urldate']})"
+            rest = f"<{f['url']}> ({WORDING['accessed']} {f['urldate']})"
         lines.append(f'{n}. <a id="ref-{key}"></a>{authors}. “{f["title"]}{"" if f["title"].endswith("?") else "."}” {rest}')
     return '\n'.join(lines)
 
 
-main = (latex / 'technicalReport.tex').read_text()
-info = main[main.index(r'\newcommand{\reportInformation}'):]
-info, _ = argument(info, len(r'\newcommand{\reportInformation}'))
-info = info.replace(r'\reportProject{}', 'typescript-eslint').replace(r'\reportID{}', 'TR-VOID-13433').replace(r'\repoURL', REPO)
-disclaimer = main[main.index(r'\newcommand{\reportDisclaimer}'):]
-disclaimer, _ = argument(disclaimer, len(r'\newcommand{\reportDisclaimer}'))
-disclaimer = disclaimer.replace(r"\'e", 'é')
-date = re.search(r'\\newcommand\{\\reportDate\}\{([^}]+)\}', main).group(1)
-names = re.findall(r'\\input\{(sections/[^}]+)\}', main)
-sections = [blocks((latex / f'{name}.tex').read_text()) for name in names]
+main = (latex / f'technicalReport{suffix}.tex').read_text()
+
+
+def macro(name):
+    """The definition of a macro in the driver file of this edition."""
+    k = main.index(rf'\newcommand{{\{name}}}') + len(rf'\newcommand{{\{name}}}')
+    text, _ = argument(main, k)
+    for inner in ('reportProject', 'reportID', 'reportVersion'):
+        if inner != name:
+            text = text.replace(rf'\{inner}{{}}', macro(inner) if rf'\{inner}{{}}' in text else '')
+    return text.replace(r'\repoURL', REPO).replace(r'\reportRepoURL', OWN).replace(r"\'e", 'é')
+
+
+OWN = 'https://github.com/samsonliu11/typescript-void-static-analysis'
+EDITIONS = {'en': ('technical-report', 'English'), 'zh-CN': ('technical-report.zh-CN', '简体中文'), 'zh-TW': ('technical-report.zh-TW', '繁體中文')}
+selector = ' | '.join(title if key == language else f'[{title}]({file}.md)' for key, (file, title) in EDITIONS.items())
+names = re.findall(r'\\input\{\\sectiondir/([^}]+)\}', (latex / 'reportBody.tex').read_text())
+sections = [blocks((directory / f'sections/{name}.tex').read_text()) for name in names]
+appendix = next(k for k, name in enumerate(names) if name[0].isalpha())
+references = f"""<a id="references"></a>\n\n## {WORDING['references']}\n\n{bibliography()}"""
+sections.insert(appendix, references)
 toc = []
 for section in sections:
-    for a, level, title in re.findall(r'<a id="([^"]+)"></a>\n\n(##) (.+)', section):
-        toc.append(f"- [{re.sub('`', '', title)}](#{a})")
+    for a, marks, title in re.findall(r'<a id="([^"]+)"></a>\n\n(###?) (.+)', section):
+        toc.append(f"{'  ' * (len(marks) - 2)}- [{re.sub('`', '', title)}](#{a})")
 document = f'''<!-- Generated by scripts/latex-to-markdown.py from report/latex; do not edit. -->
 
-# Type-Aware Static Analysis of Void Type Usage in TypeScript
+{selector}
 
-**Design, Implementation, and Empirical Evaluation**
+# {para(macro('reportTitle'))}
 
-Samson Liu ([@samsonliu11](https://github.com/samsonliu11)), Independent Open Source Contributor. Report TR-VOID-13433, version 1.0, {date}.
+**{para(macro('reportSubtitle'))}**
 
-This is the Markdown edition of [technical-report.pdf](technical-report.pdf), generated from the same sources.
+{para(macro('reportAuthors'))} ([@samsonliu11](https://github.com/samsonliu11)), {para(macro('reportAffiliation'))}
 
-{markdown_table([['Item', 'Value']] + table_rows(info))}
+{WORDING['line'].format(id=macro('reportID'), version=macro('reportVersion'), date=macro('reportDate'), pdf=EDITIONS[language][0] + '.pdf')}
 
-*{para(disclaimer)}*
+{markdown_table([WORDING['version']] + table_rows(macro('reportVersions')))}
 
-**Contents**
+{markdown_table([WORDING['item']] + table_rows(macro('reportInformation')))}
+
+*{para(macro('reportDisclaimer'))}*
+
+**{WORDING['contents']}**
 
 {chr(10).join(toc)}
-- [Bibliography](#bibliography)
 
-''' + '\n\n'.join(sections) + f'\n\n<a id="bibliography"></a>\n\n## Bibliography\n\n{bibliography()}\n'
+''' + '\n\n'.join(sections) + '\n'
 document = re.sub(r'\n{3,}', '\n\n', document)
 document = re.sub(r"‘([^'‘’\n]{1,60})'", r'‘\1’', document)
-targets = set(re.findall(r'<a id="([^"]+)"', document))
+targets = re.findall(r'<a id="([^"]+)"', document)
+if len(targets) != len(set(targets)):
+    raise SystemExit(f'duplicate anchors: {sorted({t for t in targets if targets.count(t) > 1})}')
 missing = {t for t in re.findall(r'\]\(#([^)]+)\)', document) if t not in targets}
 if missing:
     raise SystemExit(f'links without a target: {sorted(missing)}')
-(root / 'report/technical-report.md').write_text(document)
-print(f'{len(sections)} sections, {len(targets)} anchors, {len(document.splitlines())} lines')
+(root / f'report/{EDITIONS[language][0]}.md').write_text(document)
+print(f'{EDITIONS[language][0]}.md: {len(sections)} sections, {len(targets)} anchors, {len(document.splitlines())} lines')

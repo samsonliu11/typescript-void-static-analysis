@@ -1,0 +1,259 @@
+\section{Background}
+\label{sec:background}
+
+This section introduces the TypeScript features the analysis depends on, the
+existing rule and the problems reported with it. Every date is taken from a GitHub API response saved in
+\file{evidence/github/raw} (observed 2026-12-20T09:21:13Z) or from the
+repository's history (\file{evidence/baseline/rule-history.txt});
+\autoref{tab:timeline} lists the events in order.
+
+\subsection{The TypeScript Type System}
+\label{sec:ts-types}
+TypeScript checks JavaScript programs with a structural type system: whether a
+value may be used at a place depends on the members and signatures of its type,
+not on the type's name. The type of an expression may be written or inferred, and a
+function without a written return type has the type that the compiler infers from
+its body. Both properties matter here. The meaning of a type argument is hidden
+in the declaration that receives it, and that declaration may leave the decisive
+type to inference.
+
+\paragraph{Conditional types.} TypeScript~2.8 (released 2018-03-27) added
+conditional types \cite{ts28}. A type parameter may then reach a return type
+only on one branch, as in \code{T extends string ? T : () => T}. \issue{8113}
+cites this change when it argues that ``practices around the \code{void}
+type'' were simpler when the rule was written.
+
+\subsection{Void Types}
+\label{sec:void-types}
+
+\paragraph{\code{void}.} The TypeScript handbook describes \code{void} as
+the return type of functions that do not return a value, and notes that a
+contextual function type with a \code{void} return does not force the
+function to return nothing: \code{() => void} accepts \code{() => 42}, and
+the result is ignored \cite{tsHandbookFunctions}. The TypeScript FAQ gives the
+reason: substitutability of callbacks \cite{tsFaq}. Neither source treats
+\code{void} as the type of a value one should store, which is the position
+the rule takes.
+
+\paragraph{Omissible trailing \code{void} arguments.} TypeScript issue
+\tsissue{4260} (2015) asked that callers may leave out trailing parameters of
+type \code{void}. Jack Williams implemented this in \tspr{27522}, merged on
+2018-10-19 and first released in TypeScript~3.2 on 2018-11-29. The merge
+commit is an ancestor of the \code{v3.2.1} tag and not of \code{v3.1.6}
+(\file{evidence/github/raw/typescript/compare-*.json}). This feature makes
+\code{void} meaningful in a \emph{parameter} position. For
+\code{declare const resolve: (value: void) => void}, the call
+\code{resolve()} compiles, while with \code{undefined} it does not. The design of
+the rule does not take it into account.
+
+\subsection{Generic Type Parameters}
+\label{sec:generic-params}
+A generic declaration introduces \emph{type parameters}; a use of the declaration
+supplies \emph{type arguments}, or leaves them to inference or to the defaults of
+the type parameters. This terminology had been settled in typescript-eslint by
+\issue{146} and \pr{5384}. In \code{type Container<T> = \{ value: T \}}, \code{T}
+is a type parameter, and in \code{Container<void>}, \code{void} is a type argument.
+
+\paragraph{No omission at generic calls.} The omission of trailing \code{void}
+arguments is decided \emph{before} a
+generic signature is instantiated with explicit type arguments.
+\tsissue{29131} (opened 2018-12-23, still open) reports that
+\code{f<void>()} for \code{declare function f<T>(x: T): void} is an error. In
+the issue, Jack Williams explains that the check for elidable \code{void}
+parameters runs before generic instantiation. \tsissue{39600} and
+\tsissue{43820} were later closed as the same behavior. A TypeScript
+maintainer's closing comment on \tsissue{39600} (2026-09-05) states that the
+example still reports TS2554 in current TypeScript. This distinction is the
+root of defect D3 (\autoref{sec:d3}).
+
+\subsection{Type-Aware Linting}
+\label{sec:type-aware-linting}
+A lint rule of typescript-eslint visits the ESTree syntax tree that
+\code{typescript-estree} produces from TypeScript's own tree. A rule may also use
+type information. The parser then creates a \code{ts.Program}, and the rule maps syntax
+nodes to TypeScript nodes and queries the type checker. Type information has to be configured and makes
+linting more expensive, because the checker resolves declarations and infers
+types on demand. The shared configurations reflect this: \code{strict} contains
+rules that work without type information, and \code{strict-type-checked} adds
+those that require it. A rule can also use type information only where it is
+available, which is the design evaluated in this report (\autoref{sec:arch-rule}).
+
+\subsection{Existing Rule Behavior}
+
+\label{sec:baseline}
+
+The baseline is upstream commit \cBaseline{}. The rule is the single file
+\file{packages/eslint-plugin/src/rules/no-invalid-void-type.ts} (286 lines).
+It does not request type information. Its \code{meta.docs.recommended} is
+\code{'strict'}, so it is part of the \code{strict} and
+\code{strict-type-checked} configurations.
+
+\subsubsection{Evolution of the rule}
+\label{sec:history-rule}
+G-Rath created the rule in \pr{1847}, merged on 2020-04-26. In a comment on
+\issue{8113} G-Rath describes it as primarily a port of the TSLint rule
+\code{invalid-void} \cite{tslintInvalidVoid}. The TSLint rule disallowed
+\code{void} ``outside of generic or return types''; its option
+\code{allow-generics} took a boolean or a list of type names. The
+typescript-eslint rule kept that design as \code{allowInGenericTypeArguments}.
+Later upstream changes widened what the syntax accepts:
+\begin{itemize}
+\item unions of \code{void} with \code{never} or with \code{Foo<void>}, and the list form of \code{allowInGenericTypeArguments} (\#1960, 2020-05-17);
+\item \code{this: void}, behind \code{allowAsThisParameter} (\#2481, 2020-09-28);
+\item \code{void} as a type parameter default (\#5671, 2022-10-02);
+\item overload implementations returning a union with \code{void} (\#10422, 2025-02-24; \issue{5752} was closed as completed the same day);
+\item \code{accessor} properties (\#10864, 2025-03-02).
+\end{itemize}
+The last change before the baseline is \#13340 (2026-12-13), which types rule
+listeners automatically. The pull request starts from \cBaseline{}
+(2026-12-17).
+
+\subsubsection{Decision procedure}
+\label{sec:baseline-procedure}
+The rule registers one listener, for \code{TSVoidKeyword} nodes of the ESTree
+AST that \code{typescript-estree} produces. It decides from the node's parent
+and grandparent alone, by the tests of \autoref{fig:baseline}, in order:
+\begin{enumerate}
+\item In a type reference \code{Foo<void>}, the type argument is checked
+against the option \code{allowInGenericTypeArguments}. With \code{true} (the
+default) it is accepted. With a list of names it is accepted if the source
+text of \code{Foo} is listed. With \code{false} it is reported.
+\item A type parameter default \code{<T = void>} is accepted unless the
+option is \code{false}; a \code{void} constraint of the same type parameter
+is reported.
+\item A union whose members are all \code{void}, \code{never} or
+\code{Foo<\dots, void, \dots>} is accepted.
+\item A union in the return type of an overloaded implementation is accepted.
+\item \code{this: void} is accepted with \code{allowAsThisParameter}.
+\item Otherwise \code{void} is accepted if its parent is a type annotation,
+or a type-argument list when the option is \code{true}, and its grandparent
+is none of: a property signature, a call expression, a class property, an
+accessor property or an identifier. The last makes variable and parameter
+annotations invalid.
+\item Everything else is reported.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{\figdir/fig01-baseline-architecture.pdf}
+\caption{Baseline decision procedure (\cBaseline{}). Each \code{void}
+keyword is judged by the tests in order, from its parent and grandparent
+nodes, without type information.}
+\label{fig:baseline}
+\end{figure}
+
+The rule thus treats type arguments of a type reference, of \code{new} and of
+a heritage clause as valid. Test~6 lists \code{CallExpression} as an invalid
+grandparent, so type arguments of a call are reported. G-Rath's original
+tests (\pr{1847}) contain this case. In \issue{7227}, bradzacher calls it
+``working as expected'' and recalls its reason: \code{foo<void>(undefined)}
+for \code{declare function foo<T>(arg: T): string} would otherwise pass.
+
+\subsubsection{Limits of a syntactic decision}
+\label{sec:baseline-limits}
+The syntax shows where \code{void} is written, not what it is passed to. This
+causes errors in both directions, all observed in the correctness suite
+(\autoref{sec:suite-results}, \file{results/summaries/correctness.md}):
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[False negatives.] \code{Container<void>}, \code{Record<string, void>}
+and \code{Box<void>} are accepted whatever the type does
+with its type parameter. With the default options the baseline misses 27 of
+the 40 cases in which the reference semantics requires a report (recall
+0.325). Among them are all ten data positions (category~B), the type
+parameter defaults \code{interface Box<T = void> \{ value: T \}} and the
+class and heritage forms.
+\item[False positives.] Calls are rejected whatever their signature:
+\code{mx<void>()} for \code{declare function mx<T>(): T} (\issue{7227}),
+\code{Promise.withResolvers<void>()} (\#9421) and \code{logAndReturn<void>(x)}.
+So are \code{void[]} and \code{[void, void]}, including inside
+\code{Promise<void[]>}. Of the 24 reports the baseline makes on cases that R
+decides, 11 are false (precision 0.542).
+\item[Options without a target.] The list form of
+\code{allowInGenericTypeArguments} compares source text. \code{Promise} and
+an import alias of \code{Promise} are different names to it. Calls are
+reported even when the callee's name is listed.
+\end{description}
+The proposal of \issue{8113} addresses these points. It replaces the syntactic
+test~1 and the call case of test~6 with a judgment about the type parameter
+receiving the argument. Tests~3 to~7 for positions other than type arguments
+stay as they are.
+
+\subsection{Reported Problems and the Proposal}
+\label{sec:proposal}
+
+\subsubsection{Problems reported by earlier contributors}
+\label{sec:history-issues}
+\autoref{tab:issues} lists the issues that \issue{8113} and its timeline
+reference. Most report a \emph{false positive} on a type argument that is
+correct: a call (\issue{6547}, \issue{7227}, \issue{11997}),
+\code{Promise.withResolvers<void>()} (\#9421, \#10418), arrays and unions of
+\code{void} inside \code{Promise} (\issue{4998}, \#9463), and conditional return
+types (\#5192). The maintainers closed them as duplicates in favor of
+\issue{8113}, or as not planned. In \issue{7227}, bradzacher explains why
+\code{f<void>(\dots)} cannot simply be allowed. For
+\code{declare function foo<T>(arg: T): string}, \code{foo<void>(undefined)}
+uses \code{void} for an argument value, and ``the only way to `correctly'
+detect would be with type info and even then things can get dubious''. That
+comment states the problem that this report addresses.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Issues about \code{void} type arguments referenced from \issue{8113}
+(state on 2026-12-20).}
+\label{tab:issues}
+\begin{tabular}{@{}L{0.09}L{0.12}L{0.53}L{0.26}@{}}
+\toprule
+Issue & Opened & Report & Outcome\\
+\midrule
+\issue{3612} & 2021-07-06 & should \code{void} be allowed in type arguments of calls? & closed, duplicate, 2024-06-01\\
+\issue{4998} & 2022-05-17 & option does not support arrays or unions & closed, duplicate, 2024-06-01\\
+\#5192 & 2022-06-14 & conditional return type false positive & closed, duplicate, 2024-06-01\\
+\issue{5752} & 2022-10-06 & \code{void} in an overload implementation's union & fixed by \#10422, 2025-02-24\\
+\issue{6547} & 2023-02-28 & \code{x.open<void>(\dots)}; minimal \code{foo<void>()} & closed, not planned, 2023-12-22\\
+\issue{7227} & 2023-07-14 & false positive on \code{mx<void>()} & closed, not planned, 2023-12-22\\
+\#8755 & 2024-03-23 & allow \code{void} in return-type instantiations & closed, duplicate, 2024-06-01\\
+\#9421 & 2024-06-24 & \code{Promise.withResolvers<void>()} & closed, duplicate, 2024-06-24\\
+\#9463 & 2024-07-01 & \code{Promise<void[]>} & closed, duplicate, 2024-07-01\\
+\#10418 & 2024-11-29 & \code{Promise.withResolvers<void>()} & closed, duplicate, 2024-12-02\\
+\issue{11997} & 2026-01-23 & \code{void} in type arguments of a call & closed, duplicate, 2026-01-24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Issue \#8113}
+\label{sec:history-8113}
+JoshuaKGoldberg opened \issue{8113} on 2023-12-22 and labeled it
+\emph{accepting prs} on 2024-03-18. It proposes, for a major version:
+\begin{enumerate}[label=O\arabic*., leftmargin=2.8em]
+\item to switch the rule to type information, to determine ``whether a type argument is passed to a parameter that's eventually used in a return type'';
+\item to remove \code{allowInGenericTypeArguments};
+\item to replace it with an \code{allow} option in the format of \discussion{6017}, as first implemented in \pr{4436}.
+\end{enumerate}
+The title also asks to ``correct docs + options'' (O4). The discussion adds four requirements that this report treats as
+objectives:
+\begin{itemize}
+\item a type argument used as the type of a \code{this} parameter, under \code{allowAsThisParameter} (auvred; O5);
+\item \code{void} anywhere \emph{within} a return type, such as \code{Promise<void>} or a branch of a conditional type, while \code{void | string} stays invalid (Josh-Cena; O6);
+\item \code{Promise<[void, void]>} and \code{Promise<void[]>} (olucafont6; O7);
+\item type arguments that reach an omissible \code{void} parameter, as in TanStack Query's \code{TVariables = void} (long-lazuli; O8).
+\end{itemize}
+On 2026-12-18 the author commented that an implementation existed and asked
+whether a draft pull request or a design discussion was preferred. The
+comment said that ``all 228 focused tests pass'' across the classic, tsgo and
+tsrs backends. That count refers to the rule's tests at the time of the
+comment. The suite at the final milestone has 311 tests of
+\code{no-invalid-void-type} and 73 of \code{no-unnecessary-type-arguments}
+(\autoref{sec:ci-tests}). The pull request \pr{13433} followed on 2026-12-20,
+without a maintainer reply in between.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig07-milestone-timeline.pdf}
+\caption{Timeline. (a) TypeScript releases and issues, changes to the rule,
+the issues of \autoref{tab:issues}, and the events of \pr{13433}, from the saved API responses;
+(b) the five milestone commits of the fork on 2026-12-19, with the lines
+added and removed relative to the baseline
+(\file{evidence/implementation/milestones.json}). The later commits are
+listed in \autoref{tab:pr-commits}.}
+\label{fig:timeline}
+\end{figure}

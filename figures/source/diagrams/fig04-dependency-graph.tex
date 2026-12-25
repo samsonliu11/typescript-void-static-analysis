@@ -1,4 +1,4 @@
-% Figure 4. The type-parameter graph G = (V, E) for the declarations below,
+% fig04: The type-parameter graph G = (V, E) for the declarations below,
 % as getTypeParameterUses at v2.0.0 reports it
 % (results/raw/correctness/explain-figure-examples.txt).
 \begin{tikzpicture}[
@@ -18,7 +18,7 @@
 \draw[edge] (T) -- (U);
 \draw[edge] (V) to[out=-60, in=-120, looseness=6] (V);
 \node[note, right=3mm of U] {$M(U)$: used in the return type of \texttt{get}};
-\node[note, right=3mm of X] {an unresolved receiver counts as accepting (Section 7.2); not reached here};
+\node[note, right=3mm of X] {an unresolved receiver counts as accepting; not reached here};
 \node[note, left=3mm of R, text width=1.8cm, align=right] {query: \texttt{Result<void>}};
 \node[font=\scriptsize\ttfamily, align=left, anchor=north west] at (-1.9,-1.8) {%
 type Result<R> = Handler<R> | Chain<R>;\quad // R $\to$ T, R $\to$ V\\

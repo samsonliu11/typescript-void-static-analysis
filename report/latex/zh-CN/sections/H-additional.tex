@@ -1,0 +1,70 @@
+\section{补充技术材料}
+\label{app:additional}
+
+\subsection{证据清单}
+\label{app:evidence}
+
+本报告的所有论断均以仓库中的文件为依据，但对三个本地变体和被否决的设计的描述除外，因为其源代码未公开（\autoref{sec:threats-reproducibility}）；一次较早计时运行期间的负载也除外，因为它未被保存（\autoref{sec:threats-internal}）。\file{SHA256SUMS} 列出每个文件的校验和。GitHub 数据通过只读 API 获取，没有发布任何内容。
+除六个文件中的个人电子邮件地址和一个无关的会话链接已作遮盖处理外（\file{evidence/README.md}），这些数据均原样保存。
+
+{\small
+\begin{longtable}{@{}L{0.44}L{0.36}L{0.20}@{}}
+\caption{证据所在位置，以及使用这些证据的章节。}
+\label{tab:evidence}\\
+\toprule
+路径 & 内容 & 用于\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:evidence}，续}}\\
+\toprule
+路径 & 内容 & 用于\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\file{evidence/github/raw} & 议题、拉取请求、评论、时间线、检查运行；观察于 2026-12-20T09:21:13Z & \autoref{sec:background}, \autoref{sec:ci}\\
+\file{evidence/github/raw/ci-logs} & 29 个 CI 作业中 20 个的日志 & \autoref{sec:ci-tests}\\
+\file{evidence/github/raw/review-snapshot-2026-12-20T18-11Z} & \pr{13433} 的评审及其评论和讨论串 & \autoref{sec:review}\\
+\file{evidence/github/raw/status-recheck} & \pr{13433} 的状态、标签、讨论串和时间线；2026-12-23T02:10:53Z & \autoref{sec:status}\\
+\file{evidence/github/raw/post-review-2026-12-23} & 拉取请求、评审、讨论串以及两个头部提交的检查运行，CI 运行 51253326205 及 19 个作业日志；2026-12-23T05:18:53Z & \autoref{sec:ci-timeline}, \autoref{sec:ci-updated}\\
+\file{evidence/github/raw/typescript} & TypeScript 的议题、拉取请求 27522 和发布版本 & \autoref{sec:void-types}, \autoref{sec:generic-params}\\
+\file{evidence/baseline} & 在上游更改该规则的提交 & \autoref{sec:history-rule}\\
+\file{evidence/implementation} & 五个里程碑版本：提交、标签、差异；七个修正提交及其补丁 & \autoref{sec:milestones}\\
+\file{evidence/github/raw/new-head-2026-12-23} & 头部提交 \sha{e7d9df92c} 的同类数据，不含作业日志；2026-12-23T07:33:04Z & \autoref{sec:ci-newest}\\
+\file{evidence/github/raw/head-fc90becff-2026-12-23} & 头部提交 \sha{fc90becff} 的同类数据，以及 \issue{8113}；2026-12-23T10:12:38Z & \autoref{sec:ci-newest}, \autoref{sec:status}\\
+\file{evidence/github/raw/status-2026-12-24} & \pr{13433} 的拉取请求、评审、讨论串和检查运行，以及 \issue{8113}；2026-12-24T06:04:11Z & \autoref{sec:status}\\
+\file{evidence/github/raw/head-cbd1deb0a-2026-12-25} & 头部提交 \sha{cbd1deb0a} 的同类数据，含 16 个作业日志和 Codecov 的数值；2026-12-25T08:54:56Z & \autoref{sec:ci-newest}, \autoref{sec:status}\\
+\file{evidence/implementation/later-commits.json} & \sha{bd0fe74d3} 之后的两个提交以及未更改的文件 & \autoref{sec:ci-newest}\\
+\file{evidence/implementation/submitted-candidate.json} & \sha{cbd1deb0a} 和实验性提交 \sha{a30589dd9}：源代码树、父提交、日期和说明 & \autoref{sec:later-revisions}\\
+\file{evidence/implementation/author-checks} & 作者自己对修正的检查：新测试、四种环境、完整测试套件、变异体、预算 & \autoref{sec:pr-tests}\\
+\file{evidence/validation} & 本仓库的验证日志 & \autoref{app:reproduction}\\
+\file{experiments/regression} & 正确性用例、补丁、缺陷说明、类字段 & \autoref{sec:errors}, \autoref{app:minimal}\\
+\file{experiments/datasets} & 该规则的测试文件、语料的基准真值与见证程序、探测程序 & \autoref{sec:rw-truth}, \autoref{sec:realworld}\\
+\file{results/raw/correctness} & 每个用例和构建版本的结果；各项修正的日志 & \autoref{sec:suite-results}, \autoref{sec:false-negatives}\\
+\file{results/raw/review} & 对评审发现的复现 & \autoref{sec:review}\\
+\file{results/raw/post-review} & \sha{bd0fe74d3} 的用例、语料、评审用例、探测用例和预算测量，含对照 & \autoref{sec:pr-suite}, \autoref{sec:pr-real}, \autoref{sec:adversarial}, \autoref{sec:budget-results}\\
+\file{results/raw/subsequent-revisions} & 用于 \sha{fc90becff}、共享上限和选择性上限的相同实验以及后续修订的程序，含对照 & \autoref{sec:later-results}, \autoref{sec:later-cost}\\
+\file{results/raw/many-members} & 含有大量成员的类：已公开和本地构建版本的判定、随机类、代价和内存；用于两种按成员上限的早期数据集，含对照；较早一轮的数值 & \autoref{sec:many-members}\\
+\file{results/raw/final-comparison} & \sha{fc90becff} 与两种按成员上限的最终比较：程序、判定、随机类、工作量、时间和内存 & \autoref{sec:many-members}\\
+\file{results/raw/realworld} & 每个语料的出现与报告；见证程序 & \autoref{sec:realworld}\\
+\file{results/raw/benchmarks} & 每个计时样本、机器状态、内存运行 & \autoref{sec:experiments}, \autoref{sec:exp-memory}\\
+\file{results/raw/backends} & 每个解析器后端的测试结果 & \autoref{sec:exp-backends}\\
+\file{results/processed}, \file{results/summaries} & 由脚本从原始结果生成的表格 & 全部\\
+\file{references} & 所引用论文的元数据；所引用网页的访问日志 & 参考文献\\
+\end{longtable}
+}
+
+\subsection{许可证与归属}
+\label{app:licenses}
+
+\begin{itemize}
+\item 本仓库的文字、图、数据和脚本由 Samson Liu 完成，以 MIT 许可证发布（\file{LICENSE}）。
+\item typescript-eslint 的版权归 typescript-eslint 及其他贡献者所有（2019 年），采用 MIT 许可证。
+本仓库包含其两个测试文件（\file{experiments/datasets/*.test.ts}）、简短摘录以及针对其源代码的补丁。\autoref{app:source} 的摘录来自作者对该项目的贡献。
+\item 报告模板 \cite{norlabTemplate} 的版权归 Northern Robotics Laboratory 所有（2018 年），采用 MIT 许可证（\file{report/latex/LICENSE}）；
+其 \file{latexGoodPractices} 子模块的版权年份为 2017 年，采用 MIT 许可证。
+所作更改列于 \file{technicalReportStyle.tex}。
+\item \file{evidence/github} 中保存的评论、议题和拉取请求归其作者所有。它们连同作者姓名和链接一起作为证据保存。CI 日志是该项目自身工作流的输出。
+\item 本仓库不再分发 TypeScript 以及\autoref{tab:versions} 中的其他软件包。结果仅以路径和行号指明已安装软件包中的声明。
+\end{itemize}
+\file{LICENSES.md} 重复这一清单，并附有许可证文本。

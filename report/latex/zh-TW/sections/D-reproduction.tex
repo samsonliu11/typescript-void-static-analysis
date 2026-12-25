@@ -1,0 +1,85 @@
+\section{重現說明}
+\label{app:reproduction}
+
+\file{REPRODUCIBILITY.md} 給出完整過程以及每個步驟所需的時間。本附錄對其進行概述。
+
+\subsection{環境要求}
+
+\begin{itemize}
+\item 一個 typescript-eslint 簽出目錄，其中包含\autoref{tab:variants} 中已公開的提交和衍生儲存庫 \cite{fork} 的五個標籤，並已安裝相依套件（\code{pnpm install}）且已建置其套件。
+\item 能夠以 \code{--experimental-strip-types} 執行 TypeScript 的 Node.js（使用 25.9.0）、Python~3（使用 3.12.9；僅需標準程式庫）以及 Git。
+\item TeX Live 及 \file{BUILD.md} 所列的巨集套件，僅在重新產生圖和 PDF 時需要。
+\end{itemize}
+兩個環境變數分別為指令稿指明該簽出目錄和位於兩個儲存庫之外的暫存目錄。指令稿用 \code{git archive} 和 \code{git show} 讀取簽出目錄中固定的提交，不向其中寫入任何內容。
+
+\subsection{步驟}
+
+\begin{lstlisting}[style=shell, caption={從本儲存庫根目錄重現結果。}, label={lst:reproduce}]
+export TSESLINT_REPO=/path/to/typescript-eslint VOID_WORK=/path/to/scratch
+S=experiments/scripts
+RUN="node --no-warnings --experimental-strip-types"
+ALL=baseline,v1.0.0,v1.1.0,v1.2.0,v1.3.0,v2.0.0,v2.0.0-restfix,v2.0.0-ctorfix,v2.0.0-usesitefix,v2.0.0-allfixes
+
+$S/build-variants.sh                                       # published builds
+$RUN $S/correctness.mts results/raw/correctness $ALL       # Section 8.1
+python3 $S/summarize-correctness.py results/raw/correctness/cases.json \
+  results/processed/correctness-matrix.csv results/summaries/correctness.md
+$S/void-omission.sh                                        # Section 10.2
+for d in tuple-rest constructor-type-parameters use-site-omission all-corrections; do
+  experiments/regression/verify-correction.sh experiments/regression/$d
+done                                                       # Section 10.2
+for c in sources libs packages tests; do                   # Section 8.2
+  $RUN $S/realworld.mts $c $ALL results/raw/realworld/$c.json
+done
+$S/summarize-realworld.sh
+POST=baseline,v2.0.0,v2.0.0-allfixes,bd0fe74d3 P=results/raw/post-review
+$RUN $S/correctness.mts $P/correctness $POST                # Sections 8.1 to 8.4
+$RUN $S/tuple-rest.mts $P/correctness/tuple-rest.json $POST
+$RUN $S/review-symptoms.mts tsc,baseline,v2.0.0,bd0fe74d3 $P/review/review-symptoms.json
+$RUN $S/post-review-probes.mts baseline,v2.0.0,bd0fe74d3 $P/review/probes.json
+for c in sources libs packages tests; do
+  $RUN $S/realworld.mts $c $POST $P/realworld/$c.json
+done
+$RUN $S/bound-designs.mts $P/budget/designs.json            # Section 8.7
+$RUN $S/budget-boundary.mts $P/budget/boundary.json
+$S/budget-usage.sh $P/budget/usage.json                     # Section 8.2
+python3 $S/summarize-post-review.py && python3 $S/summarize-post-review-ci.py
+NEXT=v2.0.0,bd0fe74d3,fc90becff
+P=results/raw/subsequent-revisions
+$RUN $S/correctness.mts $P/correctness $NEXT                # Section 8.4
+$RUN $S/tuple-rest.mts $P/correctness/tuple-rest.json $NEXT
+$RUN $S/review-symptoms.mts tsc,$NEXT $P/review/review-symptoms.json
+$RUN $S/post-review-probes.mts $NEXT $P/review/probes.json
+for c in sources libs packages tests; do
+  $RUN $S/realworld.mts $c $NEXT $P/realworld/$c.json
+done
+$RUN $S/subsequent-revisions.mts cases $NEXT $P/cases.json
+$RUN $S/subsequent-revisions.mts depth v2.0.0,bd0fe74d3,fc90becff $P/depth.json
+$RUN --expose-gc --max-semi-space-size=512 \
+  $S/subsequent-revisions.mts cost ${NEXT#*,} $P/cost-idle.json  # Section 8.7
+python3 $S/summarize-subsequent-revisions.py
+P=results/raw/many-members
+$RUN $S/many-members.mts decide ${NEXT#*,} $P/decisions.json            # Section 8.7
+for i in 1 2 3 4 5 6; do
+  $RUN $S/many-members.mts random ${NEXT#*,} $P/random-$i.json $i 200
+done
+$RUN $S/real-class-types.mts $P/real-class-types.json
+$RUN $S/many-members.mts cost ${NEXT#*,} $P/cost.json 3 \
+  O1,O2,O3,O4,B1000.1,B1000.11,A7,A14,A15,A16,A17,A18,A19,A20,S1,S2,S3,S4
+$RUN $S/many-members.mts memory ${NEXT#*,} $P/memory.json 3 A19,A20
+python3 $S/summarize-many-members.py
+$S/run-benchmarks.sh                                       # Section 8.5 (hours)
+$S/backends.sh 3 05c212380516fd1d20a0cbbbee95b5ae09e256f3 void-analysis-v2.0.0
+python3 $S/summarize-benchmarks.py
+figures/source/build-figures.sh
+python3 scripts/make-report-tables.py
+report/build.sh                                            # PDF and Markdown
+\end{lstlisting}
+
+依成員上限由公開提交建置，名為 \code{cbd1deb0a}；其判定記錄在 \code{fc90becff-member} 之下。
+這些步驟不包括三個本地變體和十種被否決的設計，因為其原始碼未公開（\autoref{sec:threats-reproducibility}）。\file{build-variants.sh} 會給出說明並略過它們。
+此時，重新執行的彙總和比較只包含已公開的建置版本。
+
+\subsection{確定性結果}
+
+對於相同的提交和相依套件版本，正確性案例集、真實程式碼語料、計數器、編譯器見證程式和缺陷重現都是確定性的：重新執行必須得到相同的結果。時間、記憶體和平均負載則不是。比較重新執行的結果時，應比較一起測量的建置版本之間的關係，而不是絕對值。

@@ -31,7 +31,7 @@ def label_of(variant):
 
 
 # --------------------------------------------------------------------------
-# Figure 7: history of the rule and the milestones of the implementation.
+# fig07: history of the rule and the milestones of the implementation.
 def timeline():
     def year(date):
         d = datetime.date.fromisoformat(date[:10])
@@ -124,13 +124,13 @@ def timeline():
     body.append('\\node[anchor=west, font=\\small\\bfseries] at (-0.2,-2.25) {(b) Milestones of the fork, as five commits};')
     notes = [f'{m["tag"].replace("void-analysis-", "")}: {tex_escape(m["subject"].split("] ")[-1])}' for m in milestones]
     body.append(f'\\node[anchor=north west, text width=4.9cm, align=left, font=\\tiny] at (11.0,-4.3) {{{"\\\\ ".join(notes)}}};')
-    write('fig07-milestone-timeline', body, 'Figure 7. Dates from evidence/github/raw (issues, comments, TypeScript releases),\n'
+    write('fig07-milestone-timeline', body, 'fig07: Dates from evidence/github/raw (issues, comments, TypeScript releases),\n'
           'evidence/baseline/rule-history.txt, evidence/implementation/milestones.json and\n'
           'evidence/implementation/post-review-commits.json.')
 
 
 # --------------------------------------------------------------------------
-# Figure 8: diagnostics against the reference semantics, by variant.
+# fig08: diagnostics against the reference semantics, by variant.
 VARIANTS = ['baseline', 'v1.0.0', 'v1.1.0', 'v1.2.0', 'v1.3.0', 'v2.0.0', 'v2.0.0-restfix', 'v2.0.0-ctorfix', 'v2.0.0-usesitefix', 'v2.0.0-allfixes']
 # The head after the review, measured later with the baseline and v2.0.0 as controls.
 POST = 'bd0fe74d3'
@@ -184,13 +184,13 @@ def diagnostics():
     body += ax2.out
     body.append('\\node[anchor=west, font=\\small\\bfseries] at (9.4,5.35) {(b) Real-world corpora (1,377 occurrences)};')
     body += legend([(c, 'box', None, l) for _, c, l in cats], 0.0, -1.8, columns=3, column_width=5.6)
-    write('fig08-diagnostic-behavior', body, 'Figure 8. results/summaries/correctness.json (typed rows) and\n'
+    write('fig08-diagnostic-behavior', body, 'fig08: results/summaries/correctness.json (typed rows) and\n'
           'results/summaries/realworld.json (TP, FP, FN per variant; TN omitted, 1,276 to 1,316);\n'
           'bd0fe74d3 from results/summaries/post-review.json.')
 
 
 # --------------------------------------------------------------------------
-# Figure 12: agreement with R by case category and variant.
+# fig12: agreement with R by case category and variant.
 def regression_coverage():
     rows = list(csv.DictReader((results / 'processed/correctness-matrix.csv').open()))
     for c in load('results/raw/post-review/correctness/cases.json')['results']:
@@ -241,13 +241,13 @@ def regression_coverage():
     for i in range(len(categories) + 1):
         body.append(f'\\draw[white, line width=0.6pt] ({fmt(left)},{fmt(i * cell_h)}) -- ++({fmt(len(builds) * cell_w)},0);')
     body.append(f'\\draw[black!60, line width=0.8pt] ({fmt(left + len(VARIANTS) * cell_w)},0) -- ++(0,{fmt(top)});')
-    write('fig12-regression-coverage', body, 'Figure 12. results/processed/correctness-matrix.csv: cases of each category that\n'
+    write('fig12-regression-coverage', body, 'fig12: results/processed/correctness-matrix.csv: cases of each category that\n'
           'agree with R (TP or TN) out of the cases run, with type information; ambiguous cases excluded.\n'
           'bd0fe74d3 from results/raw/post-review/correctness/cases.json.')
 
 
 # --------------------------------------------------------------------------
-# Figure 14: the cases of the review, the probes and the budget.
+# fig14: the cases of the review, the probes and the budget.
 def post_review():
     data = load('results/summaries/post-review.json')
     builds = ['baseline', 'v2.0.0', POST]
@@ -308,7 +308,7 @@ def post_review():
         ax.text(points[-1][0], points[-1][1], f'~{b}', anchor='west')
     body.extend(ax.out)
     body.append(f'\\node[anchor=west, font=\\small\\bfseries] at (8.6,{fmt(top + 0.95)}) {{(d) Types without end, by budget}};')
-    write('fig14-post-review', body, 'Figure 14. results/summaries/post-review.json: the 15 cases of the review, the 12 probes, and the\n'
+    write('fig14-post-review', body, 'fig14: results/summaries/post-review.json: the 15 cases of the review, the 12 probes, and the\n'
           'budget measurements of experiments/scripts/budget-boundary.mts. v2.0.0 overflows on every type of (d).')
 
 

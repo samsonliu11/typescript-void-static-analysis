@@ -1,0 +1,221 @@
+{
+ "preamble": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\n",
+ "fields": [
+  {
+   "id": "F1",
+   "description": "direct arrow",
+   "expect": "accept",
+   "body": "get = (): T => this.value;"
+  },
+  {
+   "id": "F2",
+   "description": "paren arrow",
+   "expect": "accept",
+   "body": "get = ((): T => this.value);"
+  },
+  {
+   "id": "F3",
+   "description": "paren arrow, twice",
+   "expect": "accept",
+   "body": "get = (((): T => this.value));"
+  },
+  {
+   "id": "F4",
+   "description": "paren arrow, inferred",
+   "expect": "accept",
+   "body": "get = (() => this.value);"
+  },
+  {
+   "id": "F5",
+   "description": "paren arrow, last param",
+   "expect": "accept",
+   "body": "emit = ((payload: T): void => {});"
+  },
+  {
+   "id": "F6",
+   "description": "paren arrow, not last",
+   "expect": "report",
+   "body": "emit = ((payload: T, label: string): void => {});"
+  },
+  {
+   "id": "F7",
+   "description": "paren function expr",
+   "expect": "accept",
+   "body": "get = (function (this: X<T>): T { return this.value; });"
+  },
+  {
+   "id": "F8",
+   "description": "as () => T",
+   "expect": "accept",
+   "body": "get = (() => this.value) as () => T;"
+  },
+  {
+   "id": "F9",
+   "description": "as () => unknown",
+   "expect": "report",
+   "body": "get = ((): T => this.value) as () => unknown;"
+  },
+  {
+   "id": "F10",
+   "description": "<() => T> assertion",
+   "expect": "accept",
+   "body": "get = <() => T>(() => this.value);"
+  },
+  {
+   "id": "F11",
+   "description": "satisfies () => T",
+   "expect": "accept",
+   "body": "get = ((): T => this.value) satisfies () => T;"
+  },
+  {
+   "id": "F12",
+   "description": "satisfies () => unknown",
+   "expect": "accept",
+   "body": "get = ((): T => this.value) satisfies () => unknown;"
+  },
+  {
+   "id": "F13",
+   "description": "satisfies, inferred",
+   "expect": "accept",
+   "body": "get = (() => this.value) satisfies () => unknown;"
+  },
+  {
+   "id": "F14",
+   "description": "satisfies, contextual param",
+   "expect": "accept",
+   "body": "emit = ((payload) => {}) satisfies (payload: T) => void;"
+  },
+  {
+   "id": "F15",
+   "description": "non-null !",
+   "expect": "accept",
+   "body": "get = ((): T => this.value)!;"
+  },
+  {
+   "id": "F16",
+   "description": "conditional ? :",
+   "expect": "accept",
+   "body": "get = Math.random() ? (): T => this.value : (): T => this.value;"
+  },
+  {
+   "id": "F17",
+   "description": "memo(() => T)",
+   "expect": "accept",
+   "body": "get = memo((): T => this.value);"
+  },
+  {
+   "id": "F18",
+   "description": "toPromise(() => T)",
+   "expect": "accept",
+   "body": "get = toPromise((): T => this.value);"
+  },
+  {
+   "id": "F19",
+   "description": "count(() => T) -> number",
+   "expect": "report",
+   "body": "size = count((): T => this.value);"
+  },
+  {
+   "id": "F20",
+   "description": "bind",
+   "expect": "accept",
+   "body": "get = function (this: X<T>): T { return this.value; }.bind(this);"
+  },
+  {
+   "id": "F21",
+   "description": "IIFE returns T",
+   "expect": "report",
+   "body": "v = ((): T => this.value)();"
+  },
+  {
+   "id": "F22",
+   "description": "object with arrow",
+   "expect": "accept",
+   "body": "api = { get: (): T => this.value };"
+  },
+  {
+   "id": "F23",
+   "description": "object with method",
+   "expect": "accept",
+   "body": "api = { get: () => this.value, n: { deep(): T { return null!; } } };"
+  },
+  {
+   "id": "F24",
+   "description": "object, T only as data",
+   "expect": "report",
+   "body": "api = { current: this.value };"
+  },
+  {
+   "id": "F25",
+   "description": "object, param not last",
+   "expect": "report",
+   "body": "api = { set: (v: T, l: string): void => {} };"
+  },
+  {
+   "id": "F26",
+   "description": "undefined as T",
+   "expect": "report",
+   "body": "v = undefined as T;"
+  },
+  {
+   "id": "F27",
+   "description": "[] as T[]",
+   "expect": "accept",
+   "body": "items = [] as T[];"
+  },
+  {
+   "id": "F28",
+   "description": "new Set<T>()",
+   "expect": "accept",
+   "body": "items = new Set<T>();"
+  },
+  {
+   "id": "F29",
+   "description": "new Subject<T>()",
+   "expect": "accept",
+   "body": "subject = new Subject<T>();"
+  },
+  {
+   "id": "F30",
+   "description": "hold(value) passes T on",
+   "expect": "report",
+   "body": "held = hold(this.value);"
+  },
+  {
+   "id": "F31",
+   "description": "wrapValue(value)",
+   "expect": "report",
+   "body": "held = wrapValue(this.value);"
+  },
+  {
+   "id": "F32",
+   "description": "array of functions",
+   "expect": "accept",
+   "body": "all = [(): T => this.value];"
+  },
+  {
+   "id": "F33",
+   "description": "as const object",
+   "expect": "accept",
+   "body": "api = { get: (): T => this.value } as const;"
+  },
+  {
+   "id": "F34",
+   "description": "number",
+   "expect": "report",
+   "body": "n = 1;"
+  },
+  {
+   "id": "F35",
+   "description": "generic shadow",
+   "expect": "report",
+   "body": "id = (<T,>(v: T): T => v);"
+  },
+  {
+   "id": "F36",
+   "description": "#private paren",
+   "expect": "accept",
+   "body": "#get = ((): T => this.value);"
+  }
+ ]
+}

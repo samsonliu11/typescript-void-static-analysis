@@ -1,0 +1,120 @@
+\section{Threats to Validity}
+\label{sec:threats}
+
+\subsection{Internal Validity}
+\label{sec:threats-internal}
+
+\paragraph{Builds and dependencies.} All builds up to the reviewed commit share the dependencies of
+\ms{v2.0.0}, including \code{type-utils}. The milestones only add
+\code{symbolMatchesSpecifier} to it (30 added lines, none changed), so this is
+unlikely to affect earlier builds.
+
+\paragraph{Timing.} Timing noise was controlled by
+interleaving builds, by garbage collection before each measurement and by
+recording the machine state. The machine was thermally throttled
+(\code{pmset} reported a \code{CPU\_Speed\_Limit} as low as 31), and light work (editing and
+compiling this report) ran on it during the runs. Comparisons are therefore made between builds
+measured in the same iterations, and absolute times should be read as
+indicative. \file{results/raw/benchmarks/machine-state.log} records the state
+before and after every suite (\autoref{tab:machine-state}). Three later runs
+shared the machine with other CPU-heavy tests and benchmarks:
+experiment~J (load average 3.58 rising to 13.25), the repeated memory runs of
+\autoref{sec:gc}, and the reproduction of the review's findings (load average
+147.6 at the start). Only their outcomes are used, never their durations. No
+timed result in this report comes from them. The runs on the revisions after the review also
+shared the machine with other work. Except for \autoref{tab:later-cost}, which was therefore repeated on the idle machine, they compare decisions
+and not times.
+
+\paragraph{Restart and load.}
+The programs with many members were first run on 2026-12-24 under a load average between 8 and 54. The machine then restarted, and unrelated programs
+loaded it far more heavily for more than three hours (\autoref{sec:method-members}). The decisions in \autoref{sec:many-members} were made during this time. They do not depend on the load: a second run of all 129 programs
+with newly built published versions agrees with the first, and the numbers of types are the same in every measurement.
+
+The cost was measured under this load and again on the idle machine. For the same lint, the median elapsed time under load was 12 to 111 times as long and the median CPU time 4 to 10 times,
+and the instructions differed by $-$13\,\% to +39\,\%. The first run of \autoref{tab:later-cost} was 1.7 to 10.6 times as slow as its repetition, and some ratios between builds changed as well. Its load was not stored with the results; the 1-minute load average, read four times between its start and its end, was 13.6 to 26.2.
+The report therefore uses only the repetitions, and marks the figures of the earlier round as single runs. Experiments~A to~K were not repeated; their load is stated in \autoref{sec:method-performance}.
+Time limits of a script were hit under load although the analysis itself had not failed; those runs were repeated with a longer limit, and the first ones discarded.
+
+\paragraph{Evaluation after the review.}
+
+The corrections, the author's tests, the 15 cases
+and the probes were written by one person, with AI-assisted tools. The cases of
+the review predate this evaluation and were not changed; the probes were written
+with knowledge of the corrected code, and the programs of \autoref{sec:later-results} while the later revisions were developed. \sha{bd0fe74d3} was measured on another day than
+the ten builds of \autoref{tab:correctness}, but with three of them as controls,
+whose results did not change. The budget measurements of
+\autoref{fig:pr-evaluation}c and~d and
+Tables~\ref{tab:pr-designs} and~\ref{tab:pr-reach} used newer packages than the
+rest, because the shared checkout was updated in between
+(\autoref{app:dependencies}). The experiments compare decisions, never
+times, so the load of the machine (1-minute averages of 16 to 58 for the main runs) does not
+affect them. A stack overflow, however, depends on the size of the stack:
+the numbers of declarations at which \sha{502bc0524} overflows hold for the default stack
+of Node.js~25.9.0.
+
+\subsection{External Validity}
+\label{sec:threats-external}
+
+The corpora come from one repository and the
+packages it installs. They are TypeScript declaration files and tests, not
+application code. One machine and one Node.js version were used. The
+classic TypeScript backend was used for all experiments except the backend
+comparison (\autoref{sec:exp-backends}).
+
+Classifying declarations rather than occurrences weights each judgment by how often the
+declaration is used: \code{Promise} alone accounts for 70\,\% of the
+occurrences. The corpora are declaration files and one repository's sources,
+not application code, and they come from the dependencies of one repository.
+The measured recall says that the builds find every reportable occurrence
+\emph{in these corpora}; it is not an estimate for other code bases.
+
+The
+correction builds give the same results as \ms{v2.0.0}, so no occurrence in
+these corpora is affected by D1 to D3. None of them reaches the code of the
+review's RV1 to RV5 either (\autoref{sec:pr-real}).
+
+\par
+
+The real-code comparison cannot detect a failure of
+the corrections, as \autoref{sec:pr-real} explains. Corpora of application code,
+with function bodies and class fields, would be needed. The suite's recall
+describes 41 chosen cases; one more detected case is no estimate of an
+improvement in practice.
+
+\subsection{Construct Validity}
+\label{sec:threats-construct}
+
+R is the author's reading of \issue{8113}.
+Where the maintainers decide differently, for example on R3 (\autoref{sec:d3})
+or on identity aliases, the counts change. The ambiguous cases are reported
+separately for this reason. The real-world classification was made by one
+annotator, without a second rater. Compiler witnesses back the 10
+classifications that depend on R3 or on the absence of a meaningful use, and
+the rationale of every classification is recorded.
+
+The same applies to the programs written after the review. That a function field counts like a method follows from R1, but R does not say how
+an initializer has to be written; P6 to P9 and the class fields of
+\autoref{sec:later-results} are false positives only under the
+reading that the inferred type of the field decides (\autoref{sec:assumptions}).
+The programs with many members were written while the member limit was developed, partly with knowledge of its code. The random classes among them
+are judged by the published search with a higher limit, so an error that all builds share would not be noticed there.
+
+\subsection{Reproducibility}
+\label{sec:threats-reproducibility}
+The correctness suite, the corpora, the adversarial programs and the counters are deterministic for the same commits and dependency
+versions. Reproduction needs a typescript-eslint checkout with the commits of the
+author's fork and its installed dependencies; the packages are not part of the repository. The corpora
+depend on the installed versions of the packages, so another installation may
+contain other occurrences. Stack overflows depend on the version of Node.js and the size of its stack. Times are not reproducible in absolute terms.
+The member limit was measured as \sha{a30589dd9}, before it was published as \sha{cbd1deb0a}. Others can build the public commit and repeat its decisions, as was done for this report (\file{evidence/validation/1.2.0/submitted-candidate}).
+That both commits have the same source tree can be checked by the author only, because \sha{a30589dd9} is not public.
+The source of the three local variants (\autoref{sec:later-revisions}) and of the ten rejected designs (\autoref{tab:rejected-designs}) is not published. Their recorded results are part of the
+repository and can be checked against the tables, but nobody else can build the variants, repeat their runs or verify that
+their source does what this report says.
+
+\subsection{Conclusion Validity}
+\label{sec:threats-conclusion}
+
+The absence of failures in 15 cases and 53 tests
+is not a proof of correctness. The probes found six wrong decisions of \sha{bd0fe74d3} within 12
+attempts, and later programs found more, so further ones should be expected. The termination argument rests on an unproven assumption about types without a symbol.

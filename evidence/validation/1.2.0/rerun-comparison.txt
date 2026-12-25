@@ -1,0 +1,38 @@
+correctness/cases.json: 3157 values, identical
+  versions: {'eslint': '10.16.0', 'node': 'v25.9.0', 'parser': '8.76.0', 'platform': 'darwin x64', 'typescript': '6.0.3'} -> {'eslint': '10.17.0', 'node': 'v25.9.0', 'parser': '8.77.0', 'platform': 'darwin x64', 'typescript': '6.0.3'}
+correctness/tuple-rest.json: not rerun
+realworld/libs.json: not rerun
+realworld/packages.json: not rerun
+realworld/sources.json: not rerun
+realworld/tests.json: not rerun
+realworld/witnesses.json: not rerun
+review/review-symptoms.json: not rerun
+post-review/correctness/cases.json: not rerun
+post-review/correctness/tuple-rest.json: not rerun
+post-review/realworld/libs.json: not rerun
+post-review/realworld/packages.json: not rerun
+post-review/realworld/sources.json: not rerun
+post-review/realworld/tests.json: not rerun
+post-review/review/review-symptoms.json: not rerun
+post-review/review/probes.json: not rerun
+post-review/budget/boundary.json: not rerun
+post-review/budget/designs.json: not rerun
+post-review/budget/usage.json: not rerun
+subsequent-revisions/correctness/cases.json: 1955 values, identical
+subsequent-revisions/correctness/tuple-rest.json: 420 values, identical
+subsequent-revisions/realworld/libs.json: 2843 values, identical
+subsequent-revisions/realworld/packages.json: 12613 values, identical
+subsequent-revisions/realworld/sources.json: 1082 values, identical
+subsequent-revisions/realworld/tests.json: 8821 values, identical
+subsequent-revisions/review/review-symptoms.json: 1188 values, identical
+subsequent-revisions/review/probes.json: 145 values, identical
+subsequent-revisions/cases.json: 782 values, identical
+subsequent-revisions/depth.json: 41 values, identical
+benchmarks/synthetic.json: not rerun
+benchmarks/syntax.json: not rerun
+benchmarks/depth.json: not rerun
+benchmarks/graph.json: not rerun
+benchmarks/shared.json: not rerun
+benchmarks/files.json: not rerun
+benchmarks/options.json: not rerun
+benchmarks/realistic.json: not rerun

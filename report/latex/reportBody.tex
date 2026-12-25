@@ -1,0 +1,45 @@
+% reportBody.tex
+% The parts of the report in order, for all language editions. \sectiondir is
+% the directory of the section files of an edition; see technicalReport.tex.
+\input{\sectiondir/00-abstract}
+
+\clearpage
+{\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\listoffigures
+\listoftables
+\lstlistoflistings
+}
+\clearpage
+
+\input{\sectiondir/01-introduction}
+\input{\sectiondir/02-background}
+\input{\sectiondir/03-related-work}
+\input{\sectiondir/04-problem}
+\input{\sectiondir/05-approach}
+\input{\sectiondir/06-implementation}
+\input{\sectiondir/07-methodology}
+\input{\sectiondir/08-results}
+\input{\sectiondir/09-discussion}
+\input{\sectiondir/10-error-analysis}
+\input{\sectiondir/11-threats}
+\input{\sectiondir/12-limitations}
+\input{\sectiondir/13-conclusion}
+
+% ---------------------------------------------------------------
+\phantomsection
+\addcontentsline{toc}{section}{\reportReferencesName}
+\printbibliography[title={\reportReferencesName}]
+
+% ---------------------------------------------------------------
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\input{\sectiondir/A-algorithms}
+\input{\sectiondir/B-environment}
+\input{\sectiondir/C-datasets}
+\input{\sectiondir/D-reproduction}
+\input{\sectiondir/E-results}
+\input{\sectiondir/F-minimal-reproductions}
+\input{\sectiondir/G-history}
+\input{\sectiondir/H-additional}

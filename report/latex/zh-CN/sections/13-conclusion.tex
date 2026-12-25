@@ -1,0 +1,66 @@
+\section{结论}
+\label{sec:conclusion}
+
+\code{void} 类型实参是否有意义，取决于其类型参数如何被使用。
+只能看到语法的规则无法得知这一用途：\code{no-invalid-void-type} 的基线接受 \code{Container<void>} 并报告 \code{mx<void>()}，两者均为错误。\pr{13433} 实现了 \issue{8113} 的提议：考察接收该实参的声明，并跟踪被传递给其他类型参数的类型参数，直至找到有意义的用途或已考察全部类型参数。
+
+\subsection{研究问题的回答}
+\label{sec:answers}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[RQ1、RQ2：原有规则。] 该规则依据 \code{void} 关键字的父节点和祖父节点作出判定。在人工构造用例集上，其 24 个报告中有 11 个是误报，并漏掉 40 个必需报告中的 27 个；在真实代码上，参考语义所拒绝的 58 处出现，它一处也没有发现。
+\item[RQ3、RQ4：背景。] 该问题由两项 TypeScript 特性决定：条件类型，以及末尾 \code{void} 实参的省略。\autoref{tab:issues} 的十一个议题中有八个涉及 \code{void} 类型实参，而只有接收声明才能对其作出判定。
+\item[RQ5、RQ6：提议与实现。] \autoref{tab:objectives} 列出各项目标。其中七项已在该拉取请求中实现，尚存的不足在表中列出。另有一项，即移除布尔选项，改为将其弃用。
+\item[RQ7：算法。] 该算法由每个类型参数的概括和类型参数图上的可达性搜索构成。一次查询的代价为 $O(n+m)$ 次映射操作；全部查询在最坏情况下合计为 $O(q(n+m))$，合成的枢纽图可达到该上界。
+\item[RQ8：改进。] 在用例集上，精确率由 0.542 提高到 1.000，召回率由 0.325 提高到 0.805。
+在真实代码上，召回率由 0 提高到 1.000，且没有误报；
+若把三处有歧义的出现计为漏报，则召回率为 0.951。
+应用评审之后的修正后，用例集上的召回率为 0.829，由评审编写的全部 15 个用例均得到预期结果，而 \ms{v2.0.0} 有七个未得到预期结果。\sha{fc90becff} 还对全部 36 个类字段判定正确，而 \sha{bd0fe74d3} 错误地报告了其中 24 个。
+真实代码上的结果没有变化，但不能说明这些修正是否有效，因为真实代码并未触及其代码（\autoref{sec:pr-real}）。
+\item[RQ9：代价。] 没有 \code{void} 类型实参或没有类型信息时，没有可测量的代价；
+在含有 \code{void} 类型实参的合成场景中，冷检查开销为 18 至 120~ms；
+在为使搜索承受压力而编写的最大的枢纽图上为 615~ms；
+在 \code{calls} 场景中，进程的首次检查比基线多 27~ms。
+在该项目自身的 248 个源文件上，差异低于噪声。
+\item[RQ10：局限性。] 在 \ms{v2.0.0} 处，存在本研究发现的三个缺陷（D1 至 D3）、评审者报告的五个缺陷（RV1 至 RV5，其中 RV2 即 D2），以及评判声明这一方法的局限（\autoref{sec:limitations}）。
+在所提交的候选版本 \sha{cbd1deb0a} 处，D1 和 D3 仍然存在；
+而使遍历得以终止的上限，会掩盖一个成员中同一声明的 50 个类型之外，以及一个类中 5,000 个类型之外的无效用途（\autoref{tab:pr-remaining}）。
+该版本和三个未公开的本地变体移动了 \sha{fc90becff} 的界限，但没有任何一个在每个方面都优于 \sha{fc90becff}（\autoref{sec:many-members}）。
+\end{description}
+
+\subsection{提议的目标}
+\label{sec:objectives}
+\autoref{tab:objectives} 将该实现与 \issue{8113} 的目标进行比较。
+
+{\small
+\begin{longtable}{@{}L{0.16}L{0.17}L{0.24}L{0.24}L{0.19}@{}}
+\caption{\issue{8113} 及其讨论的目标（\autoref{sec:history-8113}）。“已实现”指已在 \pr{13433} 中实现，而该拉取请求处于开放状态，正在评审，尚未合并。}
+\label{tab:objectives}\\
+\toprule
+目标 & 基线 & 提出的方案 & 证据 & 状态\\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small\emph{\autoref{tab:objectives}，续}}\\
+\toprule
+目标 & 基线 & 提出的方案 & 证据 & 状态\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+O1：依据类型信息判定类型实参 & 仅依据父节点和祖父节点 & 接收类型参数的用途，类型参数图上的搜索 & 用例集召回率由 0.325 提高到 0.805（\sha{bd0fe74d3} 处为 0.829），精确率由 0.542 提高到 1.000；真实代码召回率由 0 提高到 1.000 & 已实现；所报告用例的 RV1 至 RV5 已在 \sha{bd0fe74d3} 处修正，局限见\autoref{tab:pr-remaining}\\
+O2：移除 \code{allowInGenericTypeArguments} & 布尔值或名称列表 & 已弃用；\code{false} 和列表保留语法检查 & 用例 K9 至 K11 & 有所不同：弃用而非移除\\
+O3：采用通用格式的 \code{allow} & 列表比较源代码文本 & \code{TypeOrValueSpecifier}，与接收方和所有者匹配 & 用例 K1 至 K5；实验 K & 已实现\\
+O4：正确的文档与选项 & 示例依照语法规则编写 & 重写规则页面；更新选项模式和快照 & CI 文档测试；用例 C19 & 已实现；在 \sha{e7d9df92c} 之前，文档中有一个示例不能通过编译（D3）\\
+O5：\code{this} 参数 & 仅 \code{this: void} 本身 & 设置 \code{allowAsThisParameter} 时计入 \code{this: T} & 用例 K6 至 K8 & 已实现\\
+O6：返回类型中的 \code{void} & 接受类型引用，报告调用 & 写出或推断的返回类型中的任意深度；条件类型的分支 & 类别 A（14 个中的 14 个）；用例 B8、B9、E1 & 已实现；RV3 和 RV4 是这一方面的误报，已在 \sha{bd0fe74d3} 和 \sha{fc90becff} 处修正\\
+O7: \code{Promise<void[]>}, \code{Promise<[void, void]>} & 被报告 & 接受 \code{void} 作为数组和元组的元素 & 类别 D（8 个中的 8 个） & 已实现\\
+O8：可省略的 \code{void} 参数 & 类型引用被接受，调用被报告 & 签名的最后一个必需参数 & 用例 C1、C7、C14、C17、C18、F4；编译器见证程序 & 已实现；在直接调用处（D3）和必需的元组剩余参数之前（D1）接受过多\\
+\end{longtable}
+}
+
+\subsection{结语}
+评判接收类型参数，既消除了用户所描述的误报，又能发现语法无法显示的误用；在文件共享声明之处，程序级缓存降低其代价。对推断类型的分析无法既始终终止又始终精确；已公开的版本能够终止，并接受其尚未看到的内容。
+
+2026-12-25 最后一次记录其状态时，\pr{13433} 处于开放状态，正在评审，尚未合并，并带有标签 \emph{DO NOT MERGE} 和 \emph{breaking change}。
+这些修正尚未经过评审，已知缺陷仍然存在。
+维护者尚未接受该设计，本报告也不声称他们将会接受。

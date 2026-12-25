@@ -1,0 +1,80 @@
+\section{问题定义}
+\label{sec:problem}
+
+\subsection{范围}
+\label{sec:scope}
+该问题只涉及一类位置：\code{void} 作为类型实参，或作为类型参数的默认值。
+对于每一处此类出现，分析必须判定 \code{void} 对接收它的类型参数是否有意义。
+类型实参出现在类型引用、调用、\code{new} 表达式、继承子句、实例化表达式、带标签的模板、JSX 元素、\code{typeof} 查询以及 \code{import()} 类型中。\code{void} 的所有其他位置，例如属性类型、联合类型和返回类型，均由基线的语法检查判定（\autoref{sec:baseline-procedure}），在评估中仅作为对照。
+
+判定依赖于程序能够看到的声明。该分析既不评判 \code{void} 是否是一个好的类型选择，也不评判某处出现是否会在运行时引发错误。
+
+\subsection{术语}
+\label{sec:terminology}
+本报告使用下列术语。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[所有者与接收方。] 类型参数的\emph{所有者}是声明它的那个声明。类型实参的\emph{接收方}是其后书写该类型实参的类型、函数或类。\emph{接收类型参数}是类型实参所传递给的那个类型参数。
+\item[用途与位置。] \emph{用途}是类型参数在其所有者的各处声明中的一次出现。
+其\emph{位置}表明该处类型的作用：\code{return}、\code{element}、\code{parameter}、\code{other}，或传递给另一个类型参数。
+\item[传递。] 若类型参数自身被用作类型实参，则称其被\emph{传递}（或转发），例如 \code{type Alias<T> = Box<T>} 中的 \code{T}。
+\item[程序。] 一个 \code{ts.Program}：一次代码检查所使用的不可变源文件集合，以及作用于其上的类型检查器。
+\item[出现。] 语料中的一处 \code{void} 类型实参或类型参数默认值。
+\item[有类型检查与无类型检查。] 使用程序与不使用程序的代码检查。
+\end{description}
+
+\subsection{参考语义}
+
+\label{sec:reference}
+精确率和召回率需要一个基准真值：对每个 \code{void} 类型实参，规则\emph{是否应当}报告它。
+该议题和文档均未完整定义这一点。
+因此，本报告确定了一个参考语义~R，并据此评判每个构建版本，包括该实现。R 依据 \issue{8113} 及其讨论（\autoref{sec:history-8113}），以及第~\ref{sec:void-types}~节和第~\ref{sec:generic-params}~节所描述的 TypeScript 行为写成。
+它是该提议的一个模型，而不是对维护者意图的陈述。
+
+\begin{definition}[有意义的用途]
+\label{def:meaningful}
+设 $T$ 是声明 $D$ 的一个类型参数。若 $D$ 的某处声明以下列方式使用 $T$，则 \code{void} 对 $T$ 是\emph{有意义的}：
+\begin{description}[leftmargin=2.6em, labelwidth=2.2em, font=\normalfont]
+\item[R1] 位于某个签名的返回类型之内，深度不限（\code{() => T}、\code{() => Promise<T>}、返回对象的方法），包括由函数体推断出的返回类型，以及 \code{void} 所选中的条件类型分支；
+\item[R2] 作为数组或元组的元素类型（\code{T[]}、\code{[T]}）；
+\item[R3] 作为调用方因其类型为 \code{void} 而可以省略的参数的类型：即签名的最后一个必需参数，且经由实例化后的类型（\code{Handler<void>}）使用，TypeScript 在实例化之后检查其签名；
+\item[R5] 在设置了 \code{allowAsThisParameter} 时，作为 \code{this} 参数的类型。
+\end{description}
+\end{definition}
+
+\begin{definition}[接受]
+\label{def:acceptance}
+\code{void} 可以传递给 $T$，如果它对 $T$ 有意义；
+或者 \code{allow} 匹配 $D$ 或接收该类型实参的值或类型（R5）；
+或者 $T$ 在返回类型之外作为类型实参被传递给一个接受 \code{void} 的类型参数（R4，传递）。
+当且仅当 \code{void} 类型实参或默认值被传递给一个不接受 \code{void} 的类型参数时，它才\emph{应被报告}（R6）。
+类型实参以外的位置沿用基线的语法检查（R7）。
+已弃用的 \code{allowInGenericTypeArguments: false} 和名称列表保留其在基线中的报告（R8）。
+\end{definition}
+
+\subsection{分类标准}
+\label{sec:criteria}
+将构建版本的每个判定与 R 所规定的判定进行比较。
+若 R 要求报告，则该报告为\emph{真阳性}，否则为\emph{误报}（假阳性）。
+若 R 接受 \code{void}，则未报告为\emph{真阴性}，否则为\emph{漏报}（假阴性）。
+若 R 规定了结果，则用例是\emph{已判定的}，否则是\emph{有歧义的}；
+有歧义的用例单独列出，不计入任何计数。
+若构建版本拒绝某用例的选项，则该用例为\emph{未运行}。
+
+对于 R1--R3，用例集包含\emph{编译器见证程序}（\file{experiments/scripts/witnesses.mts}）。
+每个探测程序编译两次，一次使用 \code{void}，一次使用 \code{undefined}。
+有意义的用途必定会改变 TypeScript 所接受的内容：对于 \code{Handler<void>}，\code{h()} 能够通过编译；
+对于 \code{Handler<undefined>}，则以 TS2554 失败。
+
+\subsection{假设}
+\label{sec:assumptions}
+
+R 基于三个假设。
+第一，R3 仅在 TypeScript 实际允许省略之处成立。TypeScript 在用显式类型实参实例化泛型签名之前作出这一判定（\tsissue{29131}）。
+因此，对于 \code{f<T>(value: T)}，\code{f<void>()} 不能通过编译，该参数用途在此类调用处并不使 \code{void} 有意义；
+而经由 \code{Handler<void>} 这样的实例化类型时则有意义。
+第二，R 评判的是接收实参的声明，而不是使用该实例化的位置。
+因此，\code{() => Id<void>} 中的 \code{Id<void>} 被归为\emph{有歧义}。
+用例集包含四个 R 无法判定的用例（\autoref{sec:suite-results}）。
+
+第三，无论类型是写出的还是推断的，用途的计入方式相同。R1 对返回类型明确规定了这一点。
+对于字段，本报告采用同样的解释，因此，若字段的推断类型是返回 \code{T} 的函数，则无论其初始化表达式如何书写，该字段都使 \code{void} 有意义（\autoref{sec:field-types}）。

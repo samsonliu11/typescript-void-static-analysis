@@ -1,0 +1,381 @@
+\section{实现}
+\label{sec:implementation}
+
+\subsection{架构}
+
+\label{sec:architecture}
+
+本小节描述 \pr{13433} 在受评审提交 \ms{v2.0.0}（\forkcommit{\shaVE}{7e62194e0}）处的代码；\autoref{sec:milestones}描述该代码在此前和此后的演变。
+相对于基线 \cBaseline{}，该拉取请求更改了 19 个文件，增加 4,768 行，删除 770 行（\file{evidence/github/raw/pr-13433.json}）。
+增加的行大多是测试：该规则的测试文件增加了 3,149 行更改。\autoref{tab:modules} 列出源文件，\autoref{fig:architecture} 显示它们之间的依赖关系。
+在 \sha{fc90becff} 处，该拉取请求更改的仍是这 19 个文件，增加 5,881 行，删除 770 行。
+
+\begin{table}[htbp]
+\centering\small
+\caption{\pr{13433} 在 \ms{v2.0.0} 处的源文件。行数为该文件在 \sha{7e62194e0} 处的长度；路径相对于 \file{packages/}。}
+\label{tab:modules}
+\begin{tabular}{@{}L{0.47}R{0.08}L{0.45}@{}}
+\toprule
+文件 & 行数 & 作用\\
+\midrule
+\file{eslint-plugin/src/rules/no-invalid-void-type.ts} & 343 & 规则本身：选项、语法检查、类型实参与默认值的分派\\
+\file{\dots/no-invalid-void-type-utils/createTypeArgumentChecker.ts} & 354 & 新增：选项、程序级缓存、类型参数上的搜索、\code{allow}\\
+\file{\dots/no-invalid-void-type-utils/getTypeParameterUses.ts} & 603 & 新增：单个类型参数在其声明中如何被使用\\
+\file{\dots/no-invalid-void-type-utils/index.ts} & 10 & 新增：导出\\
+\file{eslint-plugin/src/util/getTypeParametersForTypeArguments.ts} & 240 & 由 \code{no-unnecessary-type-arguments} 移入并扩展\\
+\file{eslint-plugin/src/rules/no-unnecessary-type-arguments.ts} & & 改为导入移出的辅助函数（更改 157 行）\\
+\file{type-utils/src/TypeOrValueSpecifier.ts} & & 增加 \code{symbolMatchesSpecifier}（30 行）\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{\figdir/fig02-proposed-architecture.pdf}
+\caption{\pr{13433} 在 \ms{v2.0.0} 处的模块，以及各模块向其他模块提供的内容。带底色：该拉取请求新增；实线框：移动或扩展的上游代码；虚线框：TypeScript 编译器 API。}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{TypeScript 编译器 API}
+\label{sec:compiler-api}
+该分析只使用公开的编译器 API。\autoref{tab:api} 列出解析声明与类型的调用。检查器按需计算其结果并予以保留，因此对某个节点的首次调用可能会检查整个函数体，而后续调用的代价很低。
+
+\begin{table}[htbp]
+\centering\small
+\caption{该分析所调用的 TypeScript 类型检查器函数。}
+\label{tab:api}
+\begin{tabular}{@{}L{0.36}L{0.64}@{}}
+\toprule
+函数 & 在该分析中的用途\\
+\midrule
+\code{getSymbolAtLocation} & 把接收方的名称解析到其声明\\
+\code{getResolvedSignature} & 选择调用所对应的签名，从而确定接收类型实参的声明\\
+\code{getDeclaredTypeOfSymbol} & 给出表示类型参数的类型\\
+\code{getReturnTypeOfSignature} & 推断未写出的返回类型\\
+\code{getTypeAtLocation} & 给出表达式、参数或字段的类型\\
+\code{getTypeArguments} & 给出类型引用的类型实参\\
+\code{isTypeAssignableTo} & 选择 \code{void} 所进入的条件类型分支\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{接收类型参数。}
+\phantomsection
+
+\label{sec:arch-receivers}
+\code{getTypeParametersForTypeArguments(node, checker)} 返回某个节点的类型实参所传递给的已声明类型参数。
+在上游，它是 \code{no-unnecessary-type-arguments} 的私有函数，适用于类型引用、调用、\code{new} 和继承子句。
+该拉取请求将其移至 \file{util}，供两条规则共享，并扩展到实例化表达式（\code{make<string>}）、\code{typeof} 查询、\code{import()} 类型以及由 JSDoc \code{@template} 标签声明的类型参数。
+对于调用，它使用解析所得签名的声明，这与上游函数的做法相同。
+缺陷 D2（\autoref{sec:d2}）和评审发现 RV1（\autoref{sec:review}）都位于这段共享代码中，因此影响两条规则。
+两者均已在评审之后修正（\autoref{sec:pr-causes}）。
+
+\subsection{算法实现}
+
+\label{sec:arch-checker}
+\code{createTypeArgumentChecker(services, options)} 返回一个具有两个方法的对象。\code{acceptsTypeArgument(node, typeArguments)} 把 ESTree 的类型实参列表映射到对应的 TypeScript 节点，找出接收该实参的类型参数；
+若该参数接受 \code{void}，或 \code{allow} 匹配接收类型实参的对象，则接受。\code{acceptsTypeParameterDefault(typeParameter)} 对声明中带 \code{void} 默认值的类型参数提出同样的问题。
+若找不到接收类型参数（名称无法解析，或类型实参多于声明的类型参数），则接受该类型实参（\autoref{sec:unresolved}）。
+
+该检查器拥有两个缓存，均按 \code{ts.Program} 保存在模块级的 \code{WeakMap} 中（\autoref{sec:caches}）。
+映射 \code{uses} 为每个类型参数符号记录 \code{getTypeParameterUses} 的结果，不依赖于选项。
+映射 \code{acceptingVoid} 为每个类型参数记录最终答案，并按选项键（\code{JSON.stringify([allow, allowAsThisParameter])}）分别保存，因为同一类型参数可能在一种配置下被允许，而在另一种配置下不被允许。
+
+搜索本身见\autoref{lst:search}，对推断类型的搜索见\autoref{lst:pr-queue}。\autoref{app:source} 包含两者的源代码摘录。
+
+\subsection{与 typescript-eslint 的集成}
+
+\label{sec:arch-rule}
+该规则保留基线中针对 \code{TSVoidKeyword} 的监听器及其语法测试~2 至~7（\autoref{sec:baseline-procedure}）。
+针对类型实参的测试~1 以及测试~6 中的调用情形，现在交由 \code{checkTypeArgument} 处理，后者以三种模式之一作出判定：
+\begin{enumerate}
+\item 若设置了 \code{allowInGenericTypeArguments: false} 或名称列表，则完全按照基线的方式执行这一已弃用的选项。此时该规则不请求类型信息，因此设置了该选项的配置保持其原有报告（R8）。
+\item 否则，若解析器提供了程序，则由 \code{TypeArgumentChecker} 判定（\autoref{sec:arch-checker}）。
+\item 若没有程序，则不检查类型实参和类型参数默认值。
+在 \ms{v1.3.0} 及更早版本中，该规则则要求类型信息（\code{requiresTypeChecking: true}），并被移入 \code{strict-type-checked-only} 配置；\ms{v2.0.0} 将其移回 \code{strict}（\autoref{sec:milestones}）。
+\end{enumerate}
+该规则在调用 \code{getParserServices} 之前先读取 \code{context.sourceCode.parserServices?.program}，因此在使用不提供服务的解析器时也能运行。
+被拒绝的类型实参以新消息 \code{invalidVoidForTypeParameter}（设置了 \code{allowAsThisParameter} 时为 \code{\dots OrThisParam}）报告，该消息列出能使 \code{void} 有效的用途。
+该拉取请求还依照 \issue{146} 和 \pr{5384} 的术语重命名了三个消息标识：\code{invalidVoidForGeneric} 改为 \code{invalidVoidForType}，另外两个中的 \code{\dots OrGeneric} 改为 \code{\dots OrTypeArgument}。
+匹配消息标识的工具会受到这一更改的影响（\autoref{sec:limitations}）。
+
+\paragraph{\texorpdfstring{\code{allow}}{allow} 选项。} 该选项采用 \discussion{6017} 中共享的 \code{TypeOrValueSpecifier} 格式（O3），并在两处进行检查。
+若类型参数的\emph{所有者}（即声明它的声明）匹配某个说明符，则该类型参数接受 \code{void}（\code{isAllowedTypeParameter}）。
+这使答案能够沿传递边传播：对于 \code{interface Box<T> \{ value: T \}} 和 \code{type Alias<T> = Box<T>}，允许 \code{Box} 也会接受 \code{Alias<void>}。
+若\emph{接收方}匹配，则同样接受该类型实参；
+接收方是类型引用或继承子句中的类型，或某个值的被调用者、标签、JSX 元素或实例化表达式（\code{isAllowedReceiver}）。
+对接收方的匹配既依据其类型，也依据其符号，包括导入别名所指向的符号。
+为此，\code{type-utils} 增加了 \code{symbolMatchesSpecifier}；
+其原有的 \code{typeMatchesSpecifier} 只适用于类型。
+
+\paragraph{文档与测试。}
+
+该规则的文档（\file{docs/rules/no-invalid-void-type.mdx}，更改 183 行）描述了类型感知的判定、\code{allow} 选项以及 \code{allowInGenericTypeArguments} 的弃用。
+文档输出快照和选项模式快照已相应更新。
+该规则的测试增至 311 个，\code{no-unnecessary-type-arguments} 的测试增至 73 个（\autoref{sec:ci-tests}）。
+一个包含使用 JSDoc 模板的 JavaScript 文件的测试项目（\file{tests/fixtures/jsdoc-template}）用于检验在 JavaScript 中声明的类型参数。
+其中四个测试在原生后端上被跳过（\autoref{sec:exp-backends}）。
+
+\subsection{实现变体}
+\label{sec:milestones}
+该实现的开发分为三个阶段：拉取请求创建之前的五个里程碑版本、评审之后的七项修正，以及后续修订；后续修订中两个是公开的，三个是本地实验。
+
+\paragraph{版本号。}
+\phantomsection
+
+\label{sec:pr-versions}
+本报告区分三类版本号。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[实现标签。] \ms{v1.0.0} 至 \ms{v2.0.0} 是作者的 typescript-eslint 派生仓库中的标签。
+\item[评审之后的状态。] 这些状态没有标签，以其提交引用：\forkcommit{\shaPost}{bd0fe74d3} 是最后一项修正，\forkcommit{\shaHead}{fc90becff} 推断字段的类型，\forkcommit{\shaSubmitted}{cbd1deb0a} 是所提交的候选版本，也是最后一次查看时该拉取请求的头部提交。
+作者的笔记把其中第一个称为里程碑“v2.1.0”，但并不存在这样的标签。
+\item[本报告的发布版本。] 版本 1.0.0（报告仓库的标签 \code{v1.0.0}）只评估 \sha{7e62194e0}，版本 1.1.0 增加 \sha{bd0fe74d3}，当前版本 1.2.0 增加后续修订。这些版本号与实现的版本号无关。
+\end{description}
+
+\subsubsection{评审之前的里程碑版本}
+\label{sec:milestones-before}
+
+该实现于 2026-12-19 以五个提交完成，每个提交在作者的派生仓库中都有标签 \code{void-analysis-v\emph{x.y.z}}（\autoref{tab:milestones}、\autoref{fig:timeline}b、\file{evidence/implementation/milestones.json}）。
+每个提交都以基线或前一个里程碑版本作为唯一的父提交。
+该拉取请求原样包含这五个提交，其后是\autoref{tab:pr-commits} 中的提交。
+它在 GitHub 上的基础提交 \sha{923f34778} 是一个较晚的上游提交；
+在合并 \code{main} 之前（\autoref{sec:ci-newest}），头部提交与上游的合并基点是基线 \cBaseline{}。
+这些标签只存在于派生仓库中：它们是作者的标记，而不是上游的发布版本。
+
+\begin{table}[htbp]
+\centering\small
+\caption{五个里程碑版本。
+时间为提交时间（UTC$-$6）；
+差异相对于前一个里程碑版本。
+最后四列为正确性用例集在有类型信息时的结果，以及 1,377 处真实代码出现中的误报数（\FP）与漏报数（\FN）（\autoref{sec:suite-results}、\autoref{sec:realworld}）。}
+\label{tab:milestones}
+\begin{tabular}{@{}L{0.115}L{0.125}L{0.07}L{0.14}L{0.24}R{0.08}R{0.08}R{0.075}R{0.075}@{}}
+\toprule
+里程碑版本 & 提交 & 时间 & 差异 & 内容 & 用例集 \TP/\FP & 用例集 \FN & 真实代码 \FP & 真实代码 \FN\\
+\midrule
+基线 & \sha{05c212380} & & & 仅语法 & 13/11 & 27 & 0 & 58\\
+\ms{v1.0.0} & \sha{6833de1ca} & 11:25 & 16 个文件，+1,619/$-$577 & 依据类型信息判定类型实参与默认值；\code{allow}；要求类型检查 & 34/14 & 5 & 40 & 0\\
+\ms{v1.1.0} & \sha{182411da3} & 11:50 & 12 个文件，+1,124/$-$188 & 推断的返回类型、条件类型、JSDoc 模板 & 37/11 & 2 & 40 & 0\\
+\ms{v1.2.0} & \sha{68d76d56d} & 12:30 & 11 个文件，+1,244/$-$289 & 最后一个必需参数；\code{void[]} 和 \code{[void]}；\code{allow} 沿传递边传播 & 31/0 & 8 & 0 & 0\\
+\ms{v1.3.0} & \sha{686695f3f} & 13:48 & 3 个文件，+402/$-$13 & 程序级缓存；延迟推断 & 31/0 & 8 & 0 & 0\\
+\ms{v2.0.0} & \sha{7e62194e0} & 13:58 & 13 个文件，+1,014/$-$338 & 类型信息可选；保留已弃用的选项 & 33/0 & 8 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\texorpdfstring{\ms{v1.0.0}}{v1.0.0}：依据类型信息判定类型实参。}
+
+第一个里程碑版本以\autoref{sec:search}的搜索取代对类型实参的语法测试，搜索依据写出的类型中找到的用途进行。
+它涵盖类型引用、调用、\code{new}、继承子句和类型参数默认值，并引入 \code{allow}（O1、O3）。
+它设置了 \code{requiresTypeChecking: true}，这使该规则从 \code{strict} 配置移至 \code{strict-type-checked-only}，并被加入 \code{disable-type-checked}。
+它把 \code{no-unnecessary-type-arguments} 的类型参数查找功能移至 \file{util}。
+此时已弃用的选项已从选项模式中移除，因此设置该选项的三个正确性用例无法运行（在\autoref{tab:correctness} 中为\emph{未运行}）。
+
+在正确性用例集上，召回率由 0.325 提高到 0.872：类别~B 的数据位置现在会被报告。
+精确率为 0.708。14 个误报中的大多数，是该里程碑版本尚不能识别其有意义用途的用例：推断的返回类型（A7）、参数（C1、C7 等）以及 \code{void} 数组元素（类别~D）。
+
+\paragraph{\texorpdfstring{\ms{v1.1.0}}{v1.1.0}：推断类型、条件类型与 JSDoc 类型。}
+
+第二个里程碑版本增加了对推断返回类型的遍历（\autoref{sec:uses-inferred}）、对 \code{void} 所进入的条件类型分支的选择，以及由 JSDoc \code{@template} 标签声明的类型参数，并为后者提供了一个测试项目。
+它缓存每个类型参数的用途，从而消除了 \ms{v1.0.0} 在共享声明上的超二次代价（\autoref{sec:hub}）。
+召回率达到 0.949，精确率达到 0.771：B8 和 B9 的条件类型以及 JSDoc 用例 L1 现在会被报告，A7 的推断返回类型则被接受。
+
+\paragraph{\texorpdfstring{\ms{v1.2.0}}{v1.2.0}：参数、数组以及 \texorpdfstring{\code{allow}}{allow} 的传播。}
+
+第三个里程碑版本增加了参数规则 R3（O8）：若类型参数被用作最后一个必需参数的类型，则 \code{void} 对其有意义。
+它在所有位置接受 \code{void[]} 和 \code{[void]}，与基线接受 \code{Array<void>} 一致（O7）；
+它还使 \code{allow} 既匹配接收方，也匹配类型参数的所有者，从而使被允许声明的答案沿传递边传播。
+为此，\code{type-utils} 增加了 \code{symbolMatchesSpecifier}。
+
+用例集上的误报由 11 个降为零，真实代码中 \code{IEvent} 上的 40 个误报消失（\autoref{sec:realworld}）。
+召回率由 0.949 降至 0.795。
+参数规则还接受了 R 所拒绝的六个用例：TypeScript 不执行省略的三处直接调用（C4、C5 和 C19，缺陷 D3）、一个必需的元组剩余参数（C6，缺陷 D1）、一个类型为类型参数的剩余参数（C8，评判声明这一方法的局限），以及直接调用处的一个回调参数（H7）。
+加上 \ms{v1.0.0} 和 \ms{v1.1.0} 原已漏掉的 C15 和 H8（D2；C15 还涉及 D3），共构成八个漏报（\autoref{sec:false-negatives}）。
+
+\paragraph{\texorpdfstring{\ms{v1.3.0}}{v1.3.0}：按程序缓存。}
+
+第四个里程碑版本不改变任何结果。
+它把两个缓存保存在以 \code{ts.Program} 为键的 \code{WeakMap} 中，使以同一程序检查的所有文件共享缓存（\autoref{sec:caches}），并把返回类型的推断推迟到写出的类型不足以得出结论时才进行。
+在 \code{cross-file-forwarding} 上，冷检查耗时为 86.1~ms，而 \ms{v1.2.0} 为 439.5~ms；
+在 \code{trailing-with-bodies} 上为 92.8~ms，而此前为 438.5~ms（\autoref{sec:exp-b}）。
+
+\paragraph{\texorpdfstring{\ms{v2.0.0}}{v2.0.0}：类型信息可选。}
+
+最后一个里程碑版本是 \pr{13433} 接受评审时的头部提交，它使类型信息重新成为可选项。
+没有程序时，不检查类型实参和默认值，其他检查均与基线相同。
+当已弃用的选项设为 \code{false} 或列表时，该规则的行为与基线相同。
+该规则回到 \code{strict} 配置，因此 \code{strict} 的用户无论是否启用类型信息都会保留该规则。
+检查器移入独立模块 \file{createTypeArgumentChecker.ts}。
+设置已弃用选项的三个用例现在可以运行，并与 R8 一致，因此有类型信息的用例集得到 33 个真阳性，且没有无法运行的用例。
+
+\subsubsection{评审之后的修正}
+
+五个缺陷由评审者 hoanle0126 发现，修正由作者完成（\autoref{tab:pr-commits}）。
+这些修正于 2026-12-23 05:08:18~UTC 以快进方式推送，因此受评审的提交仍在历史中。
+从 \sha{7e62194e0} 到 \sha{bd0fe74d3}，共更改六个文件，增加 917 行，删除 72 行；
+增加的行中有 753 行是测试。
+最后一次查看该拉取请求时，尚无评审者对这些修正作出回应（\autoref{sec:status}）。\autoref{tab:pr-commits} 还列出其后的提交。
+
+\begin{table}[htbp]
+\centering\small
+\caption{评审之后该拉取请求的提交。
+时间为 UTC$-$6。
+七项修正的数据来自 \file{evidence/implementation/post-review-commits.json}（完整更改见同目录下的 \file{post-review.patch}），后续提交的数据来自 \file{evidence/github/raw/head-fc90becff-2026-12-23}。}
+\label{tab:pr-commits}
+\begin{tabular}{@{}L{0.13}L{0.14}L{0.09}L{0.64}@{}}
+\toprule
+提交 & 日期与时间 & 发现 & 更改\\
+\midrule
+\forkcommit{070a1c070462b47cf4b994e3442068d208214fa2}{070a1c070} & 12-20 12:29 & RV1 & 保留 \code{typeof import()} 查询的类型实参\\
+\forkcommit{8df967bbfa70f92b02dba4f83b06714b7bf55592}{8df967bbf} & 12-20 12:29 & RV2 & 对带构造函数的类检查 \code{new} 的类型实参\\
+\forkcommit{a792b998b675534f6b74e614ccd2857541653658}{a792b998b} & 12-20 12:29 & RV3 & 把以函数初始化的字段视为方法\\
+\forkcommit{0b556e09979ae60a12e73883a2581c182a7d1900}{0b556e099} & 12-20 12:30 & RV4 & 在推断类型被使用的每个位置访问该类型\\
+\forkcommit{83ae94a0b2eb8d5b4ece062a0e502606aa52e63f}{83ae94a0b} & 12-20 12:30 & RV5 & 第一次尝试：对嵌套深度设上限\\
+\forkcommit{502bc05242d1c28b81391f14f55620294b7dbb06}{502bc0524} & 12-20 17:10 & RV5 & 第二次尝试：限制类型数量，仍为递归\\
+\forkcommit{\shaPost}{bd0fe74d3} & 12-22 22:48 & RV5 & 相同的限制，以队列代替递归\\
+\midrule
+\forkcommit{\shaMerge}{9fc768dfe} & 12-23 00:03 & -- & 合并 \code{main}（\sha{6a7b0eaaa}）；规则未变\\
+\forkcommit{\shaNewest}{e7d9df92c} & 12-23 01:12 & D3 & 仅文档：三个不能通过编译的示例\\
+\forkcommit{\shaHead}{fc90becff} & 12-23 02:38 & RV3 & 推断已初始化字段的类型\\
+\forkcommit{\shaSubmitted}{cbd1deb0a} & 12-25 02:00 & -- & 对每个成员分别计数，合计最多 5,000 个类型\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\phantomsection
+
+\label{sec:pr-causes}
+\autoref{tab:pr-causes} 概述这五个缺陷。文件名相对于 \file{packages/eslint-plugin/src}，行号为 \sha{bd0fe74d3} 处的行号。
+
+{\small
+\begin{longtable}{@{}L{0.06}L{0.20}L{0.37}L{0.37}@{}}
+\caption{评审者报告的五个缺陷：根本原因与修正。}
+\label{tab:pr-causes}\\
+\toprule
+& 在 \ms{v2.0.0} 处的表现 & 根本原因 & 修正\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\emph{\autoref{tab:pr-causes}，续}}\\
+\toprule
+& 在 \ms{v2.0.0} 处的表现 & 根本原因 & 修正\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RV1 & \code{no-unnecessary-type-arguments} 从 \code{typeof import('./mod').make<string>} 中移除 \code{<string>}，从而改变了类型 & 针对类型查询的保护条件只检查类型实参的直接父节点。使用 \code{import()} 时，二者与 \code{TSTypeQuery} 之间隔着一个 \code{TSImportType} 节点。 & 该保护条件也涵盖直接位于 \code{TSTypeQuery} 内的 \code{TSImportType}。
+不带 \code{typeof} 的 \code{import('./mod').Box<string>} 仍会被报告（\file{rules/no-unnecessary-type-arguments.ts}，自第 122 行起）。\\
+RV2 & 若 \code{Box} 声明了构造函数，则 \code{new Box<void>(undefined, 'a')} 不会被报告 & 解析所得签名的声明是构造函数，而构造函数没有类型参数。仅当没有声明时才会回退到类。 & 把构造函数视同缺少声明，从而使用 \code{new} 所指名的类；对继承的构造函数也是如此（\file{util/getTypeParametersForTypeArguments.ts}，第 108 行）。\\
+RV3 & 对含有字段 \code{get = (): T => this.value} 的类，\code{Getter<void>} 会被报告 & 仅通过类型标注读取字段；初始化表达式被跳过。 & 若没有类型标注的字段以箭头函数或函数表达式初始化，则将其作为方法读取（\file{getTypeParameterUses.ts}，第 184 至 206 行）。\\
+RV4 & \code{void} 是否被报告取决于成员的顺序 & 已访问集合保存的是类型。检查器在 \code{T | null} 出现的各处使用同一个对象，因此该类型在第二个位置被跳过。 & 已访问集合保存类型与位置的二元组（\file{getTypeParameterUses.ts}，第 340 至 370 行）。\\
+RV5 & \code{Maximum call stack size exceeded}；该文件得不到任何检查结果 & 递归类型在每一层产生新的类型对象，因此已访问集合中从不出现重复，而遍历又是递归的。 & 以队列代替递归，并对每个声明最多展开 50 个类型（\file{getTypeParameterUses.ts}，第 340 至 490 行）。\\
+\end{longtable}
+}
+
+有两点需要进一步说明。
+
+\paragraph{RV2 与 D2。} 本研究和评审者均发现了该缺陷（\autoref{sec:d2}）。
+作者的修正不同于本研究的原型。
+原型还更改了共享该查找功能的 \code{no-unnecessary-type-arguments}。
+作者的修正则通过显式的保护条件保留该处的原有行为，因为决定类型实参的可能是构造函数的实参，而不是默认值。
+在 \code{no-invalid-void-type} 中，两者对 97 个用例给出相同的结果。
+
+\paragraph{RV3 涵盖的是一种语法形式。} 在 \sha{bd0fe74d3} 处，只有\emph{本身就是}箭头函数或函数表达式的初始化表达式才计入。\sha{fc90becff} 取消了这一限制（\autoref{sec:field-types}）。
+
+\paragraph{RV5 的三种设计。}
+
+\sha{bd0fe74d3} 的设计是作者针对 RV5 的第三种设计。\autoref{tab:pr-designs} 在相同的程序上比较这三种设计。
+第一种依据评审者指出缺少深度上限的评论。
+它在每个程序上都能终止，但对嵌套仅三层的有限类型也会放弃，而且其结果依赖于顺序，这正是 RV4 所涉及的那类缺陷。
+改为统计类型数量而不是深度，可以消除这两个问题，但由于遍历仍是递归的，栈仍会溢出。
+队列消除了这一问题。
+
+\subsubsection{后续修订与研究变体}
+\label{sec:later-revisions}
+本报告评估五个更晚的变体。其中两个已公开，三个是本地实验。本报告在给出其结果之处均予以说明。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[\forkcommit{\shaHead}{fc90becff}（公开，未经评审）。] 2026-12-23 至 2026-12-25 期间该拉取请求的头部提交。
+它推断已初始化字段的类型（\autoref{sec:field-types}），除此之外与 \sha{bd0fe74d3} 的规则相同。
+该提交于 2026-12-23 推送；
+持续集成在其上通过（\autoref{sec:ci-newest}）。
+\item[共享上限（本地，未公开）。] 在 \sha{fc90becff} 之上的一个提交，即作者本地仓库中的 \sha{6a02639a7}，取代了每个声明 50 个类型的预算。
+它始终展开每个声明的第一个类型，在针对一个类型参数的搜索中，所有其余类型则共享 1,000 个的上限。
+\item[选择性上限（本地，未公开）。] 第二种设计 \sha{46521b69b} 允许每个声明展开 100 个类型。
+其余类型合计最多 1,000 个，并且仅当某个声明的类型的嵌套深度不超过该声明的第一个类型时才予以展开，因为无限展开的类型会产生嵌套越来越深的类型。
+达到上限时，搜索结束。
+两种限制均对类的每个推断成员分别计数。没有任何上限涵盖整个类，这一点对代价有影响（\autoref{sec:pr-tradeoff}）。
+\item[按成员上限（公开，未经评审）：所提交的候选版本。] 第三种设计 \forkcommit{\shaSubmitted}{cbd1deb0a} 保留 \sha{fc90becff} 每个声明 50 个类型的上限，但对每个推断成员分别计数。
+第二个上限涵盖整个类：对所有成员合计，搜索最多展开 5,000 个不同的类型。达到上限时，搜索结束，并接受 \code{void}。
+该提交于 2026-12-25 推送，是最后一次查看时该拉取请求的头部提交；
+持续集成在其上通过（\autoref{sec:ci-newest}）。
+各项实验使用的是最初的实验性提交 \sha{a30589dd9}。两个提交具有相同的父提交和相同的源代码树 \code{8bfe3db74}，因此所有文件完全相同；
+仅提交说明和日期不同（\file{evidence/implementation/submitted-candidate.json}）。
+因此，以构建版本 \code{fc90becff-member} 的名义为 \sha{a30589dd9} 记录的结果也适用于 \sha{cbd1deb0a}。
+\item[选择性按成员上限（本地，未公开）。] 即带有选择性上限之例外的按成员上限，\sha{3b4194e56}：嵌套深度不超过其声明的第一个类型的类型，在超出 50 个之后仍予以展开，直至合计 5,000 个。对于嵌套更深的类型，它们仍计入 50 个的上限。
+\end{description}
+按成员上限已提交到该拉取请求。另外三种上限是实验，作为供研究之用的备选方案予以保留。它们不属于该拉取请求，也未向其提出；该项目的持续集成没有在其上运行。
+其源代码也未随本报告公开，因此本报告描述这些上限并给出所记录的结果，但这些结果无法从本仓库复现（\autoref{sec:threats-reproducibility}）。
+\autoref{tab:status-kinds} 区分已公开的内容、仅作过尝试的内容和仅为设想的内容。
+
+\begin{table}[htbp]
+\centering\small
+\caption{本报告中各版本、变体和设想的状态。其中没有任何一项已被该项目接受或合并。}
+\label{tab:status-kinds}
+\begin{tabular}{@{}L{0.22}L{0.40}L{0.38}@{}}
+\toprule
+状态 & 对象 & 源代码所在\\
+\midrule
+已公开，经过评审 & \ms{v1.0.0} 至 \ms{v2.0.0} & \pr{13433}\\
+已公开，未经评审 & \sha{bd0fe74d3}、\sha{e7d9df92c}、\sha{fc90becff}、\sha{cbd1deb0a}（按成员上限） & \pr{13433}\\
+原型 & 对 D1 至 D3 的修正（\autoref{sec:false-negatives}） & 本仓库中的补丁；不在该拉取请求中\\
+参照构建版本 & 上限由 50 改为 5,000 的 \sha{fc90becff}（\autoref{sec:many-members}） & 本仓库中的补丁；并非提议\\
+未公开的变体 & 共享上限、选择性上限和选择性按成员上限 & 未公开；仅有结果\\
+被否决的设计 & 十种设计（\autoref{tab:rejected-designs}） & 未公开；仅有结果\\
+设想 & 按强连通分量搜索、类表达式以及\autoref{sec:future}的其他条目 & 无：未实现，也未测量\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{工程考虑}
+
+\label{sec:performance}
+
+代码检查规则在每次检查时作用于每个文件，在编辑器中往往每次按键都会运行。除\autoref{sec:caches}所述的缓存外，该实现还有四个方面影响其代价。 
+
+\paragraph{延迟推断。}
+
+\phantomsection
+
+\label{sec:deferred}
+\ms{v1.1.0} 一遇到未写出返回类型的签名，就遍历推断的返回类型。
+若写出的类型已表明该类型参数有意义，则这一推断是多余的。\ms{v1.3.0} 将此类签名排入队列，仅当所有声明中写出的类型均不足以得出结论时，才推断其返回类型。\code{trailing-with-bodies} 包含 300 个有函数体且返回类型为推断所得的泛型函数，其类型参数是最后一个必需参数的类型，并以 \code{void} 调用；
+在该场景中，\ms{v1.3.0} 的冷检查耗时为 92.8~ms，而 \ms{v1.2.0} 为 438.5~ms（不启用该规则时为 56.0~ms），检查期间的内存分配量由 57.0~MB 降至 22.8~MB。
+
+D3 的原型修正（\autoref{sec:d3}）抵消了这一收益的一部分。
+它不再把函数自身类型参数的参数用途视为在该函数的直接调用处有意义，因此对这些调用而言，写出的类型不足以得出结论，函数体会再次被推断：\code{v2.0.0-allfixes} 在 \code{trailing-with-bodies} 上耗时 449.2~ms，分配 57.4~MB，保留 3.1~MB，而 \ms{v2.0.0} 分别为 95.7~ms、22.8~MB 和 1.0~MB。
+任何改变这一判定的 D3 修正都应考虑这种延迟，例如分别记录参数用途和推断结果。
+
+\paragraph{惰性查找。}
+
+有两项措施避免了对检查器的调用。
+仅当声明内部的类型实参包含所分析的类型参数时，才查找该类型实参的接收类型参数（\code{visitTypeArguments}）。
+此外，搜索在第一个接受节点处停止，因此具有有意义用途的类型参数无需查找它被传递给什么。
+这两项措施均未单独测量。
+
+\paragraph{对共享枢纽的重复探索。}
+
+\phantomsection
+
+\label{sec:hub}
+搜索仅沿通向接受节点的路径缓存肯定答案（\autoref{sec:search}）。
+成功的搜索已到达但并不需要的节点不会被缓存，下一次搜索可能再次到达它们。\file{experiments/benchmarks/scaling.mts} 的枢纽图族展示了这一点：$n$ 个别名 $S_i$ 各自把其类型参数传递给一个带有 $n$ 个死端的共享枢纽 $H$，以及一条通向返回类型的、私有的两步路径。
+从每个 $S_i$ 出发的广度优先搜索都会先访问这些死端，再访问私有路径。 
+
+\autoref{sec:exp-f}给出测量结果。若搜索为其已得出结论的每个节点缓存答案，或采用\autoref{sec:complexity}中按连通分量进行的搜索，则冷检查也将是线性的。
+
+\paragraph{随程序释放。}
+\phantomsection
+
+\label{sec:gc}
+以程序为键的缓存不得使该程序一直存活。\code{WeakMap} 对键持弱引用，但对值并非如此：若某个值引用了其键，则该条目将永远不会被释放。
+缓存中保存着属于程序检查器的 \code{ts.Symbol}，因此有必要检验其中没有任何内容以会产生影响的方式强引用该程序。\file{experiments/scripts/memory-release.mts} 为每个构建版本依次创建十个程序，用每个程序检查一个场景，丢弃所有程序，并通过 \code{FinalizationRegistry} 记录哪些程序已被回收；
+它还在完整垃圾回收之后测量堆的大小。ESLint 会保留对最后检查的文件的引用，因此该脚本在最终计数之前再检查一个不使用程序的文件（“冲刷”）。\autoref{sec:gc-results}给出结果。

@@ -1,0 +1,175 @@
+\section{背景}
+\label{sec:background}
+
+本节介绍该分析所依赖的 TypeScript 特性、现有规则以及针对该规则报告的问题。
+所有日期均取自保存在 \file{evidence/github/raw} 中的 GitHub API 响应（查看时间 2026-12-20T09:21:13Z）或仓库的提交历史（\file{evidence/baseline/rule-history.txt}）；\autoref{tab:timeline} 按时间顺序列出各事件。
+
+\subsection{TypeScript 的类型系统}
+\label{sec:ts-types}
+TypeScript 使用结构化类型系统检查 JavaScript 程序：一个值能否用于某个位置，取决于其类型的成员与签名，而不取决于类型的名称。
+表达式的类型可以显式写出，也可以由编译器推断；
+未写出返回类型的函数，其返回类型由编译器根据函数体推断。
+这两个性质在此都很重要。
+类型实参的含义隐藏在接收它的声明中，而该声明可能把起决定作用的类型留给推断。
+
+\paragraph{条件类型。} TypeScript~2.8（2018-03-27 发布）增加了条件类型 \cite{ts28}。
+此后，类型参数可能只在一个分支上到达返回类型，例如 \code{T extends string ? T : () => T}。\issue{8113} 引用了这一变化，认为在编写该规则时，“围绕 \code{void} 类型的实践”更为简单。
+
+\subsection{void 类型}
+\label{sec:void-types}
+
+\paragraph{\code{void}.} TypeScript 手册把 \code{void} 描述为不返回值的函数的返回类型，并指出返回类型为 \code{void} 的上下文函数类型并不强制函数不返回任何值：\code{() => void} 接受 \code{() => 42}，返回结果会被忽略 \cite{tsHandbookFunctions}。TypeScript 常见问题解答给出了原因：回调函数的可替换性 \cite{tsFaq}。
+两份资料都没有把 \code{void} 视为应当存储的值的类型，这也正是该规则所持的立场。
+
+\paragraph{可省略的末尾 \code{void} 实参。} TypeScript 议题 \tsissue{4260}（2015 年）请求允许调用方省略类型为 \code{void} 的末尾参数。Jack Williams 在 \tspr{27522} 中实现了这一点，该拉取请求于 2018-10-19 合并，并于 2018-11-29 随 TypeScript~3.2 首次发布。
+其合并提交是 \code{v3.2.1} 标签的祖先，而不是 \code{v3.1.6} 的祖先（\file{evidence/github/raw/typescript/compare-*.json}）。
+这一特性使 \code{void} 在\emph{参数}位置上有意义。
+对于 \code{declare const resolve: (value: void) => void}，调用 \code{resolve()} 可以通过编译，而换成 \code{undefined} 则不能。
+该规则的设计没有考虑这一点。
+
+\subsection{泛型类型参数}
+\label{sec:generic-params}
+泛型声明引入\emph{类型参数}；
+对该声明的使用则提供\emph{类型实参}，或将其留给类型推断或类型参数的默认值。typescript-eslint 已通过 \issue{146} 和 \pr{5384} 确定了这一术语用法。
+在 \code{type Container<T> = \{ value: T \}} 中，\code{T} 是类型参数；
+在 \code{Container<void>} 中，\code{void} 是类型实参。
+
+\paragraph{泛型调用处不发生省略。} 对末尾 \code{void} 实参的省略，是在用显式类型实参实例化泛型签名\emph{之前}判定的。\tsissue{29131}（2018-12-23 创建，仍处于开放状态）报告说，对于 \code{declare function f<T>(x: T): void}，\code{f<void>()} 是一个错误。Jack Williams 在该议题中解释，对可省略 \code{void} 参数的检查先于泛型实例化执行。\tsissue{39600} 和 \tsissue{43820} 后来因属于相同行为而被关闭。
+一位 TypeScript 维护者在 \tsissue{39600} 的关闭评论（2026-09-05）中指出，该示例在当前的 TypeScript 中仍然报告 TS2554。
+这一区别是缺陷 D3 的根源（\autoref{sec:d3}）。
+
+\subsection{类型感知代码检查}
+\label{sec:type-aware-linting}
+typescript-eslint 的代码检查规则访问 \code{typescript-estree} 由 TypeScript 自身语法树生成的 ESTree 语法树。
+规则也可以使用类型信息：此时解析器会创建一个 \code{ts.Program}，规则把语法节点映射到 TypeScript 节点，并查询类型检查器。
+类型信息需要进行配置，并会增加代码检查的开销，因为检查器按需解析声明并推断类型。
+共享配置体现了这一点：\code{strict} 包含无需类型信息即可工作的规则，\code{strict-type-checked} 则增加需要类型信息的规则。
+规则也可以仅在类型信息可用时使用它，本报告评估的正是这种设计（\autoref{sec:arch-rule}）。
+
+\subsection{现有规则的行为}
+
+\label{sec:baseline}
+
+基线是上游提交 \cBaseline{}。
+该规则只有一个文件 \file{packages/eslint-plugin/src/rules/no-invalid-void-type.ts}（286 行），不请求类型信息。
+其 \code{meta.docs.recommended} 为 \code{'strict'}，因此它属于 \code{strict} 和 \code{strict-type-checked} 配置。
+
+\subsubsection{规则的演变}
+\label{sec:history-rule}
+G-Rath 在 \pr{1847} 中创建了该规则，并于 2020-04-26 合并。G-Rath 在 \issue{8113} 的一条评论中称其主要是 TSLint 规则 \code{invalid-void} \cite{tslintInvalidVoid} 的移植。
+该 TSLint 规则禁止在“泛型或返回类型之外”使用 \code{void}；
+其选项 \code{allow-generics} 接受一个布尔值或一个类型名称列表。typescript-eslint 的规则保留了这一设计，即 \code{allowInGenericTypeArguments}。
+上游后来的更改放宽了语法上接受的范围：
+\begin{itemize}
+\item \code{void} 与 \code{never} 或 \code{Foo<void>} 组成的联合类型，以及 \code{allowInGenericTypeArguments} 的列表形式（\#1960，2020-05-17）；
+\item \code{this: void}，由 \code{allowAsThisParameter} 选项控制（\#2481，2020-09-28）；
+\item 将 \code{void} 用作类型参数默认值（\#5671，2022-10-02）；
+\item 返回含 \code{void} 的联合类型的重载实现（\#10422，2025-02-24；\issue{5752} 于同日以“已完成”关闭）；
+\item \code{accessor} 属性（\#10864，2025-03-02）。
+\end{itemize}
+基线之前的最后一次更改是 \#13340（2026-12-13），它为规则监听器自动标注类型。该拉取请求以 \cBaseline{}（2026-12-17）为起点。
+
+\subsubsection{判定过程}
+\label{sec:baseline-procedure}
+该规则只注册一个监听器，用于处理 \code{typescript-estree} 生成的 ESTree AST 中的 \code{TSVoidKeyword} 节点。
+它仅根据该节点的父节点和祖父节点，按\autoref{fig:baseline} 所示的测试依次判定：
+\begin{enumerate}
+\item 在类型引用 \code{Foo<void>} 中，依据选项 \code{allowInGenericTypeArguments} 检查类型实参。
+取值为 \code{true}（默认值）时接受；
+取值为名称列表时，若 \code{Foo} 的源文本在列表中则接受；
+取值为 \code{false} 时报告。
+\item 除非该选项为 \code{false}，否则接受类型参数默认值 \code{<T = void>}；同一类型参数的 \code{void} 约束则会被报告。
+\item 若联合类型的成员全部为 \code{void}、\code{never} 或 \code{Foo<\dots, void, \dots>}，则接受。
+\item 接受重载实现的返回类型中的联合类型。
+\item 启用 \code{allowAsThisParameter} 时接受 \code{this: void}。
+\item 否则，若 \code{void} 的父节点是类型标注（或在该选项为 \code{true} 时是类型实参列表），且其祖父节点不属于以下任何一种，则接受：属性签名、调用表达式、类属性、访问器属性或标识符。最后一种使变量标注和参数标注无效。
+\item 其余情况一律报告。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{\figdir/fig01-baseline-architecture.pdf}
+\caption{基线的判定过程（\cBaseline{}）。对每个 \code{void} 关键字，依据其父节点和祖父节点按顺序进行各项测试，不使用类型信息。}
+\label{fig:baseline}
+\end{figure}
+
+因此，该规则把类型引用、\code{new} 以及继承子句的类型实参视为有效。
+测试~6 把 \code{CallExpression} 列为无效的祖父节点，因此调用的类型实参会被报告。G-Rath 最初的测试（\pr{1847}）包含这种情形。
+在 \issue{7227} 中，bradzacher 称其“符合预期”，并回顾了原因：否则，对于 \code{declare function foo<T>(arg: T): string}，\code{foo<void>(undefined)} 将被放行。
+
+\subsubsection{语法判定的局限}
+\label{sec:baseline-limits}
+语法只显示 \code{void} 写在何处，而不显示它被传递给什么。
+这会在两个方向上导致错误，二者均在正确性用例集中观察到（\autoref{sec:suite-results}，\file{results/summaries/correctness.md}）：
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[漏报。] 无论类型如何使用其类型参数，\code{Container<void>}、\code{Record<string, void>} 和 \code{Box<void>} 都会被接受。
+在默认选项下，参考语义要求报告的 40 个用例中，基线漏掉了 27 个（召回率 0.325）。
+其中包括全部十个数据位置用例（类别~B）、类型参数默认值 \code{interface Box<T = void> \{ value: T \}}，以及类与继承形式的用例。
+\item[误报。] 无论签名如何，调用都会被拒绝：对应 \code{declare function mx<T>(): T} 的 \code{mx<void>()}（\issue{7227}）、\code{Promise.withResolvers<void>()}（\#9421）和 \code{logAndReturn<void>(x)}。\code{void[]} 和 \code{[void, void]} 同样被拒绝，包括位于 \code{Promise<void[]>} 内部的情形。
+在 R 已判定的用例上，基线作出 24 个报告，其中 11 个为误报（精确率 0.542）。
+\item[不区分目标的选项。] \code{allowInGenericTypeArguments} 的列表形式比较的是源文本。对它而言，\code{Promise} 与 \code{Promise} 的导入别名是不同的名称。即使被调用者的名称在列表中，调用仍会被报告。
+\end{description}
+\issue{8113} 的提议针对的正是这些问题。它把语法测试~1 和测试~6 中的调用情形，替换为对接收该实参的类型参数的判断。针对类型实参以外位置的测试~3 至~7 保持不变。
+
+\subsection{已报告的问题与提议}
+\label{sec:proposal}
+
+\subsubsection{早期贡献者报告的问题}
+\label{sec:history-issues}
+\autoref{tab:issues} 列出 \issue{8113} 及其时间线所引用的议题。
+其中大多数报告的是对正确类型实参的\emph{误报}：调用（\issue{6547}、\issue{7227}、\issue{11997}）、\code{Promise.withResolvers<void>()}（\#9421、\#10418）、\code{Promise} 内由 \code{void} 构成的数组与联合类型（\issue{4998}、\#9463），以及条件返回类型（\#5192）。
+维护者将它们作为重复议题关闭并归入 \issue{8113}，或以“不予计划”关闭。
+在 \issue{7227} 中，bradzacher 解释了为什么不能简单地允许 \code{f<void>(\dots)}：对于 \code{declare function foo<T>(arg: T): string}，\code{foo<void>(undefined)} 把 \code{void} 用作实参值，而“唯一能‘正确’检测的办法是借助类型信息，即便如此情况也可能变得可疑”。
+该评论指出了本报告所处理的问题。
+
+\begin{table}[htbp]
+\centering\small
+\caption{\issue{8113} 所引用的、关于 \code{void} 类型实参的议题（2026-12-20 时的状态）。}
+\label{tab:issues}
+\begin{tabular}{@{}L{0.09}L{0.12}L{0.53}L{0.26}@{}}
+\toprule
+议题 & 创建日期 & 内容 & 结果\\
+\midrule
+\issue{3612} & 2021-07-06 & 是否应允许在调用的类型实参中使用 \code{void}？ & 已关闭，重复，2024-06-01\\
+\issue{4998} & 2022-05-17 & 选项不支持数组或联合类型 & 已关闭，重复，2024-06-01\\
+\#5192 & 2022-06-14 & 条件返回类型的误报 & 已关闭，重复，2024-06-01\\
+\issue{5752} & 2022-10-06 & 重载实现的联合类型中的 \code{void} & 由 \#10422 修复，2025-02-24\\
+\issue{6547} & 2023-02-28 & \code{x.open<void>(\dots)}；最小示例 \code{foo<void>()} & 已关闭，不予计划，2023-12-22\\
+\issue{7227} & 2023-07-14 & 对 \code{mx<void>()} 的误报 & 已关闭，不予计划，2023-12-22\\
+\#8755 & 2024-03-23 & 允许在返回类型的实例化中使用 \code{void} & 已关闭，重复，2024-06-01\\
+\#9421 & 2024-06-24 & \code{Promise.withResolvers<void>()} & 已关闭，重复，2024-06-24\\
+\#9463 & 2024-07-01 & \code{Promise<void[]>} & 已关闭，重复，2024-07-01\\
+\#10418 & 2024-11-29 & \code{Promise.withResolvers<void>()} & 已关闭，重复，2024-12-02\\
+\issue{11997} & 2026-01-23 & 调用的类型实参中的 \code{void} & 已关闭，重复，2026-01-24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{议题 \#8113}
+\label{sec:history-8113}
+JoshuaKGoldberg 于 2023-12-22 创建 \issue{8113}，并于 2024-03-18 将其标记为 \emph{accepting prs}。它为某个主版本提出：
+\begin{enumerate}[label=O\arabic*., leftmargin=2.8em]
+\item 改用类型信息，以判定“类型实参是否被传递给最终用于返回类型的参数”；
+\item 移除 \code{allowInGenericTypeArguments}；
+\item 代之以 \code{allow} 选项，其格式采用 \discussion{6017} 中的格式，最初在 \pr{4436} 中实现。
+\end{enumerate}
+标题还要求“更正文档与选项”（O4）。讨论中又提出四项要求，本报告将其视为目标：
+\begin{itemize}
+\item 在启用 \code{allowAsThisParameter} 时，用作 \code{this} 参数类型的类型实参（auvred；O5）；
+\item 返回类型\emph{内部}任意位置的 \code{void}，例如 \code{Promise<void>} 或条件类型的某个分支，而 \code{void | string} 仍然无效（Josh-Cena；O6）；
+\item \code{Promise<[void, void]>} 和 \code{Promise<void[]>}（olucafont6；O7）；
+\item 到达可省略 \code{void} 参数的类型实参，例如 TanStack Query 的 \code{TVariables = void}（long-lazuli；O8）。
+\end{itemize}
+2026-12-18，作者发表评论称已有一个实现，并询问更希望采用草稿拉取请求还是先进行设计讨论。
+该评论称“全部 228 个相关测试”在 classic、tsgo 和 tsrs 三种后端上均通过。
+这一数量是指发表评论时该规则的测试数量。
+最终里程碑版本的测试集包括 \code{no-invalid-void-type} 的 311 个测试和 \code{no-unnecessary-type-arguments} 的 73 个测试（\autoref{sec:ci-tests}）。
+随后，作者于 2026-12-20 提交了拉取请求 \pr{13433}，其间没有维护者回复。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig07-milestone-timeline.pdf}
+\caption{时间线。(a) TypeScript 的发布与议题、规则的更改、\autoref{tab:issues} 中的议题以及 \pr{13433} 的相关事件，取自保存的 API 响应；(b) 派生仓库在 2026-12-19 的五个里程碑提交，以及相对于基线增加和删除的行数（\file{evidence/implementation/milestones.json}）。
+后续提交见\autoref{tab:pr-commits}。}
+\label{fig:timeline}
+\end{figure}

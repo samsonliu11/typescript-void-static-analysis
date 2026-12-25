@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copies the source excerpts of Appendix D from fixed commits.
+"""Copies the source excerpts of Appendix A from fixed commits.
 
 Each excerpt is a line range of a file of the typescript-eslint repository,
 read with `git show` at a commit, so nothing in the checkout is modified. The
@@ -16,6 +16,7 @@ repo = os.environ['TSESLINT_REPO']
 out = pathlib.Path(__file__).resolve().parents[1] / 'report/latex/generated'
 FINAL = '7e62194e0f5b3c62c510092b26286acbb96424b5'
 POST = 'bd0fe74d384b0e442db65960668aa57712aaf880'
+HEAD = 'fc90becff6d0d74a35eb6a1ce9f823561f8bf7d8'
 UTILS = 'packages/eslint-plugin/src/rules/no-invalid-void-type-utils/'
 EXCERPTS = [
     # name, file, first line, last line, start of the first and last line, commit
@@ -26,6 +27,7 @@ EXCERPTS = [
     ('optional-parameter', UTILS + 'getTypeParameterUses.ts', 492, 521, '/**', '}'),
     ('queue', UTILS + 'getTypeParameterUses.ts', 335, 371, '  /**', '  }', POST),
     ('budget', UTILS + 'getTypeParameterUses.ts', 449, 466, '    // Instantiating', '    types.add(type);', POST),
+    ('fields', UTILS + 'getTypeParameterUses.ts', 208, 222, '      // A field', '      return false;', HEAD),
 ]
 for name, file, first, last, start, end, *commit in EXCERPTS:
     text = subprocess.run(['git', '-C', repo, 'show', f'{(commit or [FINAL])[0]}:{file}'], check=True, capture_output=True, text=True).stdout

@@ -1,0 +1,283 @@
+\section{實作與修訂歷史}
+\label{app:git}
+
+\subsection{提交}
+
+\autoref{tab:commits} 列出本報告所引用的提交。
+五個里程碑提交使用作者的 GitHub 身分，並在基線之上構成線性歷史（\file{evidence/implementation/milestones.json}）。
+審查之後的提交是其延續；\autoref{tab:pr-commits} 列出這些提交，\file{evidence/implementation/post-review-commits.json} 給出七項修正的詳細資訊。
+該規則截至基線的上游歷史見 \file{evidence/baseline/rule-history.txt}。
+
+{\small
+\begin{longtable}{@{}L{0.17}L{0.27}L{0.56}@{}}
+\caption{提交。里程碑版本的日期為 UTC$-$6。}
+\label{tab:commits}\\
+\toprule
+提交 & 名稱、日期 & 主題\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:commits}，續}}\\
+\toprule
+提交 & 名稱、日期 & 主題\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\commitlink{\shaBaseline}{05c212380} & 基線（上游），2026-12-17 & fix(typescript-estree): wrap JSDoc nodes on native backends (\#13383)\\
+\commitlink{\shaPRBase}{923f34778} & \pr{13433} 在 GitHub 上的基底提交 & 該拉取請求建立時的上游 \code{main}\\
+\forkcommit{\shaVA}{6833de1ca} & \ms{v1.0.0}, 2026-12-19 11:25 & feat(eslint-plugin): [no-invalid-void-type] check type arguments with type information\\
+\forkcommit{\shaVB}{182411da3} & \ms{v1.1.0}, 2026-12-19 11:50 & feat(eslint-plugin): [no-invalid-void-type] resolve inferred, conditional and JSDoc types\\
+\forkcommit{\shaVC}{68d76d56d} & \ms{v1.2.0}, 2026-12-19 12:30 & feat(eslint-plugin): [no-invalid-void-type] allow trailing parameters and propagate allow\\
+\forkcommit{\shaVD}{686695f3f} & \ms{v1.3.0}, 2026-12-19 13:48 & perf(eslint-plugin): [no-invalid-void-type] share analysis across a program's files\\
+\forkcommit{\shaVE}{7e62194e0} & \ms{v2.0.0}, 2026-12-19 13:58 & feat(eslint-plugin): [no-invalid-void-type] use type information when available\\
+\forkcommit{\shaPost}{bd0fe74d3} & 最後一項修正，2026-12-22 22:48 & fix(eslint-plugin): [no-invalid-void-type] search inferred types with a queue\\
+\forkcommit{\shaMerge}{9fc768dfe} & 合併 \code{main}，2026-12-23 00:03 & Merge branch 'main' into feat/advanced-void-analysis\\
+\forkcommit{\shaNewest}{e7d9df92c} & 文件，2026-12-23 01:12 & docs(eslint-plugin): [no-invalid-void-type] fix examples that don't compile\\
+\forkcommit{\shaHead}{fc90becff} & 已初始化欄位的型別，2026-12-23 02:38 & fix(eslint-plugin): [no-invalid-void-type] infer the types of initialized fields\\
+\forkcommit{\shaSubmitted}{cbd1deb0a} & 所提交的候選版本（依成員上限），最後一次檢視時的頭部提交，2026-12-25 02:00 & fix(eslint-plugin): [no-invalid-void-type] limit expanded types per member\\
+\sha{6a02639a7} & 共用上限，本地，未公開，2026-12-23 02:51 & fix(eslint-plugin): [no-invalid-void-type] share one limit between expanded types\\
+\sha{46521b69b} & 選擇性上限，本地，未公開，2026-12-23 04:17 & fix(eslint-plugin): [no-invalid-void-type] expand types selectively\\
+\sha{a30589dd9} & 依成員上限，最初的實驗性提交，本地，原始碼樹與 \sha{cbd1deb0a} 相同，2026-12-23 23:07 & fix(eslint-plugin): [no-invalid-void-type] limit expanded types per member\\
+\sha{3b4194e56} & 選擇性依成員上限，本地，未公開，2026-12-23 23:07 & fix(eslint-plugin): [no-invalid-void-type] limit deeply nested types per member\\
+\commitlink{\shaPostMain}{6a7b0eaaa} & 持續整合與 \sha{bd0fe74d3} 合併的 \code{main} & 上游提交；依據執行 51253326205 的日誌\\
+\end{longtable}
+}
+
+\subsection{時間線}
+\label{sec:timeline}
+\autoref{tab:timeline} 列出本報告所引用的事件。
+
+{\small
+\begin{longtable}{@{}L{0.13}L{0.62}L{0.25}@{}}
+\caption{經核實的時間線。日期為所引用記錄的 UTC 日期。}
+\label{tab:timeline}\\
+\toprule
+日期 & 事件 & 來源\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\emph{\autoref{tab:timeline}，續}}\\
+\toprule
+日期 & 事件 & 來源\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+2015-08-10 & \tsissue{4260} 請求忽略末尾的 \code{void} 參數 & TS 議題 4260\\
+2018-03-27 & TypeScript 2.8 發布（條件型別） & 發布版本 v2.8.1\\
+2018-10-19 & \tspr{27522} 合併：可以省略末尾的 \code{void} 引數 & TS 拉取請求 27522\\
+2018-11-29 & TypeScript 3.2 發布，為首個包含 \tspr{27522} 的發布版本 & 發布版本 v3.2.1，比較\\
+2018-12-23 & \tsissue{29131} 建立：在泛型呼叫處不適用（處於開啟狀態） & TS 議題 29131\\
+2019-01-26 & \issue{146}：AST 中的「type parameters」與「type arguments」 & 議題 146\\
+2020-04-26 & \pr{1847} 合併：建立該規則 & 拉取請求 1847\\
+2020-05-17 & \#1960：含 \code{void} 的聯集型別；\code{allowInGenericTypeArguments} 的型別名稱列表 & 規則歷史\\
+2020-09-28 & \#2481: \code{allowAsThisParameter} & 規則歷史\\
+2021-07-06 & \issue{3612} 建立 & 議題 3612\\
+2022-01-12 & \pr{4436} 建立（型別允許列表；2023-03-20 合併） & 拉取請求 4436\\
+2022-06-28 & \discussion{6017}：關於通用的型別或值選項格式的徵求意見稿（RFC） & 討論 6017\\
+2022-10-02 & \#5671：\code{void} 作為型別參數預設值 & 規則歷史\\
+2023-02-23 & \pr{5384} 合併：\code{typeParameters} 重新命名為 \code{typeArguments} & 拉取請求 5384\\
+2023-02-28 & \issue{6547} 建立 & 議題 6547\\
+2023-07-14 & \issue{7227} 建立 & 議題 7227\\
+2023-12-22 & \issue{8113} 建立；\issue{6547} 和 \issue{7227} 關閉並由其取代 & 議題 8113、6547、7227\\
+2024-03-18 & \issue{8113} 被加上標籤 \emph{accepting prs} & 議題 8113 的時間線\\
+2024-06-01 & Josh-Cena：\code{void} 可以是回傳型別的一部分 & 議題 8113 的評論\\
+2025-02-24 & \#10422：多載的實作 & 規則歷史\\
+2026-07-13 & long-lazuli：可省略的 \code{void} 參數（TanStack Query） & 議題 8113 的評論\\
+2026-11-21 & \pr{13228} 建立（處於開啟狀態） & 拉取請求 13228\\
+2026-12-17 & 基線提交 \cBaseline{} & 儲存庫\\
+2026-12-18 & 作者在 \issue{8113} 上的評論 & 議題 8113 的評論\\
+2026-12-19 & 里程碑版本 \ms{v1.0.0}--\ms{v2.0.0} 提交到衍生儲存庫 & milestones.json\\
+2026-12-20 & \pr{13433} 建立；全部 37 項檢查通過 & 拉取請求 13433，檢查執行\\
+2026-12-20 & hoanle0126 對 \pr{13433} 的審查：四條評論，報告五個缺陷 & 審查快照\\
+2026-12-21 & StyleShit 為 \pr{13433} 加上標籤 \emph{DO NOT MERGE} 和 \emph{breaking change}；破壞性變更檢查失敗 & 狀態複查，檢查執行\\
+2026-12-23 & \pr{13433} 仍處於開啟狀態，未合併，頭部為受審查的提交（02:10~UTC） & 狀態複查\\
+2026-12-23 & 推送七個修正提交（05:08~UTC）；34 項檢查中有 33 項通過 & 提交，檢查執行\\
+2026-12-23 & 合併 \code{main} 並更正文件（\sha{e7d9df92c}）；37 項檢查中有 37 項通過 & 提交，檢查執行\\
+2026-12-23 & 推送 \sha{fc90becff}；34 項檢查中有 34 項通過 & 提交，檢查執行\\
+2026-12-23 & \pr{13433} 處於開啟狀態，未合併（10:12~UTC） & 已保存的回應\\
+2026-12-24 & 作者答覆並解決四個審查討論串（04:57~UTC）；\pr{13433} 處於開啟狀態，未合併（06:04~UTC） & 已保存的回應\\
+2026-12-25 & 推送 \sha{cbd1deb0a}（08:50~UTC）；34 項檢查中有 34 項通過；\pr{13433} 處於開啟狀態，未合併（08:54~UTC） & 提交，檢查執行\\
+\end{longtable}
+}
+
+\subsection{獨立發現}
+\label{sec:overlap}
+
+在五個發現中，有一個與本研究重疊：RV2 即 D2。
+本研究對 D1、D2 和 D3 的說明及其原型修補檔於 2026-12-20 的 09:34 至 10:36~UTC 在作者的機器上建立，早於 13:09~UTC 提交的審查；09:21:13~UTC 保存的 GitHub 資料中沒有任何審查。
+這些建立時間是本地檔案系統的時間，他人無法核實，而且 D1 至 D3 的任何內容當時均未公開。
+因此，建構函式缺陷的公開報告應歸於審查者。
+該審查沒有提及 D1 或 D3。RV1、RV3、RV4 和 RV5 僅由審查者發現；
+本研究此前沒有發現它們，其正確性案例集也沒有針對它們的案例，這是該案例集的一處空白。RV1 涉及 \code{no-unnecessary-type-arguments}，該拉取請求把這條規則的型別引數查找功能擴充到 \code{typeof} 和 \code{import()} 型別。
+
+\subsection{拉取請求的檢查}
+\label{sec:ci}
+
+本小節記錄 typescript-eslint 的持續整合對 \pr{13433} 所報告的內容。\autoref{sec:ci-tests}評估作業日誌中的測試。
+關於受審查頭部提交 \sha{7e62194e0} 的資料來自 2026-12-20 09:21:13~UTC 保存的 API 回應和作業日誌（\file{evidence/github/raw}，由 \file{experiments/scripts/summarize-ci.py} 彙總於 \file{results/summaries/ci.md}）。
+更晚的資料來自 2026-12-23 的 05:18:53、07:33:04 和 10:12:38~UTC 保存的回應（\file{evidence/github/raw/post-review-2026-12-23}，以及同目錄下的 \file{new-head-2026-12-23} 和 \file{head-fc90becff-2026-12-23}）、2026-12-24 06:04:11~UTC 保存的回應（\file{status-2026-12-24}），以及 2026-12-25 08:54:56~UTC 保存的回應（\file{head-cbd1deb0a-2026-12-25}）。
+所有這些資料均彙總於 \file{results/summaries/post-review-ci.md}。
+
+\paragraph{受審查時的拉取請求。}
+
+2026-12-20，該拉取請求有 5 個提交，變更 19 個檔案，增加 4,768 行，刪除 770 行。
+其頭部提交為 \sha{7e62194e0}（\ms{v2.0.0}），在 GitHub 上的基底提交為 \sha{923f34778}。
+該頭部提交上的全部 37 次檢查執行均以 \emph{success} 結束：35 次來自 GitHub Actions，兩次來自 Codecov（修補檔和專案），其中包括含 29 個作業的 CI 工作流程執行 \href{\repoURL/actions/runs/50605453973}{50605453973}。
+保存了 29 個作業中 20 個的日誌（\file{evidence/github/raw/ci-logs/job-ids.txt}）。
+
+概括而言，2026-12-20 該拉取請求有 5 個提交、19 個檔案，增加 4,768 行，刪除 770 行，37 項檢查成功，所有修改且可涵蓋的行均被涵蓋，整體涵蓋率為 91.06\,\%；最後一個數值是專案涵蓋率，而不是修補涵蓋率。
+
+\paragraph{檢查隨時間的變化。}
+
+\phantomsection
+
+\label{sec:ci-timeline}
+檢查列表屬於某個提交，但在持續整合結束之後仍可能變化。\autoref{tab:ci-timeline} 給出所觀察到的內容。本報告 1.0.0 版只給出了第一次觀察。
+
+\begin{table}[htbp]
+\centering\small
+\caption{每次觀察時 \pr{13433} 的檢查執行。}
+\label{tab:ci-timeline}
+\begin{tabular}{@{}L{0.24}L{0.16}R{0.11}L{0.49}@{}}
+\toprule
+觀察時間（UTC） & 頭部提交 & 檢查執行 & 結論\\
+\midrule
+2026-12-20 09:21:13 & \sha{7e62194e0} & 37 & 37 成功\\
+2026-12-23 05:18:53 & \sha{7e62194e0} & 44 & 41 成功，2 失敗，1 跳過\\
+2026-12-23 05:18:53 & \sha{bd0fe74d3} & 34 & 33 成功，1 失敗\\
+2026-12-23 07:33:04 & \sha{e7d9df92c} & 37 & 37 成功\\
+2026-12-23 10:12:38 & \sha{fc90becff} & 34 & 34 成功\\
+2026-12-24 06:04:11 & \sha{fc90becff} & 42 & 38 成功，4 跳過\\
+2026-12-25 08:54:56 & \sha{cbd1deb0a} & 34 & 34 成功\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[2026-12-20.] 原始修訂的全部 37 項檢查均已通過。
+其中一項是 \emph{Validate Breaking Change PR}；
+當時該拉取請求沒有 \emph{breaking change} 標籤。13:09~UTC 的審查觸發了另外五次不測試程式碼的執行：四次為 OctoGuide，均成功；
+一次被跳過。
+\item[2026-12-21.] 12:20:45~UTC，該專案的一名成員加上了標籤 \emph{DO NOT MERGE} 和 \emph{breaking change}（\autoref{sec:status}）。
+十秒和十一秒之後，破壞性變更檢查又執行了兩次，兩次均失敗：「Breaking change PR body should start with "BREAKING CHANGE:"」。
+程式碼沒有任何變更，也沒有測試失敗。
+這一失敗要求帶有該標籤的拉取請求採用特定形式的描述。Codecov 也於 12:21~UTC 再次報告，數值相同，並取代了其先前的兩次執行。
+由此得到第二次觀察中的 44 次執行：$37-2+5+2+2$。
+\item[2026-12-23.] 05:08~UTC 對 \sha{bd0fe74d3} 的推送觸發了一組新的檢查。
+同一檢查因同樣的原因再次失敗，其他檢查全部通過。
+隨後，作者變更了描述，使其以「BREAKING CHANGE:」開頭，並又推送了兩個提交。
+新的頭部提交 \sha{e7d9df92c} 的全部 37 項檢查均通過，此後 \sha{fc90becff} 的全部 34 項檢查也通過（\autoref{sec:ci-newest}）。
+\item[2026-12-25.] 08:50~UTC 對 \sha{cbd1deb0a} 的推送觸發了一組新的檢查。全部 34 項均通過（\autoref{sec:ci-newest}）。
+\end{description}
+
+\paragraph{修正後的修訂。}
+
+\phantomsection
+
+\label{sec:ci-updated}
+在 \sha{bd0fe74d3} 處，該拉取請求有 12 個提交，變更 19 個檔案，增加 5,613 行，刪除 770 行。CI 工作流程的 \href{\repoURL/actions/runs/51253326205}{執行 51253326205} 於 05:12:14~UTC 在首次嘗試時完成，其全部 29 個作業均成功。
+其他五項檢查為 zizmor、OctoGuide 和 Codecov 的兩項檢查（均通過），以及 \emph{Validate Breaking Change PR}（失敗）。
+因此為 34 項中的 33 項通過。
+
+持續整合測試的是 \sha{bd0fe74d3} 與當時的 \code{main}（\sha{6a7b0eaaa}）合併後的結果，而不是該提交本身。\autoref{tab:ci-updated} 給出兩條規則的測試。 
+
+\paragraph{最新的修訂。}
+
+\phantomsection
+
+\label{sec:ci-newest}
+\sha{bd0fe74d3} 之後有四個提交。\sha{9fc768dfe} 合併 \code{main}（\sha{6a7b0eaaa}）；\sha{e7d9df92c} 更正該規則文件中三個不能通過編譯的範例，其中一個是由 D3 引起的（\autoref{sec:d3}）。
+兩條規則的檔案、其工具函式及測試檔在 \sha{bd0fe74d3} 和 \sha{e7d9df92c} 處完全相同（\file{evidence/implementation/later-commits.json}），因此本報告關於 \sha{bd0fe74d3} 處該規則的陳述也適用於 \sha{e7d9df92c}。
+
+\href{\repoURL/actions/runs/51275532839}{執行 51275532839} 於 07:27:54~UTC 完成，29 個作業成功；
+加上另外八項檢查，全部 37 項均通過。Codecov 給出相同的修補涵蓋率，專案涵蓋率為 91.75\,\%，此時與 \sha{6a7b0ea} 比較（$+0.13$ 個百分點）。
+第三個提交 \sha{fc90becff} 變更了一個原始檔及其測試（\autoref{sec:field-types}）。\href{\repoURL/actions/runs/51301425212}{執行 51301425212} 於 09:49:50~UTC 完成，同樣有 29 個作業成功，全部 34 項檢查均通過。
+這兩次執行的作業日誌未保存，也未經檢查。
+
+第四個提交 \sha{cbd1deb0a} 變更同一原始檔及其測試，增加 244 行，刪除 6 行（\autoref{sec:later-revisions}）。
+\href{\repoURL/actions/runs/51758197360}{執行 51758197360} 於 2026-12-25 08:54:10~UTC 在首次嘗試時完成，29 個作業成功。
+全部 34 項檢查均通過，其中包括 \emph{Validate Breaking Change PR}。
+持續整合測試的是該提交與當時的 \code{main}（\sha{5b4f20efc}）合併後的結果。
+保存了 16 個作業的日誌（\file{evidence/github/raw/head-cbd1deb0a-2026-12-25/ci-logs}）：在 Node.js 18 和 24 上，該規則的全部 384 個測試和 \code{no-unnecessary-type-arguments} 的全部 82 個測試均通過。
+在 tsgo 上以及在所支援的最早 TypeScript 版本上，384 個測試中有 4 個被跳過。
+
+Codecov 給出的修補涵蓋率為 99.76\,\%，專案涵蓋率為 90.56\,\%，比 \sha{6a7b0ea} 處低 1.06 個百分點。
+下降之處位於 typescript-estree 套件的檔案中，而該拉取請求沒有變更這些檔案。
+該次執行中沒有任何作業上傳此套件的涵蓋率，因此 Codecov 沿用了較早提交的資料。此後 \code{main} 變更了這些檔案，較早的行號不再與之對應（\file{evidence/github/raw/head-cbd1deb0a-2026-12-25/codecov.json}）。
+Codecov 的兩項檢查均通過。
+
+\subsection{拉取請求的狀態}
+
+\label{sec:status}
+審查之後，其狀態共記錄了七次。2026-12-20 18:11:25~UTC，\pr{13433} \textbf{處於開啟狀態，正在審查，尚未合併}。
+它不是草稿。
+當時已提交一次審查，狀態為 \emph{commented}，含四條未解決的評論（\autoref{sec:review}）；GitHub 顯示的審查決定為 \emph{review required}，分支狀態為 \emph{behind}，即落後於其基底分支。
+
+2026-12-23 02:10:53~UTC（\file{evidence/github/raw/status-recheck}），上述情況均未改變：相同的頭部提交 \sha{7e62194e0}，相同的唯一一次審查，四個未解決的討論串，作者沒有回覆。
+有一點發生了變化。2026-12-21 12:20:45~UTC，GitHub 列為 typescript-eslint 組織成員的 StyleShit 加上了兩個標籤。
+該儲存庫對 \emph{Breaking change} 的說明為「This change will require a new major version to be released」，對 \emph{DO NOT MERGE} 的說明為「PRs which should not be merged yet」。
+沒有評論對其作出解釋。
+前者與 \issue{8113} 一致：該議題自建立起即帶有同一標籤，並提議在主要版本中進行其變更；
+前者也與該專案的維護指南一致，該指南把可能產生新報告的增強視為破壞性變更。
+這些標籤推遲合併，既不表示核准該設計，也不表示拒絕該設計。
+
+第三次記錄於 2026-12-23 05:18:53~UTC，即推送修正之後十分鐘。
+頭部提交為 \sha{bd0fe74d3}。
+該拉取請求仍\textbf{處於開啟狀態，正在審查，尚未合併}，帶有兩個標籤和同一次審查，審查決定為 \emph{review required}，分支狀態為 \emph{behind}。
+四個討論串均未解決；GitHub 將其中三個標記為已過期，因為它們所指向的行已經改變。
+沒有人在其中作出回覆。
+
+第四次記錄於 07:33:04~UTC，頭部提交為 \sha{e7d9df92c}，共有 14 個提交，該分支不再落後於 \code{main}。
+其他情況均相同：\textbf{處於開啟狀態，正在審查，尚未合併}，帶有兩個標籤，一次審查，\emph{review required}，四個未解決且沒有回覆的討論串。GitHub 給出的合併狀態為 \emph{blocked}。
+
+第五次記錄於 10:12:38~UTC，頭部提交為 \sha{fc90becff}，共有 15 個提交，變更 19 個檔案，增加 5,881 行，刪除 770 行。
+狀態未變：\textbf{處於開啟狀態，正在審查，尚未合併}，帶有兩個標籤，一次審查，\emph{review required}，四個未解決且沒有回覆的討論串，合併狀態為 \emph{blocked}。\issue{8113} 處於開啟狀態，並帶有標籤 \emph{accepting prs}。
+
+2026-12-24 的 04:57:28 至 04:58:12~UTC，作者以修正這些發現的提交答覆了四個討論串，並將其標記為已解決。
+第六次記錄於 06:04:11~UTC，頭部提交、標籤以及審查決定 \emph{review required} 均與此前相同：\textbf{處於開啟狀態，正在審查，尚未合併}。
+審查者尚未回應，因此已解決的討論串只說明作者認為這些發現已得到修正，而不說明有人確認了這一點。
+該分支再次處於 \emph{behind} 狀態。
+這些答覆觸發了另外八次不測試程式碼的檢查執行（\autoref{tab:ci-timeline}）。
+
+最後一次記錄於 2026-12-25 08:54:56~UTC，頭部提交為 \sha{cbd1deb0a}，共有 16 個提交，變更 19 個檔案，增加 6,122 行，刪除 773 行。
+狀態未變：\textbf{處於開啟狀態，正在審查，尚未合併}，帶有兩個標籤，\emph{review required}，沒有新的審查，審查者也沒有答覆。
+四個討論串已解決，該分支處於 \emph{behind} 狀態。
+
+在上述任何時間，均沒有維護者核准該拉取請求或對其發表評論。
+持續整合通過表明該變更能夠建置、經過測試並被涵蓋，但並不表示該設計已被接受。
+相關的開啟中的拉取請求 \pr{13228} 變更了其中六個相同的檔案（\autoref{sec:rw-implementations}），在 2026-12-20 最後一次檢視時也處於開啟狀態。
+
+\subsection{本報告的版本}
+\label{sec:report-versions}
+1.2.0 版重新組織了本報告，並增加了後續修訂。1.0.0 版和 1.1.0 版的結果原樣包含在內。
+為這些版本撰寫的指令稿、證據和驗證記錄引用的是其當時的章節編號，\autoref{tab:sections} 給出這些編號與當前編號的對應關係。
+
+\begin{table}[htbp]
+\centering\small
+\caption{1.1.0 版的章節及其內容在 1.2.0 版中的位置。}
+\label{tab:sections}
+\begin{tabular}{@{}L{0.46}L{0.54}@{}}
+\toprule
+1.1.0 版 & 1.2.0 版\\
+\midrule
+2 引言 & \autoref{sec:introduction}, \autoref{sec:related-work}, \autoref{sec:rq-map}\\
+3 歷史 & \autoref{sec:background}, \autoref{sec:timeline}\\
+4 基線架構 & \autoref{sec:baseline}\\
+5 方法與效度威脅 & \autoref{sec:problem}, \autoref{sec:methodology}, \autoref{sec:threats}\\
+6 實作的架構 & \autoref{sec:arch-flow}, \autoref{sec:arch-uses}, \autoref{sec:implementation}\\
+7 分析 & \autoref{sec:approach}\\
+8 里程碑版本 & \autoref{sec:milestones}\\
+9 效能工程 & \autoref{sec:caches}, \autoref{sec:performance}, \autoref{sec:computational-cost}\\
+10 效能實驗 & \autoref{sec:procedure}, \autoref{sec:experiments}, \autoref{sec:exp-memory}, \autoref{sec:exp-b}\\
+11 正確性 & \autoref{sec:suite-results}, \autoref{sec:review}, \autoref{sec:false-negatives}\\
+12 真實程式碼評估 & \autoref{sec:corpora}, \autoref{sec:rw-truth}, \autoref{sec:realworld}\\
+13 持續整合與狀態 & \autoref{sec:regression}, \autoref{sec:ci}, \autoref{sec:status}\\
+14 審查之後的改進與評估 & \autoref{sec:pr-queue}, \autoref{sec:termination}, \autoref{sec:pr-causes}, \autoref{sec:adversarial}, \autoref{sec:pr-tradeoff}, \autoref{sec:pr-remaining}\\
+15 局限性與未來工作 & \autoref{sec:limitations}\\
+16 結論 & \autoref{sec:interpretation}, \autoref{sec:conclusion}\\
+附錄 A、B、C、D & \autoref{app:reproduction}, \autoref{app:dependencies}, \autoref{app:tables}, \autoref{app:source}\\
+附錄 E、F & \autoref{app:regression}, \autoref{app:minimal}, \autoref{app:git}\\
+附錄 G、H、I & \autoref{app:evidence}, \autoref{app:dependencies}, \autoref{app:licenses}\\
+\bottomrule
+\end{tabular}
+\end{table}

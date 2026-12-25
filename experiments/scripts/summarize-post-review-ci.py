@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Summarizes the checks of PR #13433 over time (report, Section on CI).
 
-Reads the responses saved on 2026-12-20 (evidence/github/raw) and twice on
-2026-12-23 (post-review-2026-12-23 and new-head-2026-12-23 beside them), and the
-CI job logs saved with them, and writes results/summaries/post-review-ci.md and .json. It reads only
+Reads the responses saved on 2026-12-20 (evidence/github/raw) and on 2026-12-23,
+2026-12-24 and 2026-12-25 (post-review-2026-12-23, new-head-2026-12-23,
+head-fc90becff-2026-12-23, status-2026-12-24 and head-cbd1deb0a-2026-12-25 beside
+them), and the CI job logs saved with them, and writes results/summaries/post-review-ci.md and .json. It reads only
 saved files; it contacts no service.
 """
 import collections
@@ -81,6 +82,20 @@ for path in sorted((late / 'ci-logs').glob('job-*.log.gz')):
         for f, p, s in re.findall(r'\bTests +(?:(\d+) failed \| )?(\d+) passed(?: \| (\d+) skipped)?', log)
     ]
 
+# The submitted candidate and the observations before it.
+later = [{'observed_at': (raw / d / 'observed-at.txt').read_text().strip(), 'sha': s, 'check_runs': len(c), 'conclusions': conclusions(c)}
+         for d, s in (('head-fc90becff-2026-12-23', 'fc90becff'), ('status-2026-12-24', 'fc90becff'), ('head-cbd1deb0a-2026-12-25', 'cbd1deb0a'))
+         for c in [load(raw / d / f'check-runs-{s}.json')['check_runs']]]
+last = raw / 'head-cbd1deb0a-2026-12-25'
+last_checks, last_pull = load(last / 'check-runs-cbd1deb0a.json')['check_runs'], load(last / 'pull.json')
+last_run, last_jobs = load(last / 'run-51758197360.json'), load(last / 'run-51758197360-jobs.json')['jobs']
+last_names, last_tests, last_merges = {j['id']: j['name'] for j in last_jobs}, [], set()
+for path in sorted((last / 'ci-logs').glob('job-*.log.gz')):
+    log = ansi.sub('', gzip.decompress(path.read_bytes()).decode('utf8', 'replace'))
+    last_merges |= set(re.findall(r'Merge ([0-9a-f]{40}) into ([0-9a-f]{40})', log))
+    for m in re.finditer(r'✓ +(?:\|?eslint-plugin\|? +)?tests/rules/(no-invalid-void-type|no-unnecessary-type-arguments)\.test\.ts \(([^)]*)\)', log):
+        last_tests.append({'job': last_names[int(path.name[4:-7])], 'file': m.group(1), 'tests': m.group(2)})
+
 in_run = {j['id'] for j in jobs}
 summary = {
     'first_observed_at': first_observed,
@@ -122,6 +137,16 @@ summary = {
                    'jobs': len(newest_jobs), 'job_conclusions': conclusions(newest_jobs), 'updated_at': newest_run['updated_at']},
         'pull_request': state(newest_pull, newest_threads),
     },
+    'later_observations': later,
+    'submitted_candidate': {
+        'sha': last_pull['head']['sha'],
+        'codecov': {c['name']: c['output']['title'] for c in last_checks if c['app']['slug'] == 'codecov'},
+        'ci_run': {'id': last_run['id'], 'head_sha': last_run['head_sha'], 'conclusion': last_run['conclusion'], 'attempt': last_run['run_attempt'],
+                   'jobs': len(last_jobs), 'job_conclusions': conclusions(last_jobs), 'updated_at': last_run['updated_at']},
+        'tested_merges': [{'head': a, 'base': b} for a, b in sorted(last_merges)],
+        'rule_test_runs': last_tests,
+        'pull_request': state(last_pull, load(last / 'threads.json')['data']['repository']['pullRequest']),
+    },
 }
 (root / 'results/summaries/post-review-ci.json').write_text(json.dumps(summary, indent=1) + '\n')
 
@@ -133,7 +158,8 @@ lines = [
     f'| {first_observed} | `7e62194e0` | {len(first)} | {text(conclusions(first))} |',
     f'| {observed} | `7e62194e0` | {len(reviewed)} | {text(conclusions(reviewed))} |',
     f'| {observed} | `bd0fe74d3` | {len(updated)} | {text(conclusions(updated))} |',
-    f'| {newest_observed} | `e7d9df92c` | {len(newest_checks)} | {text(conclusions(newest_checks))} |', '',
+    f'| {newest_observed} | `e7d9df92c` | {len(newest_checks)} | {text(conclusions(newest_checks))} |',
+    *[f"| {o['observed_at']} | `{o['sha']}` | {o['check_runs']} | {text(o['conclusions'])} |" for o in later], '',
     'Check runs added on `7e62194e0` after the first observation (the two Codecov runs replace earlier ones):', '',
     '| Started (UTC) | Name | Conclusion |', '|---|---|---|',
     *[f"| {c['started_at']} | {c['name']} | {c['conclusion']} |" for c in added], '',
@@ -151,6 +177,12 @@ lines = [
     *[f"| {t['job']} | {t['file']} | {t['tests'].replace('|', chr(92) + '|')} |" for t in tests], '',
     '| Job | Passed | Skipped | Failed |', '|---|---|---|---|',
     *[f"| {name} | " + ' | '.join(' + '.join(str(x[k]) for x in v) for k in ('passed', 'skipped', 'failed')) + ' |' for name, v in sorted(totals.items())], '',
+    '## The submitted candidate, `cbd1deb0a`', '',
+    f"CI run {last_run['id']}: {len(last_jobs)} jobs, {text(conclusions(last_jobs))}; attempt {last_run['run_attempt']}, finished {last_run['updated_at']}.",
+    *[f'- {k}: {v}' for k, v in s['submitted_candidate']['codecov'].items()],
+    *[f"- CI tested the merge of `{m['head'][:9]}` into `{m['base'][:9]}`." for m in s['submitted_candidate']['tested_merges']], '',
+    '| Job | Test file | Tests |', '|---|---|---|',
+    *[f"| {t['job']} | {t['file']} | {t['tests'].replace('|', chr(92) + '|')} |" for t in last_tests], '',
 ]
 (root / 'results/summaries/post-review-ci.md').write_text('\n'.join(lines))
 print('\n'.join(lines))

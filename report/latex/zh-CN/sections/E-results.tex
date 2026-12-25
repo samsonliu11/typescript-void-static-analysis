@@ -1,0 +1,27 @@
+\section{完整实验结果}
+\label{app:tables}
+
+本附录的表格由 \file{scripts/make-report-tables.py} 从 \file{results/processed} 和 \file{results/raw} 生成。“Empty”表示不启用该规则的检查。
+
+\subsection{正确性用例集的 97 个用例}
+\label{app:regression}
+
+\autoref{tab:cases} 列出该用例集的每个用例及六个构建版本的结果；
+用例的代码见 \file{experiments/regression/correctness-cases.mts}，所有构建版本的结果见 \file{results/processed/correctness-matrix.csv}。\ms{v1.3.0} 与 \ms{v1.2.0} 的结果相同。
+用例标识 D1 至 D8（类别 \emph{element}）与缺陷 D1 至 D3 无关。
+
+\input{\tabledir/cases}
+
+\subsection{合成实验组}
+\input{\tabledir/synthetic-cold}
+\input{\tabledir/synthetic-warm}
+
+\subsection{其他实验组}
+\input{\tabledir/other-suites}
+
+\subsection{进程的首次检查}
+\input{\tabledir/coldstart}
+
+\needspace{20\baselineskip}
+\subsection{程序的释放}
+\input{\tabledir/memory}

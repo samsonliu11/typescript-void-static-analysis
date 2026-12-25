@@ -1,0 +1,65 @@
+\section{局限性與未來工作}
+
+\label{sec:limitations}
+
+\subsection{開放的語意問題及與提議的差異}
+\label{sec:open-questions}
+\issue{8113} 留下了若干開放問題。對其中每一個，該實作都給出一種答案；維護者可能更傾向於另一種。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[布林選項被棄用，而不是被移除。] \issue{8113} 要求移除 \code{allowInGenericTypeArguments}（O2）。\ms{v1.0.0} 移除了它。\ms{v2.0.0} 則予以保留並標記為已棄用，使設定為 \code{false} 或名稱列表的組態保持其原有報告。
+代價是該規則多了一種模式，並且有兩種列出例外的方式。
+顯式設定的 \code{true} 不再表示「接受每個型別引數」：它等同於新的預設值，因此設定它的組態在有型別資訊時會得到新的報告。
+\item[該規則不要求型別資訊。] \ms{v2.0.0} 仍屬於 \code{strict} 組態，並且僅在有程式可用時檢查型別引數。若一個專案只對部分檔案啟用型別感知的程式碼檢查，則其餘檔案會得到不同的報告，且沒有訊息說明這一點。
+\item[訊息識別碼發生變化。] 三個訊息識別碼被重新命名，另有兩個是新增的（\autoref{sec:arch-rule}）。\code{eslint-disable} 註解不受影響，但比對訊息識別碼的工具會受到影響。
+\item[類似恆等映射的別名。] \code{type Id<T> = T} 沒有在任何有意義的位置使用 \code{T}，因此儘管該別名代表 \code{() => void}，\code{() => Id<void>} 仍會被報告（案例 G9 和 G10）。
+若要接受它，則需要評判該實例化的使用位置，而不僅是宣告。
+\item[參數例外。] 參數規則 R3 來自 \issue{8113} 中的一條評論（O8）。
+它是否應適用於 TypeScript 不允許省略的直接呼叫（D3），以及是否應適用於函式自身型別參數的預設值（在這一點上，\pr{13228} 的方向與本報告的參考語意相反），應由維護者決定。
+\item[其餘元組的元素。] 對於作為其餘元組非末尾元素的型別參數，R2 與 R3 相互矛盾（案例 C10）。該實作將其作為元素接受。
+\end{description}
+
+\subsection{評判宣告的局限}
+\label{sec:limits-declaration}
+該分析評判接收 \code{void} 的宣告，而不對其進行實例化。這使其代價較低，並使一個答案能夠服務於某個宣告的所有使用處，但它無法看到取決於其他型別引數或使用位置的內容。
+\begin{itemize}
+\item \emph{泛型其餘參數。}對於 \code{(value: T, ...args: A)}，\code{value} 能否省略取決於每次實例化時的 \code{A}。
+該分析假定可以省略（案例 C8，即元組其餘參數實驗的形式 S13）。D1 的原型修正不改變這一點。
+\item \emph{由泛型程式碼呼叫的回呼。}在 \code{subscribe<void>(listener, 'label')} 處，監聽器在 \code{subscribe} 內部被呼叫，此時 \code{T} 仍是泛型的，因此沒有人能省略該引數（案例 H7）。
+該分析只能看到 \code{T} 是該監聽器的最後一個必要參數。
+\item \emph{無法解析的接收方。}若型別引數的接收方無法解析，則接受該型別引數（\autoref{sec:unresolved}）。缺少相依套件會在沒有提示的情況下關閉對其型別的檢查。
+\item \emph{任何回傳位置都計入。}R1 接受在回傳型別中任何位置出現的型別參數，即使在該處 \code{void} 與 \code{undefined} 的效果相同。\autoref{sec:rw-truth}中的 \code{AsyncSeriesHook} 即為一例。
+
+\item \emph{一個成員中來自同一宣告的型別超過 50 個。}若型別參數的用途位於這些型別之外，則不經檢查即予以接受（\autoref{sec:pr-tradeoff}）。
+在 \sha{fc90becff} 處，一個類別的所有成員的型別都計入這 50 個（\autoref{sec:errors-inferred}）；自 \sha{cbd1deb0a} 起，對每個成員分別計數。
+\item \emph{一個類別中的型別超過 5,000 個。}自 \sha{cbd1deb0a} 起，一個類別的所有成員合計最多展開 5,000 個不同的型別。
+在最終比較中，這使 712 個程式中遺失了 \sha{fc90becff} 能夠作出的九個報告（\autoref{tab:lost-reports}）。
+\item \emph{許多成員具有同一大型型別。}這些上限限制的是所展開的型別數，而不是時間或記憶體。搜尋會為具有某一型別的每個成員重新走訪該型別，因此其時間隨此類成員的數量成長（\autoref{sec:many-members}）。
+對於 1,000 個共用同一型別且該型別來自 70 個宣告的成員，搜尋重複約 4.2 百萬次走訪，一次檢查耗時 4.7 至 5.3~s（\file{results/raw/final-comparison/work-time-memory.md}）。
+\item \emph{沒有證據表明在真實程式碼中有所改進。}1,377 處用法中沒有一處觸及 \sha{cbd1deb0a} 所變更的程式碼。它們表明沒有出現迴歸，但不能表明有所收益（\autoref{sec:pr-real}）。
+\item \emph{編譯器中的堆疊溢位。}若呼叫的巢狀層次夠深，編譯器自身的堆疊會溢位，在該規則中與在 \code{tsc} 中一樣。該規則的任何上限都不能防止這一點（\autoref{sec:errors-compiler}）。
+\end{itemize}
+
+\subsection{評估的局限}
+\label{sec:limits-evaluation}
+評估涵蓋宣告檔、一個儲存庫的原始檔以及由作者撰寫的程式。其中沒有應用程式碼，接收方由一名標註者分類，並且效能實驗沒有在審查之後的版本上重複。\autoref{sec:threats}討論這些問題。
+
+\subsection{未來工作}
+\label{sec:future}
+以下各項均不屬於 \sha{cbd1deb0a} 處的 \pr{13433}。
+\begin{enumerate}
+\item \emph{類別運算式。}可以從變數所持有的類別中取得類別運算式的型別參數（P3）。
+\item \emph{推論型別的界限。}採用其他上限的各變體表明，50 的預算並非唯一可能的選擇，而每種其他選擇各有其漏報（\autoref{sec:many-members}）。選定一種設計需要瞭解應用程式碼需要多少個型別。
+對十個原始碼目錄的統計只是初步跡象，其中沒有任何一個接近上限。
+若某種設計對所有成員只走訪每個不同的型別一次，且結果與成員順序無關，則它還能限制時間。目前尚未找到這樣的設計；\autoref{tab:rejected-designs} 中的嘗試取決於順序。
+
+\item \emph{缺陷 D1 和 D3。}D1 的原型通過所有既有測試，可以原樣提出。
+對於 D3，本報告建議採取較小的步驟：更正不能通過編譯的文件範例（已在 \sha{e7d9df92c} 中完成）和測試，並把直接呼叫與實例化型別之間的區分留給維護者決定。
+若 \tsissue{29131} 得到修復，D3 將隨之消失。
+\item \emph{搜尋代價。}為每個已得出結論的節點快取答案，或按強連通分量計算答案 \cite{tarjan1972}，可以消除樞紐上的二次行為（\autoref{sec:hub}）。
+只有當此類樞紐在真實程式碼中出現時才值得這樣做，而這一點未經測量。
+
+\item \emph{更有力的評估。}為 27 個接收方增加第二名評分者、採用應用程式碼語料，並為審查所涉及的模式增加案例，可以應對\autoref{sec:threats}中的主要威脅。
+其中應用程式碼最為重要，因為只有含有函式主體的程式碼才能檢驗對推論型別的分析（\autoref{sec:pr-real}）。
+效能實驗應在最終版本上重複。
+\item \emph{開發者的判斷。}開發者是否認為增加的報告有用，尚未研究（\autoref{sec:implications}）。
+\end{enumerate}

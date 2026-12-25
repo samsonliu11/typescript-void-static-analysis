@@ -15,6 +15,8 @@
 %    information table and a disclaimer; the version table is kept.
 %    The title is set as a paragraph of its own, so that a title of two
 %    lines gets the line spacing of its size.
+%  - Fixed words of the title page are macros, which the Chinese editions set;
+%    the title page has the version and links to the other editions.
 %  - Headers: the report identifier is shown on the right of every page.
 %  - PDF metadata: report-specific title, author, subject and keywords;
 %    darker link colours, for legibility in print.
@@ -25,6 +27,17 @@
 % The page geometry, section font, caption style, footer page numbering
 % (n/N) and footnote placement are those of the original template.
 %----------------------------------------
+
+%----------------------------------------
+% Fixed words
+\providecommand{\reportVersionName}{Version}
+\providecommand{\reportDateName}{Date}
+\providecommand{\reportCommentsName}{Comments}
+\providecommand{\reportItemName}{Item}
+\providecommand{\reportValueName}{Value}
+\providecommand{\reportKindName}{Technical Report}
+\providecommand{\reportAbstractName}{Abstract}
+\providecommand{\reportReferencesName}{References}
 
 %----------------------------------------
 % Page style
@@ -63,13 +76,19 @@
 \\
 \reportAffiliation{}
 \\
+\vspace{4pt}
+\reportID{}, \reportVersionName{} \reportVersion{}
+\\
 \reportDate{}
+\\
+\vspace{4pt}
+\small{\reportLanguages{}}
 \end{center}
 \begin{flushright}
 \footnotesize{
 \begin{tabularx}{\linewidth}{ccX}
 \toprule
-\emph{Version} & \emph{Date} & \emph{Comments} \\
+\emph{\reportVersionName{}} & \emph{\reportDateName{}} & \emph{\reportCommentsName{}} \\
 \midrule
 \reportVersions{} \\
 \bottomrule
@@ -81,7 +100,7 @@
 \footnotesize{
 \begin{tabularx}{\linewidth}{lX}
 \toprule
-\emph{Item} & \emph{Value} \\
+\emph{\reportItemName{}} & \emph{\reportValueName{}} \\
 \midrule
 \reportInformation{} \\
 \bottomrule
@@ -112,7 +131,7 @@
 \fancyhf{}%
 
 \fancyhead[L]{\reportID{}}
-\fancyhead[C]{\textsc{Technical Report}}
+\fancyhead[C]{\textsc{\reportKindName{}}}
 \fancyhead[R]{\reportDate{}}
 \fancyfoot[C]{\thepage/\pageref*{LastPage}}
 

@@ -1,0 +1,31 @@
+\section{資料集建置}
+\label{app:datasets}
+
+\subsection{正確性案例集}
+每個案例是一個只有幾行、只含一項判定的程式（\file{experiments/regression/correctness-cases.mts}）。
+其記錄包含原始碼、分類、所適用的 R 規則、R 所要求的報告數，以及針對參數規則、供編譯器使用的探測程式。
+案例的納入條件是：能夠單獨體現判定的某一性質，並且能通過編譯；
+有關無法解析的名稱的案例除外。
+該案例集在評估受審查提交之前即已確定，此後未作變更。\autoref{tab:cases} 列出全部案例。
+
+\subsection{真實程式碼語料}
+若某個檔案在按 \sha{7e62194e0} 的鎖定檔安裝的版本中屬於\autoref{sec:corpora}的某個語料，則將其納入。
+沒有任何檔案是依據其內容選取的。
+一處出現是指作為型別引數或型別參數預設值的 \code{void} 關鍵字。\code{void} 的所有其他用法均不在範圍之內，也不予記錄。
+各處出現儲存於 \file{results/processed/realworld-occurrences.csv}，欄位包括語料、檔案、位置、接收方、預期結果以及每個建置版本的報告。
+這些檔案本身屬於其各自的套件，本儲存庫不再分發。
+
+\autoref{tab:receivers} 列出 27 個接收宣告與型別參數以及 R 所規定的結果。每項分類的理由見 \file{experiments/datasets/realworld-classification.json}。
+
+\input{\tabledir/receivers}
+
+\subsection{對抗性程式}
+審查的 15 個案例在修正出現之前依據審查者的評論撰寫。
+每個所報告的範例至少有一個對照，二者僅在所檢驗的性質上不同。12 個探測案例在閱讀修正之後撰寫。
+用於後續修訂的 71 個程式由作者在開發這些修訂期間撰寫，因此包含這些修訂所針對的模式。\file{experiments/regression/field-shapes.json} 包含類別欄位；
+其他程式由 \file{experiments/scripts/subsequent-revisions.mts} 產生。
+含有大量成員的程式和隨機類別以同樣的方式在開發依成員上限期間撰寫，由 \file{experiments/scripts/many-members.mts} 產生。
+所有程式均能通過編譯，且沒有診斷訊息。
+
+\subsection{資料集的局限}
+預期結果由一人確定。語料幾乎只包含宣告檔。對抗性程式不是任何母體的樣本。\autoref{sec:threats}討論其影響。

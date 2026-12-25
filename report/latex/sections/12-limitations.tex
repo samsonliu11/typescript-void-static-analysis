@@ -1,0 +1,108 @@
+\section{Limitations and Future Work}
+
+\label{sec:limitations}
+
+\subsection{Open Semantic Questions and Differences from the Proposal}
+\label{sec:open-questions}
+\issue{8113} leaves several questions open. The implementation answers each of
+them in one way; the maintainers may prefer another.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[The boolean option is deprecated, not removed.] \issue{8113} asks to
+remove \code{allowInGenericTypeArguments} (O2). \ms{v1.0.0} did. \ms{v2.0.0}
+keeps it, marked as deprecated, so that configurations with \code{false} or a
+list of names keep their reports. The price is a third mode in the rule and
+two ways to list exceptions. An explicit \code{true} no longer means ``accept
+every type argument'': it equals the new default, so a configuration that sets
+it gets new reports when type information is available.
+\item[The rule does not require type information.] \ms{v2.0.0} stays in
+\code{strict} and checks type arguments only when a program is available. A
+project that enables type-aware linting for some files gets different reports in
+the others, without a message that says so.
+\item[Message ids change.] Three message ids are renamed and two are new
+(\autoref{sec:arch-rule}). \code{eslint-disable} comments are not affected, but
+tools that match message ids are.
+\item[Identity-like aliases.] \code{type Id<T> = T} uses \code{T} in no
+meaningful position, so \code{() => Id<void>} is reported although the alias
+stands for \code{() => void} (cases G9 and G10). Accepting it requires judging
+where the instantiation is used, not only the declaration.
+\item[The parameter exception.] The parameter rule R3 comes from one
+comment in \issue{8113} (O8). Whether it should hold at direct calls, where
+TypeScript does not allow the omission (D3), and for the defaults of a
+function's own type parameters, where \pr{13228} takes the opposite direction to this report's reference
+semantics, is for the maintainers to decide.
+\item[Elements of a rest tuple.] R2 and R3 disagree for a type parameter that
+is a non-final element of a rest tuple (case C10). The implementation accepts
+it as an element.
+\end{description}
+
+\subsection{Limits of Judging the Declaration}
+\label{sec:limits-declaration}
+The analysis judges the declaration that receives \code{void}, without
+instantiating it. This keeps it cheap and lets one answer serve every use of a
+declaration, but it cannot see what depends on the other type arguments or on
+the place of use.
+\begin{itemize}
+\item \emph{Generic rest parameters.} For \code{(value: T, ...args: A)}, whether
+\code{value} can be left out depends on \code{A} at each instantiation. The
+analysis assumes that it can (case C8, shape S13 of the tuple-rest
+experiment). The prototype correction of D1 does not change this.
+\item \emph{Callbacks called by generic code.} At \code{subscribe<void>(listener,
+'label')}, the listener is called inside \code{subscribe}, where \code{T} is
+still generic, so nobody can leave the argument out (case H7). The analysis
+sees only that \code{T} is the last required parameter of the listener.
+\item \emph{Unresolved receivers.} A type argument whose receiver cannot be
+resolved is accepted (\autoref{sec:unresolved}). A missing dependency silently
+turns the check off for its types.
+\item \emph{Any return position counts.} R1 accepts a type parameter that
+occurs anywhere in a return type, even where \code{void} has the same effect as
+\code{undefined}. \code{AsyncSeriesHook} in \autoref{sec:rw-truth} is an
+example.
+
+\item \emph{More than 50 types of one declaration in one member.} A type
+parameter whose uses lie beyond them is
+accepted unchecked (\autoref{sec:pr-tradeoff}). At \sha{fc90becff}, the types of all members of a class counted toward the 50
+(\autoref{sec:errors-inferred}); since \sha{cbd1deb0a}, each member has a count of its own.
+\item \emph{More than 5,000 types in one class.} Since \sha{cbd1deb0a}, all members of a class together expand at most 5,000 different types.
+In the final comparison, this loses nine reports on 712 programs that \sha{fc90becff} makes (\autoref{tab:lost-reports}).
+\item \emph{Many members with one large type.} The limits bound the number of expanded types, not the time or the memory. The search visits a type again for each member that has it,
+so its time grows with the number of these members (\autoref{sec:many-members}). For 1,000 members that share a type from 70 declarations, it repeats 4.2 million visits, and a lint takes between 4.7 and 5.3~s (\file{results/raw/final-comparison/work-time-memory.md}).
+\item \emph{No demonstrated improvement in real code.} None of the 1,377 uses reaches the code that \sha{cbd1deb0a} changes. They show no regression, and they do not show a benefit (\autoref{sec:pr-real}).
+\item \emph{Stack overflows in the compiler.} On calls that are nested deeply enough, the compiler overflows its own stack, in the rule as in \code{tsc}. No limit of the rule prevents this (\autoref{sec:errors-compiler}).
+\end{itemize}
+
+\subsection{Limits of the Evaluation}
+\label{sec:limits-evaluation}
+The evaluation covers declaration files, one repository's sources and programs written by the author. It
+contains no application code, one annotator classified the receivers, and the performance experiments have not been repeated for the
+versions after the review. \autoref{sec:threats} discusses these points.
+
+\subsection{Future Work}
+\label{sec:future}
+None of the following is part of \pr{13433} at \sha{cbd1deb0a}.
+\begin{enumerate}
+\item \emph{Class expressions.} The type
+parameters of a class expression could be taken from the class that a variable holds
+(P3).
+\item \emph{The bound on inferred types.} The variants with other limits show that the budget of 50 is not the only possible
+choice and that each other choice has losses of its own (\autoref{sec:many-members}). Selecting a design requires data on how many types application code needs. The count
+over ten source trees, none of which comes near a limit, is a first indication only. A design that visits each different type once for all members, whatever their order, would also
+bound the time. No such design has been found; the attempt in \autoref{tab:rejected-designs} depends on the order.
+
+\item \emph{The defects D1 and D3.} The
+prototype for D1 passes all existing tests and could be proposed as it is. For D3 the report recommends
+the smaller step: correct the documentation examples (done in \sha{e7d9df92c}) and tests that do not
+compile, and leave the distinction between a direct call and an instantiated
+type to the maintainers. If \tsissue{29131} is fixed, D3 disappears.
+\item \emph{Search cost.} Caching the answer of every settled node, or
+computing it per strongly connected component \cite{tarjan1972}, would remove
+the quadratic behavior on hubs (\autoref{sec:hub}). It is worth doing only if
+such hubs occur in real code, which was not measured.
+
+\item \emph{A stronger evaluation.} A second rater for the 27 receivers,
+corpora of application code, and suite cases for the patterns of the review
+would address the main threats of \autoref{sec:threats}. Application code matters most, because only code with
+function bodies can exercise the analysis of inferred types
+(\autoref{sec:pr-real}). The performance experiments should be repeated for the final version.
+\item \emph{Developers' judgment.} Whether developers find the additional reports useful has not been studied
+(\autoref{sec:implications}).
+\end{enumerate}

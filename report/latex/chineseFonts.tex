@@ -1,0 +1,13 @@
+% chineseFonts.tex
+% Fonts of the Chinese editions, for the report and its figures (XeLaTeX).
+% \cjkRegion is SC or TC. The fonts are Noto Serif CJK for text, Noto Sans CJK
+% for headings and emphasis (Chinese has no italics), and Noto Sans CJK next to
+% Inconsolata in code; BUILD.md says where to get them.
+\usepackage{xeCJK}
+\setCJKmainfont{NotoSerif\cjkRegion-Regular.otf}[
+  BoldFont=NotoSerif\cjkRegion-Bold.otf,
+  ItalicFont=NotoSans\cjkRegion-Regular.otf,
+  BoldItalicFont=NotoSans\cjkRegion-Bold.otf]
+\setCJKsansfont{NotoSans\cjkRegion-Regular.otf}[BoldFont=NotoSans\cjkRegion-Bold.otf]
+\setCJKmonofont{NotoSans\cjkRegion-Regular.otf}[BoldFont=NotoSans\cjkRegion-Bold.otf]
+\xeCJKsetup{CJKmath=true, PunctStyle=kaiming}

@@ -1,0 +1,1123 @@
+\section{Results}
+\label{sec:results}
+
+This section reports the measurements; \autoref{sec:discussion} interprets them. The first
+six subsections compare the baseline, the reviewed version \ms{v2.0.0} and
+the revisions made after the review. \autoref{sec:variants-results} compares the implementation
+variants. Results of the three local variants (\autoref{sec:later-revisions}) are not
+results of the pull request. Those of the member limit hold for \sha{cbd1deb0a}, its head when last observed. No result of an unmerged version is a result of a released version
+of typescript-eslint.
+
+\subsection{Curated Evaluation}
+
+\label{sec:suite-results}
+\autoref{tab:correctness} gives the confusion matrices
+(\file{results/summaries/correctness.md}), \autoref{fig:diagnostics} the typed
+results together with those of the real-world corpora, and
+\autoref{fig:coverage} the agreement per category. With type information,
+the baseline agrees with R on 50 of the 88 cases it can run, \ms{v2.0.0} on 85 of
+93. \ms{v2.0.0} makes no false report (precision 1.000) and misses 8 of the 41
+cases that require one (recall 0.805). Without type information it reports
+only the 8 cases that R7 and R8 decide by syntax, and accepts every type
+argument and default, as documented.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Agreement with R on the correctness suite (93 decided cases).
+\emph{Not run}: the build rejects the case's options. Precision and recall
+describe this curated suite only.}
+\label{tab:correctness}
+\begin{tabular}{@{}L{0.23}L{0.10}R{0.06}R{0.06}R{0.06}R{0.06}R{0.09}R{0.10}R{0.10}L{0.14}@{}}
+\toprule
+Build & Mode & \TP & \FP & \TN & \FN & Not run & Precision & Recall & \FN{} cases\\
+\midrule
+baseline & typed & 13 & 11 & 37 & 27 & 5 & 0.542 & 0.325 & 27 cases\\
+baseline & untyped & 8 & 16 & 64 & 0 & 5 & 0.333 & 1.000 & \\
+\ms{v1.0.0} & typed & 34 & 14 & 37 & 5 & 3 & 0.708 & 0.872 & B8 B9 C15 H8 L1\\
+\ms{v1.1.0} & typed & 37 & 11 & 40 & 2 & 3 & 0.771 & 0.949 & C15 H8\\
+\ms{v1.2.0} & typed & 31 & 0 & 51 & 8 & 3 & 1.000 & 0.795 & see \ms{v2.0.0}\\
+\ms{v1.3.0} & typed & 31 & 0 & 51 & 8 & 3 & 1.000 & 0.795 & see \ms{v2.0.0}\\
+\ms{v2.0.0} & typed & 33 & 0 & 52 & 8 & 0 & 1.000 & 0.805 & C4 C5 C6 C8 C15 C19 H7 H8\\
+\ms{v2.0.0} & untyped & 8 & 0 & 85 & 0 & 0 & 1.000 & 1.000 & \\
+\midrule
+restfix (D1) & typed & 34 & 0 & 52 & 7 & 0 & 1.000 & 0.829 & $-$C6\\
+ctorfix (D2) & typed & 34 & 0 & 52 & 7 & 0 & 1.000 & 0.829 & $-$H8\\
+usesitefix (D3) & typed & 36 & 0 & 52 & 5 & 0 & 1.000 & 0.878 & $-$C4 C5 C19\\
+allfixes & typed & 39 & 0 & 52 & 2 & 0 & 1.000 & 0.951 & C8 H7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig08-diagnostic-behavior.pdf}
+\caption{Typed results per build. (a) Cases of the correctness suite;
+(b) occurrences of \code{void} type arguments in the real-world corpora
+(\TN{} omitted: 1,276 to 1,316 per build). The build below and right of the
+dashed line, \sha{bd0fe74d3}, was made after the review.}
+\label{fig:diagnostics}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig12-regression-coverage.pdf}
+\caption{Cases of each category that agree with R (\TP{} or \TN) out of the
+cases run, with type information; ambiguous cases excluded. The last column is
+the build made after the review.}
+\label{fig:coverage}
+\end{figure}
+
+\paragraph{Ambiguous cases.} C10 passes \code{T} as a non-final element of a
+rest tuple, where R2 (element) and R3 (parameter) disagree. G8 calls an
+undeclared function. G9, \code{type Id<T> = T} used as \code{() => Id<void>},
+and G10, \code{Awaited<void>}, are identity-like aliases: R judges the
+declaration that receives the argument, which does not use \code{T}
+meaningfully, but the instantiation is used in a return type. Every type-aware
+build reports G9 and G10. Whether it should is a design question for the
+maintainers (\autoref{sec:limitations}).
+
+\paragraph{Revisions after the review.}
+
+\phantomsection
+
+\label{sec:pr-suite}
+\autoref{tab:pr-suite} extends \autoref{tab:correctness} by the later builds. One of the
+97 cases changes: H8, \code{new} of a class with a declared constructor, is now
+reported (RV2, D2). Recall rises from 33 of 41 to 34 of 41, that is from 0.805 to
+0.829. Precision stays at 1.000, and the results without type information are the
+same. \sha{fc90becff} and the four limit variants agree with \sha{bd0fe74d3} on every case.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The correctness suite before and after the corrections, typed (93
+decided cases). The first three rows repeat \autoref{tab:correctness}.}
+\label{tab:pr-suite}
+\begin{tabular}{@{}L{0.24}R{0.07}R{0.07}R{0.07}R{0.07}R{0.11}R{0.09}L{0.28}@{}}
+\toprule
+Build & \TP & \FP & \TN & \FN & Precision & Recall & \FN{} cases\\
+\midrule
+baseline & 13 & 11 & 37 & 27 & 0.542 & 0.325 & 27 cases\\
+\ms{v2.0.0} & 33 & 0 & 52 & 8 & 1.000 & 0.805 & C4 C5 C6 C8 C15 C19 H7 H8\\
+\code{v2.0.0-allfixes} & 39 & 0 & 52 & 2 & 1.000 & 0.951 & C8 H7\\
+\midrule
+\sha{bd0fe74d3} & 34 & 0 & 52 & 7 & 1.000 & 0.829 & C4 C5 C6 C8 C15 C19 H7\\
+\sha{fc90becff} & 34 & 0 & 52 & 7 & 1.000 & 0.829 & C4 C5 C6 C8 C15 C19 H7\\
+\midrule
+four limit variants & 34 & 0 & 52 & 7 & 1.000 & 0.829 & C4 C5 C6 C8 C15 C19 H7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gain is small because the suite has almost no case for the reported defects.
+The suite was not extended after the
+fact: adding cases that the new build is known to pass would raise the figures
+without measuring anything. C15 needs the corrections of D2 and D3
+(\autoref{sec:false-negatives}), so it is still missed. The 18 shapes of the tuple
+rest experiment (\autoref{sec:d1}) give the same results as at \ms{v2.0.0} with every later build, so D1
+is unchanged.
+
+\subsection{Real-World Evaluation}
+\label{sec:realworld}
+\phantomsection
+
+\label{sec:rw-results}
+\autoref{tab:realworld} and \autoref{fig:diagnostics}b give the results. The
+ambiguous occurrences are left out of the counts; the \emph{recall bound}
+counts them as misses.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Real-world occurrences (1,377, of which 3 ambiguous) judged against
+the per-declaration ground truth (\file{results/summaries/realworld.md}).}
+\label{tab:realworld}
+\begin{tabular}{@{}L{0.30}R{0.08}R{0.08}R{0.09}R{0.08}R{0.12}R{0.10}R{0.15}@{}}
+\toprule
+Build & \TP & \FP & \TN & \FN & Precision & Recall & Recall bound\\
+\midrule
+baseline & 0 & 0 & 1,316 & 58 & n/a & 0.000 & 0.000\\
+\ms{v1.0.0}, \ms{v1.1.0} & 58 & 40 & 1,276 & 0 & 0.592 & 1.000 & 0.951\\
+\ms{v1.2.0}, \ms{v1.3.0}, \ms{v2.0.0} & 58 & 0 & 1,316 & 0 & 1.000 & 1.000 & 0.951\\
+the four correction builds & 58 & 0 & 1,316 & 0 & 1.000 & 1.000 & 0.951\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What is reported.} The 58 occurrences that R requires to be reported
+all come from five callback types of the form
+\code{(error, result?: T) => void}: \code{TCallback} of
+\code{@jsonjoy.com/fs-node-utils} (38), \code{Callback} of
+\code{@rspack/lite-tapable} (7), \code{CallbackCache} of \code{@rspack/core}
+(7) and two callback types of \code{webpack} (4 and 2). Their type parameter is
+the type of an \emph{optional} parameter, which callers may leave out whatever
+its type, so \code{void} adds nothing over \code{undefined}. The baseline
+accepts all of them, as it accepts every type argument of a type reference;
+every type-aware build reports them. Whether the packages' authors would
+prefer \code{undefined} there is not known; the reports are correct with
+respect to R, not confirmed by them.
+
+\paragraph{What is accepted.} The other 1,316 decided occurrences are
+correctly accepted by \ms{v1.2.0} and later. Most are \code{Promise<void>}
+(960) and \code{PromiseLike<void>} (47). Their type parameter is the last
+required parameter of \code{then}'s \code{onfulfilled} callback, which an
+implementation of \code{Promise<void>} may call without an argument (R3, with
+a witness); it is also the default of \code{then}'s \code{TResult1}, which is
+returned. Generators (\code{TReturn} and
+\code{TNext}), tapable hooks, \code{vitest}'s \code{Awaitable} and
+\code{Assertion}, and three timer functions of \code{@types/node} account for
+the rest.
+
+\paragraph{What changed between milestones.} \ms{v1.0.0} and \ms{v1.1.0} report
+40 occurrences of \code{IEvent<T>} in the two copies of the
+\code{monaco-editor} declarations. \code{IEvent} is a call signature that takes
+a listener \code{(e: T) => any}; \code{void} is meaningful through the
+listener's last required parameter, which only the parameter rule of
+\ms{v1.2.0} recognizes. From \ms{v1.2.0} on, the type-aware builds agree with
+the ground truth on every decided occurrence. The three ambiguous
+occurrences are accepted by every build.
+
+\paragraph{Revisions after the review.}
+
+\phantomsection
+
+\label{sec:pr-real}
+On these corpora, \sha{bd0fe74d3}, \sha{fc90becff} and the four limit variants report exactly what
+\ms{v2.0.0} reports, file by file: the 58 occurrences that must be reported, none
+of the 1,316 that must not, and none of the three ambiguous ones. The rule's own
+tests, 574 linted units, give no difference either.
+
+\textbf{This is evidence that nothing regressed. It is not evidence that the corrections
+work}, because the corpora do not reach the corrected code. All 1,377
+occurrences are type references (1,371) or type parameter defaults (6). None is a
+\code{new} expression (RV2), and RV1 concerns another rule. A build that counts
+how often the changed code runs gives zero for the rest (\autoref{tab:pr-reach}):
+no function field and no inferred return type is examined for any of the
+1,377. The reason is structural: 1,373 of the occurrences are in declaration files,
+which have neither function bodies nor field initializers. The same applies to the inference of field
+types in \sha{fc90becff}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{How much of the corrected code the experiments reach, counted by a build
+of \sha{bd0fe74d3} (\file{experiments/scripts/budget-usage.sh}). \emph{Largest}
+is the largest number of types expanded from one declaration for one type
+parameter; the budget is 50.}
+\label{tab:pr-reach}
+\begin{tabular}{@{}L{0.28}R{0.15}R{0.13}R{0.16}R{0.15}R{0.13}@{}}
+\toprule
+Run & Type parameters analyzed & Function fields & Inferred return types & Types expanded & Largest\\
+\midrule
+suite, 97 cases & 87 & 0 & 0 & 0 & 0\\
+corpus \code{sources} & 3 & 0 & 0 & 0 & 0\\
+corpus \code{libs} & 6 & 0 & 0 & 0 & 0\\
+corpus \code{packages} & 41 & 0 & 0 & 0 & 0\\
+the rule's own tests & 285 & 0 & 11 & 5 & 1\\
+probes (\autoref{sec:probes}) & 12 & 2 & 4 & 205 & 50\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The evidence for the corrections of RV1, RV3, RV4 and RV5 is therefore the 15
+cases, the probes, the other adversarial programs and the author's tests, all of
+them written for these defects. How often the patterns occur in application code
+is unknown.
+
+\subsection{Regression Testing}
+\label{sec:regression}
+
+\subsubsection{Differences on the rule's own tests}
+\label{sec:tests-corpus}
+Linting the test snippets of the baseline and of \ms{v2.0.0} with every build
+lists what each change does to existing expectations
+(\file{results/summaries/realworld.md}). Of the 467 units both the baseline
+and \ms{v2.0.0} can run, 124 change: \ms{v2.0.0} adds 44 reports and removes
+100 (each unit is listed in \file{results/raw/realworld/tests.txt}). From
+\ms{v1.2.0} to \ms{v2.0.0} nothing changes, and of the corrections only the D3
+prototype changes any unit: 10 units gain one report each. The baseline cannot run 76 units, whose options its schema
+rejects; \ms{v1.0.0} to \ms{v1.3.0} cannot run 70 for the same reason and 252
+without a program.
+
+\subsubsection{Experiment J: parser backends}
+\label{sec:exp-backends}
+typescript-eslint can parse with the classic TypeScript compiler API or, as
+an experimental option, with the native compilers tsgo and tsrs, chosen with
+an environment variable
+(\code{TYPESCRIPT\_ESLINT\_\codebreak EXPERIMENTAL\_\codebreak BACKEND}).
+\file{experiments/scripts/backends.sh} ran the test files of
+\code{no-invalid-void-type} and \code{no-unnecessary-type-arguments} three
+times per backend, at the baseline and at \ms{v2.0.0}, each extracted with
+\code{git archive} and linked to the checkout's installed packages
+(\file{results/raw/backends}). Versions: TypeScript~6.0.3, tsgo
+7.1.0-dev.20261009.1, tsrs 7.1.0-rc.1, vitest 5.1.0.
+
+All 18 runs exited with status~0 (\autoref{tab:exp-j}). At \ms{v2.0.0}, the
+four tests of JSDoc \code{@template} declarations in the fixture project
+(\code{Box}, \code{Listener}, \code{MaybeSetter}, \code{makeBoxReader}) are
+skipped on tsgo and tsrs, as the test file specifies; all other tests pass.
+No run logged that it fell back to the classic backend. The workspace
+packages the tests import were built once from \ms{v2.0.0}; a checksum of
+their built files was the same before and after the runs, and the checkout
+had no modified files (\file{provenance.txt}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experiment J: tests of the two rules per backend, three runs each,
+on 2026-12-20 from 18:06:17 to 18:09:34~UTC.}
+\label{tab:exp-j}
+\begin{tabular}{@{}L{0.30}L{0.16}R{0.13}R{0.13}R{0.13}R{0.15}@{}}
+\toprule
+Commit & Backend & Passed & Failed & Skipped & Runs\\
+\midrule
+baseline \sha{05c212380} & classic, tsgo, tsrs & 167 & 0 & 0 & 3 each\\
+\ms{v2.0.0} \sha{7e62194e0} & classic & 384 & 0 & 0 & 3\\
+\ms{v2.0.0} \sha{7e62194e0} & tsgo, tsrs & 380 & 0 & 4 & 3 each\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The later revisions.} The same procedure ran once per backend at
+\sha{fc90becff} on 2026-12-23
+(\file{results/raw/subsequent-revisions/backends}): 458 tests passed on the classic backend, and 454 on tsgo and on tsrs, where the same four are skipped. No test failed. \autoref{sec:many-members} and \autoref{sec:ci-newest} give the tests at \sha{cbd1deb0a}.
+
+\paragraph{Machine load.} Unlike the timed suites, experiment J ran while
+other CPU-heavy tests and benchmarks ran on the same machine:
+the 1-minute load average was 3.58 at the start and 13.25 at the end. The
+test durations it records are therefore not compared; only the outcomes are
+used.
+
+\subsubsection{Tests added after the review}
+\label{sec:pr-tests}
+With the seven corrections, the pull request gains 53 tests, 44 for \code{no-invalid-void-type} and 9 for
+\code{no-unnecessary-type-arguments} (\autoref{tab:pr-tests}). On \ms{v2.0.0}, 23 of
+them fail, four with a stack overflow; the other 30 are controls. All 53 pass on
+\sha{bd0fe74d3}, on the classic TypeScript 6.0.3 and 4.8.4 and on both native
+backends.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The author's new tests by finding
+(\file{author-checks/red-green.txt}, \file{regression-matrix.csv}).}
+\label{tab:pr-tests}
+\begin{tabular}{@{}L{0.20}R{0.16}R{0.24}R{0.20}R{0.20}@{}}
+\toprule
+Finding & New tests & Fail at \sha{7e62194e0} & of these, overflow & Fail at \sha{bd0fe74d3}\\
+\midrule
+RV1 & 7 & 5 & 0 & 0\\
+RV2 & 9 & 4 & 0 & 0\\
+RV3 & 14 & 5 & 0 & 0\\
+RV4 & 8 & 5 & 0 & 0\\
+RV5 & 15 & 4 & 4 & 0\\
+\midrule
+Total & 53 & 23 & 4 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The author also reports that the whole test suite of the plugin passes locally
+(34,989 passed, 175 skipped), and that undoing or distorting any of 12 parts of the
+corrections makes at least one test fail or the test run crash
+(\file{author-checks/mutants.txt}). The project's own CI ran the new tests on the
+pushed commit (\autoref{sec:ci-updated}). 
+
+\sha{fc90becff} adds 21 further tests of initialized fields for \code{no-invalid-void-type}.
+
+\subsubsection{Tests in continuous integration}
+\label{sec:ci-tests}
+The continuous integration of the project also runs the tests. For the reviewed commit, the job logs show the rule's tests running on several Node.js versions, on
+the oldest supported TypeScript version and on the native backends
+(\autoref{tab:ci-jobs}). Each job that ran the rule's test file ran all 311
+tests; the oldest-TypeScript job skipped 2 of them and the tsgo job 4. The tsrs job of the project service ran no test file of either
+rule, so CI did not test the rule with tsrs; experiment~J did
+(\autoref{sec:exp-backends}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Jobs of run 50605453973 that ran the test files of the two rules,
+from their logs.}
+\label{tab:ci-jobs}
+\begin{tabular}{@{}L{0.58}L{0.24}L{0.18}@{}}
+\toprule
+Job & Test file & Tests\\
+\midrule
+Unit Tests (ubuntu-latest, Node 24, eslint-plugin, shard 4/4) & no-invalid-void-type & 311\\
+Unit Tests (ubuntu-latest, Node 18, eslint-plugin, shard 4/4) & no-invalid-void-type & 311\\
+Unit Tests (eslint-plugin, oldest TypeScript, 2/2) & no-invalid-void-type & 311, 2 skipped\\
+Unit Tests with Project Service (eslint-plugin, tsgo, 4/4) & no-invalid-void-type & 311, 4 skipped\\
+Unit Tests (ubuntu-latest, Node 24 and 18, shard 3/4) & no-unnecessary-type-arguments & 73 each\\
+Unit Tests (eslint-plugin, oldest TypeScript, 2/2) & no-unnecessary-type-arguments & 73\\
+Unit Tests with Project Service (eslint-plugin, tsgo, 3/4) & no-unnecessary-type-arguments & 73\\
+Unit Tests with Project Service (tsrs, ubuntu-latest) & neither & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\phantomsection
+At \sha{bd0fe74d3}, the logs of the 16 jobs that concern the plugin or tsrs were saved.
+
+\autoref{tab:ci-updated} compares the
+tests of the two rules with the earlier run: 44 and 9 more, the 53 new tests of
+\autoref{sec:pr-tests}. The tsrs job again ran no test file of either rule. The four Node~24 jobs together passed
+35,014 tests of the plugin and skipped 175; the four tsgo jobs passed 35,009
+and skipped 180; the two jobs with the oldest supported TypeScript passed 29,368 and
+skipped 239. No test failed.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tests of the two rules' test files in CI, from the job logs of the two
+runs.}
+\label{tab:ci-updated}
+\begin{tabular}{@{}L{0.46}R{0.27}R{0.27}@{}}
+\toprule
+Test file and environment & Run 50605453973, \sha{7e62194e0} & Run 51253326205, \sha{bd0fe74d3}\\
+\midrule
+no-invalid-void-type, Node 18 and 24 & 311 & 355\\
+no-invalid-void-type, oldest TypeScript & 311, 2 skipped & 355, 2 skipped\\
+no-invalid-void-type, tsgo & 311, 4 skipped & 355, 4 skipped\\
+no-unnecessary-type-arguments, all of these & 73 & 82\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At \sha{e7d9df92c} and \sha{fc90becff}, all 29 jobs of the CI workflow succeeded; their
+logs were not saved. \autoref{sec:ci} gives the checks of every commit over time.
+
+\subsubsection{Coverage}
+\label{sec:coverage}
+Codecov reports two figures, which answer different questions.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[Patch coverage] is the share of the lines the pull request adds or
+modifies that tests execute. It is 100\,\% against a target of 90\,\%:
+``All modified and coverable lines are covered by tests.'' Of the seven
+source files Codecov lists, six are covered completely; \file{misc.ts}, whose
+changed lines contain nothing coverable, stays at 98.59\,\%.
+\item[Project coverage] is the share of all coverable lines of the repository
+that tests execute. It is 91.06\,\% at the head against 91.34\,\% at the base
+\sha{05c2123}, a change of $-0.29$ percentage points, with 470 more lines,
+372 more hits, 56 more misses and 42 more partially covered lines.
+\end{description}
+The two figures do not contradict each other, but the decline of the project
+figure is not explained by the data saved. Codecov lists every one of its 17
+flags as rising (by 0.01 to 8.42 percentage points), and notes that its report
+is 11 commits behind the head of \code{main}. Where the 56 additional missed
+lines are was not examined. 
+
+At \sha{bd0fe74d3}, Codecov gives a patch coverage of 99.75\,\%, down from 100\,\%: one line of
+\file{getTypeParameterUses.ts} is covered only partially. Project coverage is
+91.08\,\%, a change of $-0.26$ percentage points from the same base
+\sha{05c2123}.
+
+At \sha{fc90becff}, the patch coverage is 99.76\,\%, with one line covered partially, and the project coverage
+91.76\,\%, now compared with \sha{6a7b0ea} ($+0.14$ percentage points).
+
+\subsection{Adversarial Evaluation}
+\label{sec:adversarial}
+
+\subsubsection{Findings of the review}
+
+\label{sec:review}
+On 2026-12-20 at 13:09:18~UTC, hoanle0126, whose GitHub association with the
+repository is \emph{contributor}, submitted a review of \pr{13433} with state
+\emph{commented} on the head \sha{7e62194e0} (review 6430338996). Its four
+inline comments report five potential defects, which this report calls RV1 to
+RV5 (R1 to R5 in the files of \file{results/raw/review}; not to be confused with
+the rules R1 to R8 of the reference semantics). The findings, their explanations and their examples are the reviewer's.
+The comments, their timestamps and URLs were saved read-only on 2026-12-20 at
+18:11:25~UTC (\file{evidence/github/raw/review-snapshot-2026-12-20T18-11Z});
+then, all four threads were unresolved and not outdated, and the pull request
+was open, not merged and \emph{review required}. Nothing was posted to the pull
+request by this study. The study checked whether the reported symptoms reproduce on its
+builds (\file{experiments/scripts/review-symptoms.mts},
+\file{results/raw/review}). \autoref{tab:review} summarizes the result.
+
+{\small
+\begin{longtable}{@{}L{0.06}L{0.30}L{0.30}L{0.34}@{}}
+\caption{The review's reported defects and whether their symptoms reproduce
+(15 cases including controls, on the baseline, \ms{v2.0.0} and
+\code{v2.0.0-allfixes}; \file{results/raw/review/README.md}).}
+\label{tab:review}\\
+\toprule
+& Reported by the reviewer (comment, file:line) & Reproduction at \ms{v2.0.0} & Relation to this report\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\emph{\autoref{tab:review}, continued}}\\
+\toprule
+& Reported by the reviewer (comment, file:line) & Reproduction at \ms{v2.0.0} & Relation to this report\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RV1 & \code{no-unnecessary-type-arguments} autofixes away \code{<string>} in \code{typeof import('./mod').make<string>} (\href{\repoURL/pull/13433\#discussion_r4993096823}{r4993096823}, \file{no-unnecessary-type-arguments.ts:109}) & reproduced: reported and fixed; the checker's type of the alias changes from \code{(value: string) => string} to \code{<T = string>(value: T) => T}. Also with a qualified name; controls as expected & new: not found by this study; not addressed by the prototypes (\code{allfixes} behaves the same)\\
+RV2 & with an explicit \code{constructor}, \code{new} skips the class's type parameters (\href{\repoURL/pull/13433\#discussion_r4993096827}{r4993096827}, \file{getTypeParametersForTypeArguments.ts:106}) & reproduced: \code{new Box<void>(undefined, 'a')} not reported; the implicit-constructor control is reported & the same defect as D2 (\autoref{sec:d2}), reported independently; the D2 prototype reports the case\\
+RV3 & initializers are skipped, so arrow-function class fields such as \code{get = (): T => this.value} cause false positives (\href{\repoURL/pull/13433\#discussion_r4993096829}{r4993096829}, \file{getTypeParameterUses.ts:179}) & reproduced: both of the reviewer's fields are reported, the equivalent methods are not; a data field is reported, as it should be & new; not addressed by the prototypes\\
+RV4 & \code{visited} ignores the position, so a type such as \code{T | null} seen first in a non-last parameter is skipped in a return type: an order-dependent false positive (\href{\repoURL/pull/13433\#discussion_r4993096832}{r4993096832}, \file{getTypeParameterUses.ts:335}) & reproduced: with the inferred return type \code{\{ set: (x: T | null, label: string) => \{\}, read: () => this.v \}} \code{void} is reported, with the members reversed it is not & new; not addressed by the prototypes\\
+RV5 & without a depth limit, recursive inline mapped types bypass \code{visited} and overflow the stack (same comment) & reproduced: \code{RangeError: Maximum call stack size exceeded} in TypeScript's \code{instantiateType} while the rule walks the inferred return type; \code{tsc} checks the file without diagnostics and the baseline lints it; a finite 60-level nesting terminates & new; not addressed by the prototypes\\
+\end{longtable}
+}
+
+For RV5, a walk of the same type with the compiler API, without recursion,
+found a new type object at each of 3,000 levels, each printed with the same 91
+characters, and ended without an error
+(\file{results/raw/review/r5-iterative-probe.txt}). This is consistent with the
+reviewer's explanation that the recursion bypasses \code{visited}, which is
+keyed by type identity. Why the recorded stack at the overflow has only 45
+frames, and which code consumes the stack, was not established; raising V8's
+stack size did not avoid the overflow. The reproduction runs started under a
+1-minute load average of 147.6, caused by other tests on the same
+machine, so their durations are not reported.
+
+\paragraph{Results by build.}
+\phantomsection
+
+\label{sec:pr-cases}
+The 15 cases were written before the corrections and have not been
+changed. \autoref{fig:pr-evaluation}a shows the results. \sha{bd0fe74d3}
+gives the expected result on all 15, and so do \sha{fc90becff} and the four limit variants.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig14-post-review.pdf}
+\caption{Results after the review (\file{results/summaries/post-review.md}).
+(a) The 15 cases of the review. R1a to R5b are the identifiers in
+\file{results/raw/review}; they belong to RV1 to RV5, not to the rules R1 to R8 of
+the reference semantics. (b) The 12 probes of \autoref{sec:probes}.
+(c) Decisions for finite types by budget. (d) Work on types that expand without
+end, by budget; \ms{v2.0.0} overflows on all of them.}
+\label{fig:pr-evaluation}
+\end{figure}
+
+At \ms{v2.0.0}, \textbf{seven} cases do not have the expected result. Six are wrong decisions
+(R1a, R1b, R2a, R3a, R3c and R4a). The seventh, R5a, ends in a stack overflow and
+produces no decision at all. Two similar numbers
+belong to other sets: \code{v2.0.0-allfixes} fails six of the 15, because its D2
+correction repairs R2a; and the author's own 13 examples also have seven
+failures at \ms{v2.0.0}, of which two are overflows
+(\file{author-checks/threads.txt}).
+
+The baseline differs from the expected result on four cases (R1c, R2a, R2b and
+R3e). They are missing reports in type arguments that the baseline does not
+check.
+
+\subsubsection{Probes of the corrections}
+\label{sec:probes}
+To look for limits of the corrections, 12 probes vary the corrected patterns.
+All of them compile. \sha{bd0fe74d3} decides six of the 12 wrongly
+(\autoref{fig:pr-evaluation}b): four false positives on fields whose initializer is not itself
+a function (P6 to P9), a class expression held by a variable (P3), and a type beyond
+the budget (P12). \sha{fc90becff} corrects P6 to P9 and decides two wrongly, P3 and P12. The limit variants also decide P12 correctly, except the member limit.
+\autoref{sec:pr-remaining} lists the errors that remain.
+
+\subsubsection{Programs for the later revisions}
+\label{sec:later-results}
+\autoref{tab:later-results} summarizes the decisions of the five builds on all adversarial
+programs. Of the 36 class fields, 25 make \code{void} meaningful. \sha{bd0fe74d3} accepts only one of
+them, the field that is initialized with a function directly, and reports the
+other 24 wrongly. \sha{fc90becff} decides all 36 correctly.
+
+The 17 finite inferred types lie around the limits of the search, and 16 of them require a report.
+\sha{bd0fe74d3} and \sha{fc90becff} miss ten of these, all with more than 50 types from one
+declaration. \ms{v2.0.0}, which has no limit, decides all 17 correctly. On the ten inferred types
+that expand without end, \ms{v2.0.0} never reaches a decision: it overflows the stack on
+nine and exhausts a heap of 1,024~MB on the tenth. All later builds end on all ten.
+
+The eight classes with many fields show a side effect of \sha{fc90becff}. If a class has more than 50
+fields whose initializers mention \code{this} and take their types from one
+declaration, the budget is exhausted and an invalid \code{void} is no longer reported (two programs, with
+51 and 60 fields). \sha{bd0fe74d3} does not infer the types of these fields and reports all eight.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Wrong decisions on the adversarial programs and on the correctness suite, by build
+(\file{results/summaries/subsequent-revisions.md}). \emph{False} and \emph{missed} count reports;
+\emph{no end}: the analysis did not finish. The last two builds are local experiments; \autoref{tab:comparison} adds the two member limits.}
+\label{tab:later-results}
+\begin{tabular}{@{}L{0.27}L{0.145}L{0.145}L{0.145}L{0.145}L{0.15}@{}}
+\toprule
+Programs & \ms{v2.0.0} & \sha{bd0fe74d3} & \sha{fc90becff} & shared limit & selective limit\\
+\midrule
+15 cases of the review & 7 & 0 & 0 & 0 & 0\\
+12 probes & 9 & 6 & 2 & 1 & 1\\
+36 class fields & 25 false & 24 false & 0 & 0 & 0\\
+17 finite inferred types & 0 & 10 missed & 10 missed & 3 missed & 1 missed\\
+10 endless inferred types & 10 no end & 0 & 0 & 0 & 0\\
+8 classes with many fields & 0 & 0 & 2 missed & 0 & 0\\
+\midrule
+97 cases of the suite & 8 missed & 7 missed & 7 missed & 7 missed & 7 missed\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Performance}
+
+\label{sec:experiments}
+Experiments A to K (\autoref{tab:experiments}) measure the builds up to the reviewed commit. They
+have not been repeated for the later revisions, whose cost was measured separately
+(\autoref{sec:later-cost}). \autoref{app:tables} contains the complete tables.
+Experiment~B is reported in \autoref{sec:exp-b} and experiment~J in \autoref{sec:exp-backends}.
+
+\subsubsection{Experiment A: baseline and \texorpdfstring{\ms{v2.0.0}}{v2.0.0}}
+\label{sec:exp-a}
+On the two scenarios without \code{void} type arguments, \code{no-void} and
+\code{return-voids}, the cold overhead of \ms{v2.0.0} is $-4.0$ and 1.0~ms,
+within the interquartile ranges: a program with no \code{void} type argument
+pays nothing. Where the rule has type arguments to judge, the cold overhead
+ranges from 18.1~ms (\code{deep-nesting}) to 119.6~ms
+(\code{inferred-returns}), against $-3.9$ to 17.0~ms for the baseline. Warm,
+the overhead of \ms{v2.0.0} is between $-1.5$ and 25.4~ms (\code{multi-file}), against $-2.3$ to
+14.4~ms for the baseline (all 17 scenarios). The reports differ as the reference semantics
+requires: \ms{v2.0.0} reports the data uses of \code{distinct-generics} (300)
+and \code{mutual-recursion} (600), which the baseline accepts, and accepts the
+1,000 calls of \code{calls} and the 300 inferred returns of
+\code{inferred-returns}, which the baseline reports.
+
+\subsubsection{Experiment C: with and without type information}
+\label{sec:exp-c}
+Without a program (\code{v2.0.0:untyped}), \ms{v2.0.0} costs what the baseline
+costs: on \code{calls}, 26.4~ms cold against 28.9~ms, and on
+\code{distinct-generics} 42.7 against 44.1~ms. It then reports nothing in the
+type arguments, as documented. With \code{allowInGenericTypeArguments: false}
+it requests no type information either, costs about the same (28.4 and
+43.9~ms) and reports every \code{void} type argument, as the baseline does with
+that option. The cost of the type-aware decision is therefore paid only by
+configurations that provide type information, and is the difference between
+the typed and untyped columns: 39.6~ms on \code{calls}, 44.9~ms on
+\code{distinct-generics} and 31.6~ms on \code{lib-types} in this suite.
+
+\subsubsection{Experiment D: cold, warm and first lint of a process}
+\label{sec:exp-d}
+In the synthetic scenarios, the warm lint of \ms{v2.0.0} is up to 75\,\%
+faster than its cold lint (\code{inferred-returns}: 39.6 against 160.1~ms;
+\autoref{fig:coldwarm}a), because the program caches and the checker's own
+caches are filled. Where the cold lint asks the checker little, as in
+\code{lib-types} or \code{return-voids}, the two are within 4\,\%. In a fresh process
+(\autoref{fig:coldwarm}b, 15 processes per build), the first lint also runs the
+code of the rule and of the checker for the first time, before the JIT compiler
+has optimized it; loading the modules is not included. On \code{calls} it takes 83.6~ms with
+\ms{v2.0.0}, 56.9~ms with the baseline and 10.9~ms without the rule; the
+second lint in the same process, of the same program, takes 12.8, 12.7 and
+9.8~ms. On \code{lib-types} and \code{multi-file} the first lint takes 78.0 and
+86.4~ms against 57.7 and 64.4~ms, and the second 28.0 and 29.7 against 18.8
+and 20.7~ms. A user who lints once from the command line thus pays about
+20 to 27~ms more than with the baseline in these scenarios, and up to 9.2~ms
+more when the same program is linted again.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig10-cold-warm.pdf}
+\caption{Experiments B and D. (a) Cold and warm medians of the 17 synthetic
+scenarios for the lint without the rule, \ms{v1.2.0} and \ms{v2.0.0}
+(logarithmic axis). (b) First and second lint of a fresh process, 15
+processes per build, with interquartile ranges; both lint the same program.}
+\label{fig:coldwarm}
+\end{figure}
+
+\subsubsection{Experiment E: nesting depth}
+\label{sec:exp-e}
+One hundred aliases nest their type parameter in 1 to 64 levels of
+\code{Box<\dots>} and are each instantiated with \code{void}
+(\autoref{fig:runtime}a). The search dequeues 101 nodes at every depth
+(\file{results/processed/benchmark-counters.csv}); the depth only lengthens
+the declarations the walk and the checker read. The cold overhead of
+\ms{v2.0.0} grows from 11.1~ms at depth~1 to 40.2~ms at depth~64, far less than
+in proportion to the depth; the warm overhead stays below 8~ms. Without type information the rule costs
+nothing measurable at any depth.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig09-runtime-depth.pdf}
+\caption{Experiments E and F. (a) Cold medians against nesting depth, with
+interquartile ranges. (b) Cold medians against graph size $n$ for hubs,
+chains and cycles (logarithmic axes). (c) Nodes the searches dequeue, from
+the counter build, with $n$ and $n^2$ for reference.}
+\label{fig:runtime}
+\end{figure}
+
+\subsubsection{Experiment F: type-parameter graphs}
+\label{sec:exp-f}
+Chains of $n$ forwarding aliases, ending in a property (negative) or a return
+type (positive), and cycles of $n$ aliases are linear: the searches dequeue
+$n$ nodes, and at $n=800$ the cold overhead of \ms{v2.0.0} is 26.4~ms on the
+negative chain and 22.7~ms on the cycle. Hubs are quadratic, as
+\autoref{sec:hub} explains: $n(n+5)$ dequeued nodes and 745.1~ms cold at
+$n=1{,}600$, against 32,251.5~ms at \ms{v1.0.0}
+(\autoref{fig:runtime}b,~c).
+
+On the hub family, the counting build shows how the searches repeat work. The $n$ searches dequeue $n(n+5)$ nodes, 2,568,000 for $n=1{,}600$,
+while chains and cycles of $n$ type parameters, measured up to $n=800$, dequeue $n$
+(\file{results/processed/benchmark-counters.csv}).
+
+The time follows (\autoref{fig:runtime}b). From $n=800$ to $n=1{,}600$ the
+cold overhead over the lint without the rule grows from 191.3 to 614.9~ms at
+\ms{v2.0.0}, a factor of 3.2. At \ms{v1.0.0}, which recomputes the hub's uses,
+with its $n$ type arguments, in every search, it grows from 7,611 to
+32,121~ms, a factor of 4.2, and is 52 times that of \ms{v2.0.0}. \ms{v1.1.0}
+caches the uses within a file and removes that factor. From \ms{v1.3.0} on,
+the warm lint answers from the program cache: 142.0~ms for \ms{v2.0.0} at
+$n=1{,}600$, against 123.5~ms without the rule. The pattern is synthetic. How
+common such hubs are in real code was not measured; on the largest real
+project measured (experiment~I) \ms{v2.0.0} and the baseline take
+the same time (380.8 and 381.6~ms cold). 
+
+\subsubsection{Experiment G: files sharing declarations}
+\label{sec:exp-g}
+$k$ files each instantiate the same 50 declarations of a shared file with
+\code{void}. The uses of the 50 type parameters are computed once whatever
+$k$ is, and the share of queries answered from the program cache rises from
+0.80 at $k=5$ to 0.988 at $k=80$. The cold overhead of \ms{v2.0.0} grows
+linearly with $k$, from 4.1~ms at $k=1$ to 59.8~ms at $k=80$, which is the
+checker resolving each file's type arguments.
+
+\subsubsection{Experiment H: one program or one per file}
+\label{sec:exp-h}
+The 64 files of $k=64$ are linted either with one program or with a program
+each. With one program, the uses are computed 50 times; with 64 programs,
+3,200 times, and the cold lint takes 214.9~ms against 132.4~ms (55.8 and
+58.5~ms without the rule). Warm, both take about 85~ms. A setup that creates a
+program per file loses the benefit of the program cache.
+
+\subsubsection{Experiment I: a real project}
+\label{sec:exp-i}
+The 248 source files of \file{packages/eslint-plugin/src} at \ms{v2.0.0}, in
+one program, contain a single \code{void} type argument that reaches the
+checker. Cold, the lint takes 381.6~ms with the baseline, 380.8~ms with
+\ms{v2.0.0}, 378.7~ms without type information and 359.8~ms with
+\code{v2.0.0-allfixes}, with interquartile ranges of 18 to 26~ms that overlap;
+without the rule it takes 301.1~ms. On this project the type-aware analysis
+has no measurable cost. The single type argument says more about the project
+than about the analysis, so experiment~I bounds the cost of the rule's
+listener, not that of the analysis.
+
+\subsubsection{Experiment K: options}
+\label{sec:exp-k}
+A file with 160 \code{void} type arguments (40 each of a data type, a
+getter, a \code{this}-parameter handler and \code{Promise}) is linted under
+eight configurations of \ms{v2.0.0}. The reports follow the configurations: 80 by
+default, 40 with \code{allowAsThisParameter}, 40 or 79 with allowlists of 40
+names or one name, 160 with \code{allowInGenericTypeArguments: false} and 120
+with a list of names. Allowlists cost 2.1 to 4.0~ms cold over the default
+(11.8~ms), because each type argument is matched against the specifiers. The
+deprecated syntactic modes cost what the baseline costs (7.1 and 7.3 against
+6.5~ms).
+
+\subsection{Memory Consumption}
+
+\label{sec:exp-memory}
+\autoref{fig:memory} shows the memory allocated during the cold lint and the
+heap retained after it, and the heap left after the programs of
+\autoref{sec:gc} are released. Allocation rises with the work the checker
+does: on \code{trailing-with-bodies} 57.3 and 57.0~MB at \ms{v1.1.0} and \ms{v1.2.0},
+22.8~MB from \ms{v1.3.0} on, and 57.4~MB again with
+\code{v2.0.0-allfixes}. The retained heap does not follow the number of cache
+entries: \code{distinct-generics}, with 600 cached type parameters, retains
+0.17~MB, while \code{inferred-returns}, with 300, retains 2.4~MB from
+\ms{v1.1.0} on. Most of the retained memory is therefore likely to be types
+that the checker created for the inferred return types and keeps with its
+program (a hypothesis; the heap was not attributed to objects).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig11-memory.pdf}
+\caption{Memory. (a) Allocated during the cold lint and (b) retained after
+it, medians per scenario and build (synthetic suite). (c) Heap after the
+programs are released and ESLint's last reference is replaced, relative to
+the start of each build (\autoref{sec:gc}).}
+\label{fig:memory}
+\end{figure}
+
+\paragraph{Release of programs.}
+\phantomsection\label{sec:gc-results}
+
+In the recorded run (\file{results/processed/memory.csv}), every build,
+including the baseline and the build without the rule, had 9 of 10 programs
+collected before the flush, the last one being still referenced by ESLint.
+After the flush, 10 of 10 were collected in 20 of the 21 measurements. The
+exception is \ms{v2.0.0} on \code{multi-file}, the last of seven builds in that
+process, which reported program~9 as not collected; its heap after the flush,
+0.41~MB above the start of the build, was within the range of the other
+builds of the rule (0.18 to 1.63~MB). Three repetitions with \ms{v2.0.0} first and last
+collected 10 of 10 in all six \ms{v2.0.0} measurements
+(\file{results/raw/benchmarks/memory-recheck}). They ran while experiment~J and
+other CPU-heavy work used the same machine, which does not
+affect what is collected. The observation is therefore that the caches did
+not keep programs alive in 8 of the 9 measurements of \ms{v2.0.0} (3 recorded,
+6 repeated), and that the single exception did not reproduce. A finalization callback that
+did not run in time would explain it, as JavaScript makes no promise about
+when finalization callbacks run, but this was not tested (a hypothesis).
+
+\subsection{Comparison of Implementation Variants}
+\label{sec:variants-results}
+
+\subsubsection{Experiment B: the milestones}
+\label{sec:exp-b}
+\autoref{tab:exp-b} selects the scenarios where the milestones differ most;
+\autoref{fig:coldwarm}a shows all 17. The cost of \ms{v1.0.0} is that of
+resolving receivers and walking declarations. \ms{v1.1.0} adds inference,
+which costs most on \code{inferred-returns} and \code{trailing-with-bodies}.
+\ms{v1.3.0} brings the cold lint of the multi-file scenarios much closer to
+the baseline, and many warm lints close to the lint without the rule (\autoref{sec:caches},
+\autoref{sec:deferred}). \code{v2.0.0-allfixes} differs from \ms{v2.0.0} only
+on \code{trailing-with-bodies} (449.2 against 95.7~ms) and
+\code{trailing-parameters} (79.7 against 76.9~ms, within the quartiles),
+which also gain the 300 and 150 reports that the D3 correction adds.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experiment B: cold medians in milliseconds for five scenarios. The
+first column is the lint without the rule.}
+\label{tab:exp-b}
+\begin{tabular}{@{}L{0.22}R{0.08}R{0.10}R{0.085}R{0.085}R{0.085}R{0.085}R{0.085}R{0.095}@{}}
+\toprule
+Scenario & empty & baseline & v1.0.0 & v1.1.0 & v1.2.0 & v1.3.0 & v2.0.0 & allfixes\\
+\midrule
+\code{cross-file-forwarding} & 47.6 & 62.1 & 333.6 & 496.6 & 439.5 & 86.1 & 83.1 & 84.0\\
+\code{trailing-with-bodies} & 56.0 & 59.0 & 97.2 & 447.4 & 438.5 & 92.8 & 95.7 & 449.2\\
+\code{inferred-returns} & 40.6 & 41.9 & 79.5 & 153.4 & 151.6 & 166.4 & 160.1 & 160.9\\
+\code{multi-file} & 43.3 & 60.3 & 103.3 & 116.6 & 114.5 & 78.6 & 84.5 & 77.1\\
+\code{long-cycles} & 45.0 & 50.1 & 128.9 & 139.3 & 139.9 & 139.5 & 142.8 & 133.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The program-scoped caches of \ms{v1.3.0} matter where files share declarations. On
+\code{cross-file-forwarding}, 80 files that forward \code{void} through the
+same 100-alias chain of a shared file, the cold lint takes 86.1~ms at \ms{v1.3.0} against
+439.5~ms at \ms{v1.2.0}; on \code{multi-file}, 78.6 against 114.5~ms. In the
+warm lints, which reuse the program, \ms{v1.3.0} and later answer from the
+cache: on \code{long-cycles} 59.5~ms warm against 148.0~ms at \ms{v1.2.0}
+(51.5~ms without the rule).
+
+\subsubsection{Three designs of the bound}
+\label{sec:budget-results}
+\autoref{tab:pr-designs} compares the three designs of the correction for RV5
+(\autoref{sec:pr-causes}) on the same programs. Only the last one ends on every
+endless program and decides every finite program correctly.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Three designs of the correction for RV5
+(\file{experiments/scripts/bound-designs.mts}). In the finite programs,
+\code{T} is used only in a parameter that callers cannot leave out, so a report
+is expected. \emph{Endless} programs contain types that expand without end; the
+analysis must end. Wrong results are in bold.}
+\label{tab:pr-designs}
+\begin{tabular}{@{}L{0.35}L{0.13}L{0.13}L{0.13}L{0.13}L{0.13}@{}}
+\toprule
+Program & Expected & \ms{v2.0.0}, no bound & \sha{83ae94a0b}, depth cap & \sha{502bc0524}, count & \sha{bd0fe74d3}, count, queue\\
+\midrule
+two types nested & report & report & report & report & report\\
+three types nested & report & report & \textbf{accept} & report & report\\
+50 types nested & report & report & \textbf{accept} & report & report\\
+\code{\{ q: one, p: wrap(wrap(one)) \}} & report & report & report & report & report\\
+the same, \code{p} before \code{q} & report & report & \textbf{accept} & report & report\\
+endless, 1 to 40 declarations & ends & \textbf{overflow} & ends & ends & ends\\
+endless, 80 and 160 declarations & ends & \textbf{overflow} & ends & \textbf{overflow} & ends\\
+endless, through 40 array levels & ends & \textbf{overflow} & ends & \textbf{overflow} & ends\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\autoref{fig:pr-evaluation}c and~d show what the number means, measured on a
+build whose budget can be set
+(\file{experiments/regression/budget-counters.patch},
+\file{experiments/scripts/budget-boundary.mts}). With a budget of 10, 50 or 200,
+the finite programs are judged correctly up to that number of types and not
+beyond, and an endless type costs exactly the budget for each declaration
+involved: with 50, rings of 1, 2, 10 and 40 declarations take 50, 100, 500 and
+2,000 expansions. The size of the types that are judged exactly and the cost of
+the endless ones grow together, in proportion to the budget.
+
+By the author's account, 50 was the largest
+value tried that did not overflow a small stack while the walk was still
+recursive. With the queue, that reason no longer applies, and the choice only
+balances cost against missed reports. The measurements do not favor 50 in
+particular: apart from the programs written to cross the boundary, the largest
+use of the budget in \autoref{tab:pr-reach} is one type per declaration, in the
+rule's own tests.
+
+\subsubsection{Limits and cost of the later revisions}
+\label{sec:later-cost}
+The shared and the selective limit are higher for finite types. On the 17 finite programs
+(\autoref{tab:later-results}), the shared limit misses three: 1,002 types side by side, and
+two programs with 49 types from each of 25 declarations, which together exceed the shared 1,000. \sha{fc90becff} reports the
+latter two, so the shared limit is not an improvement in every case. The selective limit misses one, 500 nested types.
+
+\autoref{tab:later-cost} gives the cost of one lint. The heap growth of \sha{fc90becff} equals that of \sha{bd0fe74d3} within 1\,\%, and
+its times differ by at most 9\,\%.
+The shared limit makes types that expand from few declarations more expensive, by a factor of
+up to 9.9 in time and 12.3 in heap growth (E5), because each search may expand 1,000 types instead of 50. It is cheaper on the ring of 160 declarations and
+on the doubling chain, where it
+stops earlier. The selective limit takes between 0.49 and 1.71 times the time of \sha{bd0fe74d3} on the endless types, and the member limit between 0.43 and 1.22 times. The selective member limit, which the table omits, takes up to 1.87 times (E8). The largest absolute cost of the selective limit is on the ring of 160 declarations, where it allows 100 types for each of them.
+These programs do not show its worst case. Its limits count for each inferred member and each declaration
+separately, so the work can grow with the product of the two numbers. E7 has many declarations and one
+member, E9 many members and one recursive declaration; no program of the table combines them. \autoref{sec:many-members} does.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Cost of the later revisions: median time of one lint with a new program, in
+milliseconds, and median growth of the heap during it, in MB (9 rounds, all builds in every round; the machine was idle, with a 1-minute load average of 2 to 3). N: finite types; E: endless types.}
+\label{tab:later-cost}
+\begin{tabular}{@{}L{0.282}R{0.064}R{0.064}R{0.07}R{0.078}R{0.083}R{0.064}R{0.064}R{0.07}R{0.078}R{0.083}@{}}
+\toprule
+& \multicolumn{5}{c}{Time (ms)} & \multicolumn{5}{c}{Heap growth (MB)}\\
+Program & bd0f & fc90 & shared & select. & member & bd0f & fc90 & shared & select. & member\\
+\midrule
+N3: 51 types side by side & 5.6 & 5.5 & 5.4 & 5.6 & 5.4 & 2.6 & 2.5 & 2.5 & 2.6 & 2.5\\
+N5: 500 types side by side & 35.0 & 34.3 & 38.2 & 38.5 & 35.8 & 20.7 & 20.8 & 22.5 & 22.7 & 20.8\\
+N10: 100 types nested & 4.0 & 4.0 & 4.1 & 4.2 & 4.0 & 2.3 & 2.3 & 2.4 & 2.4 & 2.4\\
+N12: 49 types from each of 25 declarations & 51.4 & 51.4 & 50.6 & 50.9 & 51.7 & 40.1 & 40.2 & 39.9 & 40.3 & 40.2\\
+E1: one declaration & 2.2 & 2.1 & 6.9 & 2.4 & 2.2 & 0.6 & 0.6 & 3.8 & 0.7 & 0.6\\
+E2: one declaration, mapped type & 2.2 & 2.2 & 8.8 & 2.6 & 2.2 & 0.6 & 0.6 & 5.4 & 0.9 & 0.6\\
+E3: one declaration, 2 branches & 2.2 & 2.2 & 9.8 & 2.5 & 2.3 & 0.7 & 0.7 & 6.0 & 0.9 & 0.7\\
+E4: one declaration, 6 branches & 3.3 & 3.3 & 22.0 & 3.9 & 3.3 & 1.4 & 1.4 & 15.5 & 2.1 & 1.4\\
+E5: one declaration, 26 branches & 8.6 & 8.6 & 85.2 & 13.3 & 9.1 & 5.0 & 5.0 & 61.3 & 7.8 & 5.0\\
+E6: ring of 10 declarations & 7.5 & 8.1 & 10.4 & 11.0 & 7.4 & 2.6 & 2.6 & 4.2 & 4.2 & 2.6\\
+E7: ring of 160 declarations & 92.9 & 100.6 & 50.1 & 158.3 & 76.2 & 36.1 & 36.1 & 15.3 & 60.4 & 27.8\\
+E8: doubling chain of 40 declarations & 36.9 & 39.2 & 28.8 & 23.1 & 44.9 & 15.0 & 15.0 & 11.4 & 11.3 & 15.2\\
+E9: 60 methods of one class & 10.0 & 9.8 & 15.5 & 4.9 & 4.3 & 3.9 & 3.9 & 7.1 & 1.8 & 1.6\\
+E10: 100 classes & 61.5 & 61.0 & 446.0 & 90.7 & 60.2 & 28.8 & 28.8 & 279.9 & 44.4 & 29.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A first run on a loaded machine had given times that were 1.7 to 10.6 times as long, and a heap growth within 5\,\% of the values above (\file{results/raw/subsequent-revisions/cost.json}).
+A second run on the idle machine, with the two published builds only, gave 0.71 to 1.42 times the times of the table (\file{evidence/validation/1.2.0/many-members/rerun-cost.txt}). Only larger ratios between builds are therefore meaningful.
+The times are compared only within the table. They
+are not comparable with those of experiments A to K.
+
+\subsubsection{Classes with many members}
+\label{sec:many-members}
+The limits count in different ways, and the difference shows in classes with many
+members. No program of \autoref{tab:later-cost} has both many members and types from many declarations. The programs
+of this section do (\autoref{sec:adversarial-data}). Except for a few ordinary shapes, they were written to strain the limits and
+do not represent real code. \autoref{tab:comparison} compares the two earlier published versions with the four limit variants on all datasets.
+
+\begin{table}[!tb]
+\centering\small
+\caption{Published versions and local variants compared (\file{results/summaries/many-members.md} and
+\file{subsequent-revisions.md}). The member limit is \sha{cbd1deb0a}, measured as \sha{a30589dd9}. \emph{Missed} and \emph{false} count reports. The last three rows are one lint of
+a class with 100 fields whose types come from 100 declarations each; the last one is measured with a semi-space of 512~MB.}
+\label{tab:comparison}
+\begin{tabular}{@{}L{0.31}R{0.09}R{0.09}R{0.11}R{0.12}R{0.115}R{0.165}@{}}
+\toprule
+ & \multicolumn{2}{c}{published} & \multicolumn{2}{c}{local} & published & local\\
+Measure & \sha{bd0f} & \sha{fc90} & shared & selective & member & selective member\\
+\midrule
+97 cases of the suite, missed & 7 & 7 & 7 & 7 & 7 & 7\\
+1,377 uses in real code, reports & 58 & 58 & 58 & 58 & 58 & 58\\
+36 class fields, false & 24 & 0 & 0 & 0 & 0 & 0\\
+17 finite inferred types, missed & 10 & 10 & 3 & 1 & 10 & 4\\
+8 classes with many fields, missed & 0 & 2 & 0 & 0 & 0 & 0\\
+\midrule
+78 boundary programs, missed & 6 & 34 & 1 & 2 & 8 & 4\\
+the same, false & 24 & 0 & 0 & 0 & 0 & 0\\
+13 classes around 5,000 types, missed & 1 & 7 & 13 & 0 & 6 & 6\\
+13 finite adversarial programs, missed & 1 & 13 & 10 & 0 & 10 & 10\\
+4 valid adversarial programs, false & 4 & 0 & 0 & 0 & 0 & 0\\
+7 classes whose members have one type, missed & 0 & 0 & 7 & 0 & 3 & 3\\
+2 programs in two orders, missed & 1 & 1 & 0 & 0 & 1 & 1\\
+the same, false & 1 & 0 & 0 & 0 & 0 & 0\\
+1{,}200 random classes, missed & 0 & 183 & 0 & 0 & 0 & 0\\
+the same, false & 71 & 0 & 0 & 0 & 0 & 0\\
+\midrule
+types created, 100 fields, 100 declarations & 1 & 12{,}346 & 4{,}206 & 615{,}946 & 7{,}690 & 7{,}690\\
+billions of instructions, the same & 1.8 & 3.0 & 2.4 & 30.4 & 2.6 & 2.6\\
+heap growth in MB, the same & 5 & 43 & 21 & 790 & 26 & 27\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Decisions.}
+On the datasets of \autoref{sec:later-results}, the member limit decides like \sha{fc90becff}, except that it
+also reports the two classes with more than 50 fields. It misses the same ten of the 17 finite types. The selective member limit misses
+four of them. On the 78 boundary programs, \sha{fc90becff} misses 34,
+because all members of a class share its 50 types. The member limit misses 8: four classes with more than 50 types in one member and four
+with fields that build on each other more than 50 levels deep. The shared limit misses 1 and the
+selective limit 2. \sha{bd0fe74d3} does not infer the types of fields. It misses
+6, all of them with more than 50 methods, and reports 24 valid classes wrongly.
+Of the 1{,}200 random classes, \sha{fc90becff} misses 183 and the four limit variants none.
+In the smaller sets, \sha{bd0fe74d3} wrongly reports the four valid adversarial programs and one of the two programs in two orders.
+\sha{bd0fe74d3}, \sha{fc90becff} and both member limits miss the other one, a class with 60 methods that build on each other.
+Of the seven classes whose members all have one type, the shared limit misses all and the member limits miss three. No decision
+of these builds depends on the order of the members.
+The commit of the member limit adds tests of its own. All tests of the rule and of \code{no-unnecessary-type-arguments} pass on it: 466 on the classic backend and 462 on tsgo and on tsrs,
+where the same 4 are skipped as before (\file{results/raw/many-members/candidate/backends.json}).
+
+The results on real code are the same for all builds, which says nothing about the limits, because no class there comes near them. The sources of ajv, of two versions of zod and of seven packages of typescript-eslint
+were searched for this purpose, whether or not a type parameter receives \code{void} (\file{experiments/scripts/real-class-types.mts}). Of 2{,}642 type parameters, 87 have
+inferred types to search. None needs more than 4 types from one declaration, for at most 5 members.
+
+\paragraph{Cost.}
+\autoref{tab:member-cost} gives the cost. On the ordinary shapes, the variants differ from \sha{fc90becff} by at most
+0.1 billion instructions, no more than repeated runs of one build differ from each other.
+\sha{fc90becff} itself costs more than \sha{bd0fe74d3} where fields are initialized, because it infers their types. On 300 classes with three such fields and a method each,
+it makes the checker create 2{,}408 types instead of 1{,}202, and one lint takes 0.33~s of CPU time instead of 0.17~s. None of the variants changes this.
+
+The ordinary shapes do not show the difference between the limits. The programs that
+multiply members and declarations do. With 100 declarations, the selective limit needs 5.6, 9.2, 15.1 and
+30.4 billion instructions for 10, 25, 50 and 100 fields. \sha{fc90becff} stays between 2.9 and 3.0 billion and the member limit between
+2.5 and 2.6 billion. For 100 fields, the selective limit makes the checker create 615{,}946 types, \sha{fc90becff} 12{,}346 and the member limit 7{,}690.
+The selective limit thus needs about ten times the instructions of \sha{fc90becff} and creates about 50 times as many types.
+Each of its five runs of this program needs 30.4 billion instructions. Under heavy load, three runs gave 33.1 to 39.9 billion, and
+three runs of another series, made with other scripts, gave 26.7 to 28.8 billion (\file{results/raw/many-members/second-series}). The numbers of types are the same in all three series, and
+the factor is about ten in each.
+The work grows with the product of members and declarations, because the selective limit counts for each member and each declaration and nothing bounds the class.
+This confirms the risk described in \autoref{sec:pr-tradeoff}.
+
+The lower cost has a price. In these programs, the invalid \code{void} lies behind more types than \sha{fc90becff}, the shared limit and the member limit expand,
+so all three miss it, and only the selective limit reports it. \sha{bd0fe74d3} reports it in fields, whose types it does not infer, and misses it in methods.
+
+\begin{table}[!tb]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Cost of one lint of classes with many members: instructions of the process without those that create the program, and
+types created by the checker (medians of three runs, of five in the two rows with 100 members and 100 declarations). An asterisk marks a missed report.}
+\label{tab:member-cost}
+\begin{tabular}{@{}L{0.24}R{0.06}R{0.06}R{0.066}R{0.074}R{0.078}R{0.083}R{0.083}R{0.083}R{0.09}R{0.083}@{}}
+\toprule
+ & \multicolumn{5}{c}{Instructions (billions)} & \multicolumn{5}{c}{Types created by the checker}\\
+Program & bd0f & fc90 & shared & select. & member & bd0f & fc90 & shared & select. & member\\
+\midrule
+\multicolumn{11}{l}{\emph{Ordinary shapes}}\\
+300 classes, annotated members & 2.2 & 2.2 & 2.2 & 2.2 & 2.2 & 300 & 300 & 300 & 300 & 300\\
+300 classes, inferred members & 2.6 & 3.2 & 3.3 & 3.2 & 3.2 & 1{,}202 & 2{,}408 & 2{,}408 & 2{,}408 & 2{,}408\\
+50 fields & 1.8 & 2.0 & 2.0 & 2.0 & 2.1 & 1 & 209 & 209 & 209 & 209\\
+50 methods & 2.1 & 2.1 & 2.1 & 2.1 & 2.1 & 209 & 209 & 209 & 209 & 209\\
+\addlinespace
+\multicolumn{11}{l}{\emph{Large classes}}\\
+1,000 fields & 2.2 & 3.2 & 3.3 & 3.3 & 3.3 & 1 & 4{,}009* & 4{,}009 & 4{,}009 & 4{,}009\\
+1,000 methods & 3.3 & 3.3 & 3.4 & 3.4 & 3.4 & 4{,}009* & 4{,}009* & 4{,}009 & 4{,}009 & 4{,}009\\
+\addlinespace
+\multicolumn{11}{l}{\emph{Adversarial: types without end}}\\
+1,000 fields & 2.2 & 3.3 & 3.4 & 2.4 & 2.4 & 1 & 4{,}136 & 6{,}038 & 240 & 140\\
+\addlinespace
+\multicolumn{11}{l}{\emph{Adversarial: members $\times$ declarations}}\\
+10 fields $\times$ 100 & 1.8 & 2.9 & 2.4 & 5.6 & 2.6 & 1 & 11{,}666* & 3{,}846* & 62{,}986 & 7{,}690*\\
+25 fields $\times$ 100 & 1.8 & 2.9 & 2.4 & 9.2 & 2.5 & 1 & 11{,}946* & 3{,}906* & 155{,}146 & 7{,}690*\\
+50 fields $\times$ 100 & 1.8 & 2.9 & 2.4 & 15.1 & 2.5 & 1 & 12{,}146* & 4{,}006* & 308{,}746 & 7{,}690*\\
+100 fields $\times$ 100 & 1.8 & 3.0 & 2.4 & 30.4 & 2.6 & 1 & 12{,}346* & 4{,}206* & 615{,}946 & 7{,}690*\\
+100 fields $\times$ 50 & 1.8 & 2.6 & 2.4 & 14.5 & 2.5 & 1 & 6{,}596* & 3{,}356* & 295{,}196 & 6{,}684*\\
+100 fields $\times$ 25 & 1.9 & 2.4 & 2.3 & 8.6 & 2.5 & 1 & 3{,}721* & 2{,}161* & 134{,}821 & 5{,}797*\\
+100 methods $\times$ 100 & 3.0 & 3.0 & 2.5 & 30.5 & 2.6 & 12{,}346* & 12{,}346* & 4{,}206* & 615{,}946 & 7{,}690*\\
+\addlinespace
+\multicolumn{11}{l}{\emph{Adversarial: every member has the same type of 70 declarations}}\\
+1 member & 1.9 & 2.5 & 2.3 & 2.5 & 2.5 & 1 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+10 members & 3.1 & 3.1 & 2.5 & 3.1 & 3.1 & 5{,}320 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+100 members & 6.6 & 6.6 & 3.7 & 6.7 & 6.7 & 5{,}320 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+1,000 members & 41.3 & 41.4 & 13.6 & 42.3 & 42.6 & 5{,}320 & 5{,}320 & 3{,}300* & 5{,}320 & 5{,}320\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Time and memory.}
+On the idle machine, one lint of the 100 fields with the selective limit takes 2.3~s (2.3 to 3.1~s in five runs), and one of the 100 methods
+2.7~s (2.3 to 3.2~s). \sha{fc90becff} takes 0.13~s for each and the member limit 0.09 and 0.11~s. The CPU times of the selective limit are 4.1 and 4.6~s.
+An earlier round, made before the restart of the machine, had given 6.7~s for the fields and 10.0~s for the methods, against 0.38 and 0.34~s with \sha{fc90becff}.
+\emph{These two times are single runs under a load average between 8 and 54. The repetition does not confirm them: they are about 3 and 4 times as long as its medians.}
+Under the heavier load after the restart, the same two programs took between 48 and 116~s. The time of such a lint therefore says little without the load of the machine.
+
+The memory is confirmed. With a semi-space of 512~MB, in which hardly anything is collected during the lint, the heap grows by 790 to 791~MB for the 100 fields and by 788 to 789~MB for the 100 methods
+with the selective limit. With \sha{fc90becff}, it grows by 43~MB for the fields, and with the member limit by 26~MB (three runs each). The earlier round had given 811~MB for the fields and a resident set of 1,210~MB
+for the whole process, also in a single run. The other series mentioned above gave 811 to 853~MB for the fields and 808 to 810~MB for the methods in three runs each, so 811~MB is not an upper bound. With the default settings of Node.js, the heap grows by 622~MB
+for the fields.
+
+\paragraph{What the member limit does not solve.}
+The member limit is not better in every respect:
+\begin{itemize}
+\item \emph{It adds a loss.} \sha{fc90becff} reports some classes with more than 5,000 different types that the member limit misses. Of the
+13 classes around this total, it misses 6. \sha{fc90becff} misses 7, but it reports 3 of the 6. It also reports 3 classes whose members all have one type
+from 100 declarations, which the member limit misses. The smallest ones found are a method with 49 object literals from each of 52
+declarations, where 50 are still decided correctly, and one field whose type passes through 85 declarations, where 82 are.
+\item \emph{It does not bound the time by itself.} The total counts different types and not steps. If all members have the same type, the search visits this type again for each member. For 1, 10, 100 and 1,000 such members,
+the member limit needs 2.5, 3.1, 6.7 and 42.6 billion instructions and \sha{fc90becff} 2.5, 3.1, 6.6 and 41.4.
+With 1,000 of them, one lint takes 4.3~s with the member limit and 4.2~s with \sha{fc90becff}, longer than the 100 fields above take with the selective limit.
+The number of different types that are expanded is bounded, and the search always ends. This bounds neither its time nor its memory. Types that need no expansion, such as unions and arrays, are not counted,
+and the search keeps every visit until it is done with a member. Its time still grows with the number of members, as with \sha{fc90becff}.
+The message of the experimental commit \sha{a30589dd9} claims that the time stays limited. This is wrong. The message of \sha{cbd1deb0a} claims a limit only for the number of expanded types.
+\item \emph{It still misses types beyond 50 in one member.} The limit of 50 types per declaration now applies to each member, and the ten finite types exceed it in a single one.
+\item \emph{It corrects nothing else.} The ten finite types, the probes P3 and P12 and the defects D1 and D3 remain as in \sha{fc90becff}.
+\item \emph{A benefit in real code is not shown.} All programs that profit from it are synthetic and were written by the author.
+\end{itemize}
+
+\paragraph{Final comparison.}
+Before the member limit was submitted, it was compared once more with \sha{fc90becff} and the selective member limit, on 712 programs and 2{,}400 random classes (\file{results/raw/final-comparison}).
+The programs are those of the earlier datasets, the boundary programs also with their members in other orders, and further ones that were written for this comparison. \autoref{tab:final-comparison} gives the errors.
+
+\begin{table}[!tb]
+\centering\small
+\caption{Final comparison of the member limits with \sha{fc90becff} (\file{results/raw/final-comparison}). For 35 of the 712 programs the reference semantics gives no decision; all three builds decide them alike.}
+\label{tab:final-comparison}
+\begin{tabular}{@{}L{0.46}R{0.15}R{0.15}R{0.20}@{}}
+\toprule
+Measure & \sha{fc90becff} & member & selective member\\
+\midrule
+712 programs, 389 of them to report, missed & 204 & 68 & 52\\
+the same, false & 0 & 0 & 0\\
+reports that \sha{fc90becff} misses, gained & -- & 145 & 161\\
+reports that \sha{fc90becff} makes, lost & -- & 9 & 9\\
+\midrule
+2{,}400 random classes, 587 of them to report, missed & 302 & 0 & 0\\
+the same, false & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both member limits lose the same nine reports, all in classes that need more than 5{,}000 different types (\autoref{tab:lost-reports}). All three builds miss 43 further programs, because the invalid use lies beyond every limit or for a reason that has nothing to do with the limits.
+
+\begin{table}[!tb]
+\centering\small
+\caption{The nine reports that \sha{fc90becff} makes and \sha{cbd1deb0a} misses. T and S are programs of \autoref{tab:comparison}, OT and OS were written for the final comparison.}
+\label{tab:lost-reports}
+\begin{tabular}{@{}L{0.12}L{0.62}R{0.22}@{}}
+\toprule
+Case & Program & Different types\\
+\midrule
+T3 & one method with 49 types from each of 52 declarations & 5{,}097\\
+T4 & one method with 49 types from each of 110 declarations & 10{,}781\\
+T13 & one field whose type passes through 85 declarations & 5{,}183\\
+S5 & 1 member with a type from 100 declarations & 6{,}143\\
+S6 & 10 members with the same type from 100 declarations & 6{,}143\\
+S7 & 100 members with the same type from 100 declarations & 6{,}143\\
+OT3 & one method with 49 types from each of 52 declarations & 5{,}097\\
+OT4 & one method with 49 types from each of 110 declarations & 10{,}781\\
+OS3 & 100 methods with the same type of 3{,}200 parts & 6{,}142\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On these programs, the selective member limit reports whatever the member limit reports, and 16 more. This has a price. One member with 1{,}000 types of 100 properties each takes 360~ms instead of 28~ms, and the heap grows by 141~MB instead of 21~MB.
+Its gain also ends abruptly: with 50 types side by side, a single type that is nested more deeply makes it miss the report again. It is therefore kept as an experimental alternative, like the selective limit.
+On the 1,377 uses in real code, the three builds give the same reports at the same positions. None of these uses reaches the code that differs, so they do not favor any of the builds.
+If calls are nested deeply enough, all three overflow the stack in functions of the compiler, on the same inputs as \code{tsc} (\autoref{sec:errors-compiler}).
+
+After \sha{cbd1deb0a} had been published, it was built from the public commit, and the recorded decisions of the member limit were repeated: 129 programs with many members, 97 cases of the suite, 71 programs for the later revisions, 15 cases of the review, 12 probes and 1{,}200 random classes.
+None of the decisions differs (\file{evidence/validation/1.2.0/submitted-candidate}).
+
+\paragraph{Rejected designs.}
+Ten further designs were tried before the member limit and rejected (\autoref{tab:rejected-designs}). Some of them decide more programs correctly than the member limit,
+but each has a defect that weighs more: a result that depends on the order of the code, a false report, work that multiplies, or the loss of a report that \sha{fc90becff} makes.
+
+\begin{table}[!tb]
+\centering\small
+\caption{Rejected designs: errors on the boundary programs and the random classes, and instructions in billions for 100 fields and 100 declarations (medians of three runs).
+\sha{fc90becff} misses 34 and 183 and needs 3.0 billion instructions. None of the designs is published.}
+\label{tab:rejected-designs}
+\begin{tabular}{@{}L{0.30}R{0.085}R{0.07}R{0.10}R{0.085}L{0.36}@{}}
+\toprule
+Design & Missed & False & Random, missed & Instr. & Reason for the rejection\\
+\midrule
+As \sha{fc90becff}, but end the search once a use is unknown & 34 & 0 & 183 & 2.8 & decides like \sha{fc90becff}; part of all designs below and of both member limits\\
+Count for each member, no limit for the class & 8 & 0 & 0 & 30.5 & the work multiplies as with the selective limit\\
+Count for each field, one count for all methods & 14 & 0 & 0 & 30.6 & still misses classes with many methods, and the work multiplies for fields\\
+Member limit, with the total of 5,000 as a sum over the members & 8 & 0 & 0 & 2.6 & counts a type again for each member that has it: misses a class with 10 members of one type that \sha{fc90becff} reports (S2)\\
+Member limit with a total of 1,000 & 18 & 0 & 0 & 2.2 & too small: misses 49 fields that build on each other, which \sha{fc90becff} reports, and 500 fields with two types each\\
+Count for each member, and leave out fields whose search does not end & 0 & 4 & 0 & 30.5 & reports valid classes; the decision depends on the order of the parts of an object (Q1)\\
+The same with a total of 5,000 & 2 & 4 & 0 & 2.6 & the same false reports, and misses classes with more than 5,000 types\\
+Count for each member, and do not visit again what another member has reached & 4 & 0 & 0 & 31.7 & the decision depends on the order of the members (Q2), and the work multiplies\\
+One count for the class, without the first type that each member takes from a declaration & 10 & 0 & 10 & 2.9 & still misses classes whose members take two types from one declaration\\
+Count types as one if they print the same & 30 & 0 & 183 & 42.8 & still misses classes whose types differ in a property name; 10 programs did not end within five minutes, and 2 overflow the stack\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The member limit would also bound the time if the search visited each different type only once for all members together. The design in the table that shares its visits in this way depends on the order of the members, because what one
+member has reached is no longer visited, and counted, for the next. This question remains open (\autoref{sec:future}).
+

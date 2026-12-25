@@ -2,14 +2,28 @@
 % the report's fonts, so that it can be included as a vector PDF.
 % Usage (from figures/source):
 %   pdflatex "\def\figurefile{diagrams/fig01-baseline-architecture}\input{figure-page}"
+% With XeLaTeX and \def\cjkRegion{SC} or {TC}, the figure may contain Chinese.
 % build-figures.sh runs this for every figure. The standalone and preview
 % packages are not needed: the figure is put in a box, the page is set to
 % the size of the box, and the box is shipped out as the only page.
 \documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[varqu,varl,scaled=0.93]{zi4}
-\DeclareEncodingSubset{TS1}{zi4}{0}
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \setmonofont{Inconsolatazi4-Regular.otf}[BoldFont=Inconsolatazi4-Bold.otf,
+    Scale=0.93, StylisticSet={1,3}]
+  \input{../../report/latex/chineseFonts}
+  % xeCJK 3.11 tracks paragraphs with \aftergroup, which breaks TikZ nodes with
+  % several lines. Without the tracking the text is the same.
+  \ExplSyntaxOn
+  \cs_set_protected:Npn \__xeCJK_boundary_par_set:n #1
+    { \int_set:Nn \l__xeCJK_boundary_par_int {#1} }
+  \ExplSyntaxOff
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage[varqu,varl,scaled=0.93]{zi4}
+  \DeclareEncodingSubset{TS1}{zi4}{0}
+\fi
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 \usepackage{booktabs}
@@ -21,7 +35,12 @@
 \sbox{\figurebox}{\input{\figurefile}}
 \pdfpagewidth=\dimexpr\wd\figurebox+2pt\relax
 \pdfpageheight=\dimexpr\ht\figurebox+\dp\figurebox+2pt\relax
-\pdfhorigin=1pt
-\pdfvorigin=1pt
+\ifdefined\XeTeXversion
+  \hoffset=\dimexpr1pt-1in\relax
+  \voffset=\dimexpr1pt-1in\relax
+\else
+  \pdfhorigin=1pt
+  \pdfvorigin=1pt
+\fi
 \shipout\hbox{\usebox{\figurebox}}
 \end{document}

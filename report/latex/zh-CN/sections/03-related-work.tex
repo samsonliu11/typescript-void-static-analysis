@@ -1,0 +1,40 @@
+\section{相关工作}
+\label{sec:related-work}
+
+\subsection{静态程序分析}
+\label{sec:rw-static}
+该分析以类型参数出现的位置来概括每个类型参数，并通过这些概括上的可达性回答查询。
+这两种思想均已成熟。
+抽象解释 \cite{cousot1977} 为以较粗略的描述代替程序行为的分析提供了一般理论。
+过程间数据流问题可以通过图可达性求解 \cite{reps1995}，而强连通分量可在线性时间内求出 \cite{tarjan1972}，这界定了在有环图上重复查询所需的代价（\autoref{sec:complexity}）。
+
+评估方法是依据静态分析在真实代码上的误报与漏报进行评判，这沿用了工业界使用分析工具的经验 \cite{bessey2010,sadowski2018}。
+信息不清晰和误报是开发者不使用此类工具的已知原因 \cite{johnson2013}。
+这也是\autoref{sec:unresolved}中宁可漏报而不误报的理由。
+
+\subsection{类型系统}
+\label{sec:rw-types}
+Bierman 等人 \cite{bierman2014} 对 TypeScript 的核心演算进行了形式化，Rastogi 等人 \cite{rastogi2015} 则为其给出了一个安全的渐进类型系统。
+两项工作均未涉及类型实参中的 \code{void}。
+本报告不提出新的类型系统，而是以 TypeScript 的类型系统为既定前提，考察编译器所接受的某种类型用法是否有意义。
+
+\subsection{TypeScript 程序分析}
+\label{sec:rw-ts}
+
+Gao 等人 \cite{gao2017} 的测量结果表明，Flow 和 TypeScript 本可检测出其 JavaScript 项目样本中 15\,\% 的公开缺陷。Feldthaus 和 M{\o}ller \cite{feldthaus2014} 对照 TypeScript 声明文件所描述的库对这些声明文件进行了检查。 
+
+Jensen 等人 \cite{jensen2009} 通过抽象解释为没有标注的 JavaScript 程序推断类型。
+将程序迁移为带类型代码的工具则目标相反：Phipps-Costin 等人 \cite{phippscostin2021} 把标注的选择表述为约束问题，Yee 和 Guha \cite{yee2023} 则依据所得程序能否通过类型检查来评估由机器学习生成的标注。
+
+本报告研究的是一个更小的问题，即单条代码检查规则，但与有关声明文件的工作有共同的关注点：声明是否表达了其作者的本意。它自身不推断类型。当类型未写出时，它向 TypeScript 编译器查询。
+
+\subsection{相关实现}
+\label{sec:rw-implementations}
+该规则源自 TSLint 规则 \code{invalid-void} \cite{tslintInvalidVoid}，后者依据语法判定，并提供一个类型名称列表（\autoref{sec:history-rule}）。
+在 typescript-eslint 内部，规则 \code{no-unnecessary-type-arguments} 已能解析接收类型实参的类型参数；
+该实现复用并扩展了这一查找功能（\autoref{sec:arch-receivers}）。\code{TypeOrValueSpecifier} 格式最初在 \pr{4436} 中实现，由多条规则共享，\code{allow} 选项即采用该格式。
+
+\pr{13228}（JoshuaKGoldberg，2026-11-21 创建，处于开放状态）修正了通过审查每条规则所发现的缺陷。
+它更改了 \pr{13433} 所更改文件中的六个，包括该规则及其测试和文档。
+在文档中，它把 \code{function printArg<T = void>(arg: T) \{\}} 从错误示例移至正确示例。
+无论两者中哪一个先合并，另一个都需要解决冲突。

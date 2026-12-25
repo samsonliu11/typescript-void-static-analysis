@@ -1,0 +1,30 @@
+% chineseSetup.tex
+% Layout of the Chinese editions. Loaded after reportSetup.tex by
+% technicalReport.zh-CN.tex and technicalReport.zh-TW.tex.
+\input{chineseFonts}
+% The language selector names each edition in its own characters.
+\newCJKfontfamily\simplifiedfont{NotoSerifSC-Regular.otf}
+\newCJKfontfamily\traditionalfont{NotoSerifTC-Regular.otf}
+\xeCJKsetup{PunctStyle=quanjiao}
+\linespread{1.18}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{1em}
+\captionsetup{labelsep=quad}
+
+% Rows of tables with Chinese text need less extra space.
+\renewcommand{\arraystretch}{1.0}
+
+% enumitem moves to the end of the box of a label (style=nextline) with
+% \aftergroup and looks for the closing brace of the box there. xeCJK 3.11 adds
+% a macro before that brace; it is run first.
+\ExplSyntaxOn \makeatletter
+\cs_set:Npn \enit@postlabel
+  {
+    \@ifnextchar \egroup { \aftergroup \enit@postlabel }
+      {
+        \@ifnextchar \__xeCJK_boundary_capture_resume:
+          { \report_postlabel:N } { \enit@postlabel@i }
+      }
+  }
+\cs_new:Npn \report_postlabel:N #1 { #1 \enit@postlabel }
+\makeatother \ExplSyntaxOff

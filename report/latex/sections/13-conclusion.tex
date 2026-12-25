@@ -1,0 +1,95 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+A \code{void} type argument is as meaningful as the use its type parameter
+makes of it. A rule that sees only syntax cannot know that use: the baseline of
+\code{no-invalid-void-type} accepts \code{Container<void>} and reports
+\code{mx<void>()}, both wrongly. \pr{13433} implements the proposal of
+\issue{8113} by looking at the declaration that receives the argument, and
+follows type parameters that are passed on to others until it finds a meaningful
+use or has seen them all.
+
+\subsection{Answers to the Research Questions}
+\label{sec:answers}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[RQ1, RQ2: the original rule.] It decided from the parent and grandparent
+of the \code{void} keyword. On the curated suite, 11 of its 24 reports are false
+and it misses 27 of 40 required ones; on real code it finds none of the 58
+occurrences the reference semantics rejects.
+\item[RQ3, RQ4: the background.] Two TypeScript features shape the problem:
+conditional types, and the omission of trailing \code{void} arguments. Eight
+of the eleven issues of \autoref{tab:issues} concern \code{void} type
+arguments, which only the receiving declaration can settle.
+\item[RQ5, RQ6: the proposal and the implementation.] \autoref{tab:objectives}
+lists the objectives. Seven are implemented in the pull request, with the gaps
+listed there. One, removing the boolean option, was replaced by its
+deprecation.
+\item[RQ7: the algorithm.] A summary per type parameter and a reachability
+search over the type-parameter graph. A query costs $O(n+m)$ map operations;
+all queries together $O(q(n+m))$ in the worst case, which a synthetic hub
+attains.
+\item[RQ8: improvements.] On the suite, precision rises from 0.542 to 1.000 and
+recall from 0.325 to 0.805. On real code, recall rises from 0 to 1.000 with no
+false report, or 0.951 when the three ambiguous occurrences count as misses.
+With the corrections made after the review, recall on the suite is 0.829, and all
+15 cases made from the review give the expected result, where \ms{v2.0.0} fails
+seven. \sha{fc90becff} also decides all 36 class fields correctly, of which \sha{bd0fe74d3} reports 24
+wrongly. The results on real code are the same and say nothing about the
+corrections, whose code they do not reach (\autoref{sec:pr-real}).
+\item[RQ9: cost.] Nothing measurable without \code{void} type arguments or
+type information; 18 to 120~ms cold on the synthetic scenarios with
+\code{void} type arguments; 615~ms on the largest hub graph, which was written to strain the search; 27~ms more than the baseline on the first lint of a
+process in the \code{calls} scenario. On 248 source files of the project itself,
+the difference is below the noise.
+\item[RQ10: limits.] At \ms{v2.0.0}, three defects found by this study (D1 to D3), five
+reported by the reviewer (RV1 to RV5, of which RV2 is D2), and the limits of
+judging declarations (\autoref{sec:limitations}). At the submitted candidate, \sha{cbd1deb0a}, D1 and D3
+remain, and the limits that make
+the walk end hide invalid uses beyond 50 types of one declaration in one member and beyond 5,000 types in one
+class (\autoref{tab:pr-remaining}).
+It and three local variants, which are not published, move the boundary of \sha{fc90becff}. None is better than \sha{fc90becff} in every respect (\autoref{sec:many-members}).
+\end{description}
+
+\subsection{Objectives of the Proposal}
+\label{sec:objectives}
+\autoref{tab:objectives} compares the implementation with the objectives of \issue{8113}.
+
+{\small
+\begin{longtable}{@{}L{0.16}L{0.17}L{0.24}L{0.24}L{0.19}@{}}
+\caption{Objectives of \issue{8113} and its discussion
+(\autoref{sec:history-8113}). ``Implemented'' means implemented in \pr{13433},
+which is open, under review and not merged.}
+\label{tab:objectives}\\
+\toprule
+Objective & Baseline & Proposed solution & Evidence & Status\\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small\emph{\autoref{tab:objectives}, continued}}\\
+\toprule
+Objective & Baseline & Proposed solution & Evidence & Status\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+O1: decide type arguments by type information & parent and grandparent nodes only & uses of the receiving type parameter, search over the type-parameter graph & suite recall 0.325 to 0.805 (0.829 at \sha{bd0fe74d3}), precision 0.542 to 1.000; real-world recall 0 to 1.000 & implemented; RV1 to RV5 corrected at \sha{bd0fe74d3} for the reported cases, limits in \autoref{tab:pr-remaining}\\
+O2: remove \code{allowInGenericTypeArguments} & boolean or list of names & deprecated; \code{false} and lists keep the syntactic check & cases K9 to K11 & different: deprecated, not removed\\
+O3: \code{allow} in the common format & list compares source text & \code{TypeOrValueSpecifier}, matched against receiver and owner & cases K1 to K5; experiment K & implemented\\
+O4: correct documentation and options & examples follow the syntactic rule & rule page rewritten; schema and snapshots updated & CI documentation tests; case C19 & implemented; a documented example did not compile (D3) until \sha{e7d9df92c}\\
+O5: \code{this} parameters & only \code{this: void} itself & \code{this: T} counts with \code{allowAsThisParameter} & cases K6 to K8 & implemented\\
+O6: \code{void} within a return type & type references accepted, calls reported & any depth of a written or inferred return type; branch of a conditional type & category A (14 of 14); cases B8, B9, E1 & implemented; RV3 and RV4 were false reports in this area, corrected at \sha{bd0fe74d3} and \sha{fc90becff}\\
+O7: \code{Promise<void[]>}, \code{Promise<[void, void]>} & reported & \code{void} accepted as array and tuple element & category D (8 of 8) & implemented\\
+O8: omissible \code{void} parameters & accepted for type references, reported for calls & last required parameter of a signature & cases C1, C7, C14, C17, C18, F4; compiler witnesses & implemented; accepts too much at direct calls (D3) and before required tuple rests (D1)\\
+\end{longtable}
+}
+
+\subsection{Closing Remarks}
+Judging the receiving type parameter removes the false reports that users described and finds
+misuse that syntax cannot show, and program-scoped caches reduce its cost where files share declarations. An analysis of inferred types cannot both always end and always be exact; the
+published version ends, and accepts what it has not seen.
+
+On 2026-12-25, when its status was last recorded, \pr{13433} was open, under
+review and not merged, and carried the labels \emph{DO NOT MERGE} and
+\emph{breaking change}. The corrections had not been reviewed, and known defects
+remain. The maintainers have not accepted the design,
+and this report does not claim that they will.

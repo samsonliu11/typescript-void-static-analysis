@@ -1,0 +1,175 @@
+\section{背景}
+\label{sec:background}
+
+本節介紹該分析所依據的 TypeScript 特性、現有規則以及針對該規則報告的問題。
+所有日期均取自保存在 \file{evidence/github/raw} 中的 GitHub API 回應（檢視時間 2026-12-20T09:21:13Z）或儲存庫的提交歷史（\file{evidence/baseline/rule-history.txt}）；\autoref{tab:timeline} 依時間順序列出各事件。
+
+\subsection{TypeScript 的型別系統}
+\label{sec:ts-types}
+TypeScript 使用結構化型別系統檢查 JavaScript 程式：一個值能否用於某個位置，取決於其型別的成員與簽章，而不取決於型別的名稱。
+運算式的型別可以顯式寫出，也可以由編譯器推論；
+未寫出回傳型別的函式，其回傳型別由編譯器根據函式主體推論。
+這兩個性質在此都很重要。
+型別引數的含義隱藏在接收它的宣告中，而該宣告可能把起決定作用的型別留給推論。
+
+\paragraph{條件型別。} TypeScript~2.8（2018-03-27 發布）增加了條件型別 \cite{ts28}。
+此後，型別參數可能只在一個分支上到達回傳型別，例如 \code{T extends string ? T : () => T}。\issue{8113} 引用了這一變化，認為在撰寫該規則時，「圍繞 \code{void} 型別的實踐」更為簡單。
+
+\subsection{void 型別}
+\label{sec:void-types}
+
+\paragraph{\code{void}.} TypeScript 手冊把 \code{void} 描述為不回傳值的函式的回傳型別，並指出回傳型別為 \code{void} 的上下文函式型別並不強制函式不回傳任何值：\code{() => void} 接受 \code{() => 42}，回傳結果會被忽略 \cite{tsHandbookFunctions}。TypeScript 常見問答集給出了原因：回呼函式的可替換性 \cite{tsFaq}。
+兩份資料都沒有把 \code{void} 視為應當儲存的值的型別，這也正是該規則所持的立場。
+
+\paragraph{可省略的末尾 \code{void} 引數。} TypeScript 議題 \tsissue{4260}（2015 年）請求允許呼叫端省略型別為 \code{void} 的末尾參數。Jack Williams 在 \tspr{27522} 中實作了這一點，該拉取請求於 2018-10-19 合併，並於 2018-11-29 隨 TypeScript~3.2 首次發布。
+其合併提交是 \code{v3.2.1} 標籤的祖先，而不是 \code{v3.1.6} 的祖先（\file{evidence/github/raw/typescript/compare-*.json}）。
+這一特性使 \code{void} 在\emph{參數}位置上有意義。
+對於 \code{declare const resolve: (value: void) => void}，呼叫 \code{resolve()} 可以通過編譯，而換成 \code{undefined} 則不能。
+該規則的設計沒有考慮這一點。
+
+\subsection{泛型型別參數}
+\label{sec:generic-params}
+泛型宣告引入\emph{型別參數}；
+對該宣告的使用則提供\emph{型別引數}，或將其留給型別推論或型別參數的預設值。typescript-eslint 已通過 \issue{146} 和 \pr{5384} 確定了這一術語用法。
+在 \code{type Container<T> = \{ value: T \}} 中，\code{T} 是型別參數；
+在 \code{Container<void>} 中，\code{void} 是型別引數。
+
+\paragraph{泛型呼叫處不發生省略。} 對末尾 \code{void} 引數的省略，是在用顯式型別引數實例化泛型簽章\emph{之前}判定的。\tsissue{29131}（2018-12-23 建立，仍處於開啟狀態）報告說，對於 \code{declare function f<T>(x: T): void}，\code{f<void>()} 是一個錯誤。Jack Williams 在該議題中解釋，對可省略 \code{void} 參數的檢查先於泛型實例化執行。\tsissue{39600} 和 \tsissue{43820} 後來因屬於相同行為而被關閉。
+一位 TypeScript 維護者在 \tsissue{39600} 的關閉評論（2026-09-05）中指出，該範例在當前的 TypeScript 中仍然報告 TS2554。
+這一區別是缺陷 D3 的根源（\autoref{sec:d3}）。
+
+\subsection{型別感知程式碼檢查}
+\label{sec:type-aware-linting}
+typescript-eslint 的程式碼檢查規則走訪 \code{typescript-estree} 由 TypeScript 自身語法樹產生的 ESTree 語法樹。
+規則也可以使用型別資訊：此時解析器會建立一個 \code{ts.Program}，規則把語法節點映射到 TypeScript 節點，並查詢型別檢查器。
+型別資訊需要進行組態，並會增加程式碼檢查的額外負擔，因為檢查器依需要解析宣告並推論型別。
+共用組態體現了這一點：\code{strict} 包含無需型別資訊即可工作的規則，\code{strict-type-checked} 則增加需要型別資訊的規則。
+規則也可以僅在型別資訊可用時使用它，本報告評估的正是這種設計（\autoref{sec:arch-rule}）。
+
+\subsection{現有規則的行為}
+
+\label{sec:baseline}
+
+基線是上游提交 \cBaseline{}。
+該規則只有一個檔案 \file{packages/eslint-plugin/src/rules/no-invalid-void-type.ts}（286 行），不請求型別資訊。
+其 \code{meta.docs.recommended} 為 \code{'strict'}，因此它屬於 \code{strict} 和 \code{strict-type-checked} 組態。
+
+\subsubsection{規則的演變}
+\label{sec:history-rule}
+G-Rath 在 \pr{1847} 中建立了該規則，並於 2020-04-26 合併。G-Rath 在 \issue{8113} 的一條評論中稱其主要是 TSLint 規則 \code{invalid-void} \cite{tslintInvalidVoid} 的移植。
+該 TSLint 規則禁止在「泛型或回傳型別之外」使用 \code{void}；
+其選項 \code{allow-generics} 接受一個布林值或一個型別名稱列表。typescript-eslint 的規則保留了這一設計，即 \code{allowInGenericTypeArguments}。
+上游後來的變更放寬了語法上接受的範圍：
+\begin{itemize}
+\item \code{void} 與 \code{never} 或 \code{Foo<void>} 組成的聯集型別，以及 \code{allowInGenericTypeArguments} 的列表形式（\#1960，2020-05-17）；
+\item \code{this: void}，由 \code{allowAsThisParameter} 選項控制（\#2481，2020-09-28）；
+\item 將 \code{void} 用作型別參數預設值（\#5671，2022-10-02）；
+\item 回傳含 \code{void} 的聯集型別的多載實作（\#10422，2025-02-24；\issue{5752} 於同日以「已完成」關閉）；
+\item \code{accessor} 屬性（\#10864，2025-03-02）。
+\end{itemize}
+基線之前的最後一次變更是 \#13340（2026-12-13），它為規則監聽器自動標註型別。該拉取請求以 \cBaseline{}（2026-12-17）為起點。
+
+\subsubsection{判定過程}
+\label{sec:baseline-procedure}
+該規則只註冊一個監聽器，用於處理 \code{typescript-estree} 產生的 ESTree AST 中的 \code{TSVoidKeyword} 節點。
+它僅根據該節點的父節點和祖父節點，按\autoref{fig:baseline} 所示的測試依次判定：
+\begin{enumerate}
+\item 在型別參考 \code{Foo<void>} 中，依據選項 \code{allowInGenericTypeArguments} 檢查型別引數。
+取值為 \code{true}（預設值）時接受；
+取值為名稱列表時，若 \code{Foo} 的原始文字在列表中則接受；
+取值為 \code{false} 時報告。
+\item 除非該選項為 \code{false}，否則接受型別參數預設值 \code{<T = void>}；同一型別參數的 \code{void} 約束則會被報告。
+\item 若聯集型別的成員全部為 \code{void}、\code{never} 或 \code{Foo<\dots, void, \dots>}，則接受。
+\item 接受多載實作的回傳型別中的聯集型別。
+\item 啟用 \code{allowAsThisParameter} 時接受 \code{this: void}。
+\item 否則，若 \code{void} 的父節點是型別標註（或在該選項為 \code{true} 時是型別引數列表），且其祖父節點不屬於以下任何一種，則接受：屬性簽章、呼叫運算式、類別屬性、存取子屬性或識別字。最後一種使變數標註和參數標註無效。
+\item 其餘情況一律報告。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{\figdir/fig01-baseline-architecture.pdf}
+\caption{基線的判定過程（\cBaseline{}）。對每個 \code{void} 關鍵字，依據其父節點和祖父節點依序進行各項測試，不使用型別資訊。}
+\label{fig:baseline}
+\end{figure}
+
+因此，該規則把型別參考、\code{new} 以及繼承子句的型別引數視為有效。
+測試~6 把 \code{CallExpression} 列為無效的祖父節點，因此呼叫的型別引數會被報告。G-Rath 最初的測試（\pr{1847}）包含這種情形。
+在 \issue{7227} 中，bradzacher 稱其「符合預期」，並回顧了原因：否則，對於 \code{declare function foo<T>(arg: T): string}，\code{foo<void>(undefined)} 將被放行。
+
+\subsubsection{語法判定的局限}
+\label{sec:baseline-limits}
+語法只顯示 \code{void} 寫在何處，而不顯示它被傳遞給什麼。
+這會在兩個方向上導致錯誤，二者均在正確性案例集中觀察到（\autoref{sec:suite-results}，\file{results/summaries/correctness.md}）：
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[漏報。] 無論型別如何使用其型別參數，\code{Container<void>}、\code{Record<string, void>} 和 \code{Box<void>} 都會被接受。
+在預設選項下，參考語意要求報告的 40 個案例中，基線漏掉了 27 個（召回率 0.325）。
+其中包括全部十個資料位置案例（分類~B）、型別參數預設值 \code{interface Box<T = void> \{ value: T \}}，以及類別與繼承形式的案例。
+\item[誤報。] 無論簽章如何，呼叫都會被拒絕：對應 \code{declare function mx<T>(): T} 的 \code{mx<void>()}（\issue{7227}）、\code{Promise.withResolvers<void>()}（\#9421）和 \code{logAndReturn<void>(x)}。\code{void[]} 和 \code{[void, void]} 同樣被拒絕，包括位於 \code{Promise<void[]>} 內部的情形。
+在 R 已判定的案例上，基線作出 24 個報告，其中 11 個為誤報（精確率 0.542）。
+\item[不區分目標的選項。] \code{allowInGenericTypeArguments} 的列表形式比較的是原始文字。對它而言，\code{Promise} 與 \code{Promise} 的匯入別名是不同的名稱。即使被呼叫者的名稱在列表中，呼叫仍會被報告。
+\end{description}
+\issue{8113} 的提議針對的正是這些問題。它把語法測試~1 和測試~6 中的呼叫情形，替換為對接收該引數的型別參數的判斷。針對型別引數以外位置的測試~3 至~7 保持不變。
+
+\subsection{已報告的問題與提議}
+\label{sec:proposal}
+
+\subsubsection{早期貢獻者報告的問題}
+\label{sec:history-issues}
+\autoref{tab:issues} 列出 \issue{8113} 及其時間線所引用的議題。
+其中大多數報告的是對正確型別引數的\emph{誤報}：呼叫（\issue{6547}、\issue{7227}、\issue{11997}）、\code{Promise.withResolvers<void>()}（\#9421、\#10418）、\code{Promise} 內由 \code{void} 構成的陣列與聯集型別（\issue{4998}、\#9463），以及條件回傳型別（\#5192）。
+維護者將它們作為重複議題關閉並歸入 \issue{8113}，或以「不予計劃」關閉。
+在 \issue{7227} 中，bradzacher 解釋了為什麼不能簡單地允許 \code{f<void>(\dots)}：對於 \code{declare function foo<T>(arg: T): string}，\code{foo<void>(undefined)} 把 \code{void} 用作引數值，而「唯一能『正確』偵測的辦法是借助型別資訊，即便如此情況也可能變得可疑」。
+該評論指出了本報告所處理的問題。
+
+\begin{table}[htbp]
+\centering\small
+\caption{\issue{8113} 所引用的、關於 \code{void} 型別引數的議題（2026-12-20 時的狀態）。}
+\label{tab:issues}
+\begin{tabular}{@{}L{0.09}L{0.12}L{0.53}L{0.26}@{}}
+\toprule
+議題 & 建立日期 & 內容 & 結果\\
+\midrule
+\issue{3612} & 2021-07-06 & 是否應允許在呼叫的型別引數中使用 \code{void}？ & 已關閉，重複，2024-06-01\\
+\issue{4998} & 2022-05-17 & 選項不支援陣列或聯集型別 & 已關閉，重複，2024-06-01\\
+\#5192 & 2022-06-14 & 條件回傳型別的誤報 & 已關閉，重複，2024-06-01\\
+\issue{5752} & 2022-10-06 & 多載實作的聯集型別中的 \code{void} & 由 \#10422 修復，2025-02-24\\
+\issue{6547} & 2023-02-28 & \code{x.open<void>(\dots)}；最小範例 \code{foo<void>()} & 已關閉，不予計劃，2023-12-22\\
+\issue{7227} & 2023-07-14 & 對 \code{mx<void>()} 的誤報 & 已關閉，不予計劃，2023-12-22\\
+\#8755 & 2024-03-23 & 允許在回傳型別的實例化中使用 \code{void} & 已關閉，重複，2024-06-01\\
+\#9421 & 2024-06-24 & \code{Promise.withResolvers<void>()} & 已關閉，重複，2024-06-24\\
+\#9463 & 2024-07-01 & \code{Promise<void[]>} & 已關閉，重複，2024-07-01\\
+\#10418 & 2024-11-29 & \code{Promise.withResolvers<void>()} & 已關閉，重複，2024-12-02\\
+\issue{11997} & 2026-01-23 & 呼叫的型別引數中的 \code{void} & 已關閉，重複，2026-01-24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{議題 \#8113}
+\label{sec:history-8113}
+JoshuaKGoldberg 於 2023-12-22 建立 \issue{8113}，並於 2024-03-18 將其標記為 \emph{accepting prs}。它為某個主要版本提出：
+\begin{enumerate}[label=O\arabic*., leftmargin=2.8em]
+\item 改用型別資訊，以判定「型別引數是否被傳遞給最終用於回傳型別的參數」；
+\item 移除 \code{allowInGenericTypeArguments}；
+\item 代之以 \code{allow} 選項，其格式採用 \discussion{6017} 中的格式，最初在 \pr{4436} 中實作。
+\end{enumerate}
+標題還要求「更正文件與選項」（O4）。討論中又提出四項要求，本報告將其視為目標：
+\begin{itemize}
+\item 在啟用 \code{allowAsThisParameter} 時，用作 \code{this} 參數型別的型別引數（auvred；O5）；
+\item 回傳型別\emph{內部}任意位置的 \code{void}，例如 \code{Promise<void>} 或條件型別的某個分支，而 \code{void | string} 仍然無效（Josh-Cena；O6）；
+\item \code{Promise<[void, void]>} 和 \code{Promise<void[]>}（olucafont6；O7）；
+\item 到達可省略 \code{void} 參數的型別引數，例如 TanStack Query 的 \code{TVariables = void}（long-lazuli；O8）。
+\end{itemize}
+2026-12-18，作者發表評論稱已有一個實作，並詢問更希望採用草稿拉取請求還是先進行設計討論。
+該評論稱「全部 228 個相關測試」在 classic、tsgo 和 tsrs 三種後端上均通過。
+這一數量是指發表評論時該規則的測試數量。
+最終里程碑版本的測試集包括 \code{no-invalid-void-type} 的 311 個測試和 \code{no-unnecessary-type-arguments} 的 73 個測試（\autoref{sec:ci-tests}）。
+隨後，作者於 2026-12-20 提交了拉取請求 \pr{13433}，其間沒有維護者回覆。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig07-milestone-timeline.pdf}
+\caption{時間線。(a) TypeScript 的發布與議題、規則的變更、\autoref{tab:issues} 中的議題以及 \pr{13433} 的相關事件，取自保存的 API 回應；(b) 衍生儲存庫在 2026-12-19 的五個里程碑提交，以及相對於基線增加和刪除的行數（\file{evidence/implementation/milestones.json}）。
+後續提交見\autoref{tab:pr-commits}。}
+\label{fig:timeline}
+\end{figure}

@@ -1,0 +1,47 @@
+correctness/cases.json: not rerun
+correctness/tuple-rest.json: not rerun
+realworld/libs.json: not rerun
+realworld/packages.json: not rerun
+realworld/sources.json: not rerun
+realworld/tests.json: not rerun
+realworld/witnesses.json: not rerun
+review/review-symptoms.json: not rerun
+post-review/correctness/cases.json: not rerun
+post-review/correctness/tuple-rest.json: not rerun
+post-review/realworld/libs.json: not rerun
+post-review/realworld/packages.json: not rerun
+post-review/realworld/sources.json: not rerun
+post-review/realworld/tests.json: not rerun
+post-review/review/review-symptoms.json: not rerun
+post-review/review/probes.json: not rerun
+post-review/budget/boundary.json: not rerun
+post-review/budget/designs.json: not rerun
+post-review/budget/usage.json: not rerun
+subsequent-revisions/correctness/cases.json: not rerun
+subsequent-revisions/correctness/tuple-rest.json: not rerun
+subsequent-revisions/realworld/libs.json: not rerun
+subsequent-revisions/realworld/packages.json: not rerun
+subsequent-revisions/realworld/sources.json: not rerun
+subsequent-revisions/realworld/tests.json: not rerun
+subsequent-revisions/review/review-symptoms.json: not rerun
+subsequent-revisions/review/probes.json: not rerun
+subsequent-revisions/cases.json: not rerun
+subsequent-revisions/depth.json: not rerun
+many-members/decisions.json: 1420 values, identical; without design-after-the-first and design-by-printed-type and design-field-members-only and design-member-total-1000 and design-member-total-as-sum and design-member-without-total and design-shared-visits and design-skip-endless-fields and design-skip-endless-fields-with-total and design-stop-at-unknown and fc90becff-member and fc90becff-member-selective and fc90becff-selective and fc90becff-shared
+many-members/random-1.json: 9 values, identical; without design-after-the-first and design-by-printed-type and design-field-members-only and design-member-total-1000 and design-member-total-as-sum and design-member-without-total and design-shared-visits and design-skip-endless-fields and design-skip-endless-fields-with-total and design-stop-at-unknown and fc90becff-member and fc90becff-member-selective and fc90becff-selective and fc90becff-shared
+many-members/random-2.json: 9 values, identical; without design-after-the-first and design-by-printed-type and design-field-members-only and design-member-total-1000 and design-member-total-as-sum and design-member-without-total and design-shared-visits and design-skip-endless-fields and design-skip-endless-fields-with-total and design-stop-at-unknown and fc90becff-member and fc90becff-member-selective and fc90becff-selective and fc90becff-shared
+many-members/random-3.json: 9 values, identical; without design-after-the-first and design-by-printed-type and design-field-members-only and design-member-total-1000 and design-member-total-as-sum and design-member-without-total and design-shared-visits and design-skip-endless-fields and design-skip-endless-fields-with-total and design-stop-at-unknown and fc90becff-member and fc90becff-member-selective and fc90becff-selective and fc90becff-shared
+many-members/random-4.json: 9 values, identical; without design-after-the-first and design-by-printed-type and design-field-members-only and design-member-total-1000 and design-member-total-as-sum and design-member-without-total and design-shared-visits and design-skip-endless-fields and design-skip-endless-fields-with-total and design-stop-at-unknown and fc90becff-member and fc90becff-member-selective and fc90becff-selective and fc90becff-shared
+many-members/random-5.json: 9 values, identical; without design-after-the-first and design-by-printed-type and design-field-members-only and design-member-total-1000 and design-member-total-as-sum and design-member-without-total and design-shared-visits and design-skip-endless-fields and design-skip-endless-fields-with-total and design-stop-at-unknown and fc90becff-member and fc90becff-member-selective and fc90becff-selective and fc90becff-shared
+many-members/random-6.json: 9 values, identical; without design-after-the-first and design-by-printed-type and design-field-members-only and design-member-total-1000 and design-member-total-as-sum and design-member-without-total and design-shared-visits and design-skip-endless-fields and design-skip-endless-fields-with-total and design-stop-at-unknown and fc90becff-member and fc90becff-member-selective and fc90becff-selective and fc90becff-shared
+many-members/real-class-types.json: 82 values, identical
+benchmarks/synthetic.json: not rerun
+benchmarks/syntax.json: not rerun
+benchmarks/depth.json: not rerun
+benchmarks/graph.json: not rerun
+benchmarks/shared.json: not rerun
+benchmarks/files.json: not rerun
+benchmarks/options.json: not rerun
+benchmarks/realistic.json: not rerun
+many-members/cost: 54 programs and builds, identical types and reports
+many-members/memory: 6 programs and builds, identical types and reports

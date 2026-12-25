@@ -1,0 +1,315 @@
+\section{分析方法}
+\label{sec:approach}
+
+本节独立于实现代码介绍该分析。
+该分析经过多次修订（\autoref{sec:milestones}）。
+正文描述其在 \sha{fc90becff} 处的状态，并说明受评审版本 \ms{v2.0.0}（\sha{7e62194e0}）的不同之处。
+所提交的候选版本 \sha{cbd1deb0a} 与 \sha{fc90becff} 的区别仅在于搜索的上限（\autoref{sec:termination}）。
+
+\subsection{分析概述}
+
+\label{sec:arch-flow}
+对于每个 \code{void} 类型实参，该分析找出接收它的类型参数，并考察该类型参数如何被使用。
+若某个用途在参考语义下赋予 \code{void} 含义，例如出现在返回类型中，则该用途是\emph{有意义的}。
+若该类型参数没有有意义的用途，但被传递给其他类型参数，则对那些类型参数提出同样的问题。
+若找不到有意义的用途，则报告 \code{void}。
+该分析由三部分组成：
+\begin{enumerate}
+\item \emph{声明分析}概括一个类型参数在其所有者的各处声明中的用途（\autoref{sec:arch-uses}）。
+首先读取写出的类型；
+只有当写出的类型不足以得出结论时，才解析由编译器推断的类型（\autoref{sec:uses-inferred}）。
+\item \emph{传播}把被传递的类型参数与接收它们的类型参数连接起来，形成一个可能含环的图（第~\ref{sec:propagation}~节和第~\ref{sec:graph}~节）。
+\item \emph{搜索}依据该图中的可达性作出判定（\autoref{sec:search}），并在程序的生命周期内保存结果（\autoref{sec:caches}）。
+\end{enumerate}
+
+\autoref{fig:flow} 展示了一个类型实参经过各模块的过程。
+监听器接收到 \code{Handler<void>} 中的 \code{void} 关键字。
+其父节点是 \code{TSTypeParameterInstantiation}，解析器服务将其映射到一个 \code{ts.TypeReferenceNode}。
+辅助函数把 \code{Handler} 解析到其声明，并返回其类型参数~$T$。\code{typeParameterAcceptsVoid} 在两个缓存中都没有找到 $T$，于是查询 $T$ 的用途，得知 $T$ 被传递给 \code{Box} 的 $U$，继而得知 $U$ 用于 \code{get} 的返回类型。
+两者都被缓存为接受，因此不产生报告。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{\figdir/fig03-ast-to-checker.pdf}
+\caption{对于 \code{type Result = Handler<void>}（其中 \code{type Handler<T> = Box<T>}，\code{interface Box<U> \{ get(): U \}}），\code{void} 类型实参在 \ms{v2.0.0} 中到达判定结果的过程。}
+\label{fig:flow}
+\end{figure}
+
+\subsection{声明分析}
+
+\label{sec:arch-uses}
+函数 \code{getTypeParameterUses(symbol, checker)} 遍历该类型参数的所有者的各处声明，并汇总到一个 \code{TypeParameterUses} 记录中：
+\begin{itemize}
+\item \code{meaningful}：存在某个用途，无论选项如何设置都使 \code{void} 有意义（R1--R3）；
+\item \code{passedTo}：在返回类型之外，它作为类型实参或默认值被传递给的类型参数；无法解析者记为 \code{undefined}（R4）；
+\item \code{thisParameter}：它是某个 \code{this} 参数的类型（R5）。
+\end{itemize}
+在声明写出类型之处，遍历是语法层面的。若函数或方法没有写出返回类型，或带初始化表达式的字段没有写出类型，则遍历向检查器查询推断类型，但仅在所有声明中写出的类型均不足以得出结论之后才进行。
+
+\paragraph{写出类型中的用途。}
+\phantomsection\label{sec:uses-syntax}
+遍历访问 $t$ 的所有者的各处声明，并携带一个\emph{位置}，即 \code{return}、\code{element}、\code{parameter}、\code{other} 或“传递给 $p$”之一。
+在 \code{other} 以外的位置找到 $t$ 本身，则该用途有意义，遍历停止。
+在“传递”位置找到它，则添加一条边。
+按代码应用的顺序，规则如下：
+\begin{itemize}
+\item \emph{透明节点。}括号、联合类型的成员、具名元组成员、可选元组成员和剩余元组成员保持位置不变。
+交叉类型的成员同样保持位置，但 \code{parameter} 变为 \code{other}：\code{T \& object} 不能省略（用例~B7）。
+\item \emph{条件类型。}若被检查类型是 $t$（包括写作 \code{[T] extends [U]} 的情形），且 extends 类型不依赖任何类型参数，则只访问 \code{void} 所选中的分支，该分支由 \code{checker.isTypeAssignableTo(void, extends)} 确定。
+否则两个分支都访问。
+被检查类型和 extends 类型从不构成用途。
+\item \emph{类型运算符。}\code{readonly T[]} 保持位置不变；\code{keyof T} 和 \code{unique} 不构成用途。
+\item \emph{数组与元组。}元素类型以 \code{element} 位置访问。
+\item \emph{类型实参。}在返回类型内部，类型实参保持 \code{return} 位置：无论 \code{Box} 做什么，\code{() => Box<T>} 都是一个返回用途。
+在其他位置，第 $i$ 个类型实参被传递给接收声明的第 $i$ 个类型参数；
+仅当该实参包含 $t$ 时，才用 \code{getTypeParametersForTypeArguments} 惰性解析接收声明的类型参数。
+\item \emph{类型参数声明。}默认值传递给所声明的类型参数；约束不构成用途（用例~B10）。
+\item \emph{签名。}返回类型以 \code{return} 位置访问。
+若返回类型未写出且函数有函数体，则该签名排队等待推断（\autoref{sec:uses-inferred}）。
+最后一个必需参数，即最后一个非可选、无初始化表达式、非剩余参数且不是 \code{this} 的参数，以 \code{parameter} 位置访问，其余参数以 \code{other} 位置访问。
+设置器没有这样的参数。
+类型为 $t$ 的 \code{this} 参数会设置 \code{thisParameter}。
+\item \emph{属性与映射类型。}访问其写出的类型，在返回类型内部以 \code{return} 位置访问，否则以 \code{other} 位置访问。
+映射类型的键不构成用途。
+未写出类型的类字段的初始化表达式在\autoref{sec:field-types}中处理；\ms{v2.0.0} 忽略了它。
+\item \emph{JSDoc。}在 JavaScript 文件中，\code{@param}、\code{@returns}、\code{@type}、\code{@typedef} 和 \code{@callback} 提供类型，\code{@template} 声明类型参数。
+\item 其他节点遍历其子节点，\code{return} 位置保持不变，其他位置一律变为 \code{other}。
+\end{itemize}
+
+\subsection{类型参数传播}
+\label{sec:propagation}
+在返回类型之外被用作类型实参的类型参数，本身并不能说明 \code{void} 是否有意义。
+答案取决于接收它的类型参数。
+对于 \code{type Alias<T> = Box<T>}，\code{Alias} 的 \code{T} 被传递给 \code{Box} 的 \code{T}，因此对 \code{Alias<void>} 的评判与 \code{Box<void>} 相同。
+这就是参考语义的规则 R4。
+类型实参、类型参数的默认值以及实例化类型别名的实参均以这种方式传播。
+选项 \code{allow} 沿相同的边传播：若类型参数的所有者被允许，则该类型参数接受 \code{void}，所有被传递给它的类型参数也同样接受。
+
+\paragraph{无法解析的接收方与类型参数。}
+\phantomsection
+
+\label{sec:unresolved}
+有两类信息缺失按“接受”处理。
+第一，若找不到接收某个类型实参的类型参数，则接受该类型实参（\autoref{sec:arch-checker}）。
+这发生在名称无法解析时，例如来自未安装软件包的类型（\autoref{sec:rw-truth}中的 \code{Observable}），以及辅助函数不处理的接收方。
+第二，若类型参数被传递给一个类型实参，而后者的接收方无法解析，则该类型参数得到一条指向 $\bot$ 的边，视为接受。
+两种选择都是以召回率换取精确率：对分析无法看到的代码作出误报，会与用户的编译器所接受的内容相矛盾。
+基线隐含地作出了同样的选择，即接受类型引用的每一个类型实参。
+
+\subsection{图表示}
+
+\label{sec:graph}
+给定一个程序和该规则的选项。
+设 $V$ 为该程序中类型参数符号的集合，$\bot$ 为表示分析无法解析的类型参数的节点。
+对于 $t\in V$，$\mathit{uses}(t)$ 是\autoref{sec:arch-uses}中的记录。\emph{类型参数图}为 $G=(V\cup\{\bot\},E)$，对每个 $p\in\mathit{uses}(t).\mathit{passedTo}$ 有一条边 $(t,p)$。
+节点 $t\in V$ 是\emph{接受的}，如果
+\begin{equation}
+\label{eq:accepting}
+\begin{split}
+&\mathit{uses}(t).\mathit{meaningful}
+\;\lor\; \bigl(\mathtt{allowAsThisParameter} \land \mathit{uses}(t).\mathit{thisParameter}\bigr)\\
+&\quad\lor\; \bot\in\mathit{uses}(t).\mathit{passedTo}
+\;\lor\; \mathit{owner}(t)\text{ 匹配 }\mathtt{allow}.
+\end{split}
+\end{equation}
+当且仅当在 $G$ 中从 $t$ 可以到达某个接受节点时，该分析判定 $t$ 接受 \code{void}。
+若接收某个 \code{void} 类型实参的类型参数不接受 \code{void}，且其接收方不匹配 \code{allow}，则报告该类型实参。
+这是\autoref{def:acceptance}在实现中的对应形式：可达性实现传递（R4），\autoref{eq:accepting} 的前两个析取项实现 R1--R3 和 R5。
+
+\autoref{fig:graph} 给出一小组声明对应的 $G$，由 \file{experiments/scripts/explain-uses.mts} 输出（\file{results/raw/correctness/explain-figure-examples.txt}）。\code{Result} 的 $R$ 被传递给 \code{Handler} 的 $T$ 和 \code{Chain} 的 $V$；$T$ 被传递给 \code{Box} 的 $U$，后者用于 \code{get} 的返回类型，因而是接受的。$V$ 只被传递给自身。
+因此 $R$、$T$ 和 $U$ 接受 \code{void}，而 \code{Chain<void>} 会被报告。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{\figdir/fig04-dependency-graph.pdf}
+\caption{所示声明的类型参数图 $G$，由 \code{getTypeParameterUses} 在 \ms{v2.0.0} 中给出。带底色的节点是接受的；边表示 \code{passedTo}。}
+\label{fig:graph}
+\end{figure}
+
+\subsection{递归类型解析}
+\label{sec:uses-inferred}
+当声明把类型留给推断时，其写出的类型可能不足以得出结论。此时该分析用检查器解析推断类型并对其进行搜索。推断类型可能是递归的，而递归类型可能无限展开，因此该分析的这一部分需要设定界限（\autoref{sec:termination}）。
+
+\subsubsection{推断的返回类型}
+
+对于没有写出返回类型的函数、方法或读取器，各声明中写出的类型可能不足以得出结论。
+只有在对所有声明的语法遍历均未找到有意义的用途之后，该分析才向检查器查询签名的返回类型，并用 \code{visitType} 遍历所得的 \code{ts.Type}。
+该函数在类型上对应于语法遍历：处理联合类型与交叉类型、类型别名实例化的实参（传递给该别名的类型参数）、数组与元组（\code{element}）、类型引用（传递给目标的类型参数）、调用签名与构造签名（返回类型、最后一个必需参数，其余为 \code{other}）以及属性。
+它维护一个已访问类型对象的集合，以便在遇到环时停止。
+推断会使检查器检查函数体，这是该分析中代价最高的步骤（\autoref{sec:cost-model}）。
+将其推迟到需要时才进行，是 \ms{v1.3.0} 的两项更改之一。
+
+\ms{v2.0.0} 的遍历是递归的，并有两项局限。
+已访问集合仅以类型标识为键，而不是以类型和位置为键，因此先在 \code{other} 位置出现的类型，不会再次以 \code{return} 位置访问（评审发现 RV4，\autoref{sec:review}）。
+此外，类型标识不一定重复：递归类型可能在每一层产生新的类型对象（评审发现 RV5）。
+评审之后，下文描述的基于队列的搜索取代了这一遍历。
+
+\subsubsection{基于队列、区分位置的遍历}
+
+\label{sec:pr-queue}
+RV4 和 RV5 位于同一个函数中，即对推断返回类型的遍历。
+自 \sha{bd0fe74d3} 起，该遍历搜索一个图，其节点是由类型 $t$ 与位置 $p$ 组成的二元组 $(t, p)$。
+位置为 \code{return}、\code{parameter}（最后一个必需参数）、\code{element}、\code{other}，或\emph{传递给}某个类型参数，每个类型参数各对应一个这样的位置。\autoref{lst:pr-queue} 以伪代码给出该搜索。
+
+\needspace{24\baselineskip}
+\begin{lstlisting}[style=pseudo, caption={\sha{bd0fe74d3} 中对推断返回类型的搜索（\code{visitInferredReturnType} 和 \code{visitNestedTypes}），已简化。}, label={lst:pr-queue}]
+search(R, T):                       // R: inferred return type, T: type parameter
+  queue := [(R, return)];  visited := {(R, return)}
+  while queue is not empty:
+    (t, p) := dequeue(queue)
+    if t = T:
+      if p makes void meaningful: return true
+      record the use of T in position p
+      continue
+    if t is an object type, but not an array, tuple, type reference or alias:
+      d := the symbol that declares t, or t itself if there is none
+      if t is not in expanded[d]:
+        if |expanded[d]| = 50:
+          record "passed on to an unknown type parameter"
+          continue                  // t is not expanded; the search goes on
+        add t to expanded[d]
+    for each (t', p') that t consists of, seen from p:
+      if (t', p') is not in visited:
+        add (t', p') to visited;  enqueue(queue, (t', p'))
+  return false
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/fig13-queue-traversal.pdf}
+\caption{评审发现 RV4 在一个小程序上的表现：修正前后的遍历。
+两个构建版本都在该程序上运行过。
+检查器在两处为 \code{T | null} 使用同一个类型对象。
+在 \sha{7e62194e0} 中，第二次访问被跳过，因而漏掉了 \code{T} 的返回用途；
+在 \sha{bd0fe74d3} 中，该二元组是新的。}
+\label{fig:pr-queue}
+\end{figure}
+
+\paragraph{位置敏感性（RV4）。} 一个类型的作用取决于它在何处使用：\code{T | null} 作为非末尾参数的类型时是数据，而作为返回类型时则使 \code{void} 有意义。
+类型的集合无法表达这一点，而二元组的集合可以，代价是每个类型在每个位置各访问一次（\autoref{fig:pr-queue}）。
+
+\subsubsection{已初始化字段的类型}
+\label{sec:field-types}
+没有写出类型的类字段，其类型就是初始化表达式的类型。
+在 \ms{v2.0.0} 中，初始化表达式被忽略，因此对于字段 \code{get = (): T => this.value} 返回 \code{T} 的类，\code{void} 会被报告（RV3）。\sha{bd0fe74d3} 把\emph{本身就是}箭头函数或函数表达式的初始化表达式当作方法读取。\sha{fc90becff} 还涵盖其他初始化表达式：它取检查器为该字段推断的类型，并像搜索推断返回类型那样对其进行搜索，起始位置为 \code{other}。
+这样，括号、断言、\code{satisfies}、调用、对象和 JSDoc 类型转换便以相同方式处理，而改变类型的表达式则依据其结果评判：对于 \code{size = count((): T => this.value)}（其中 \code{count} 返回一个数字），\code{void} 仍会被报告。
+
+两个条件限制了代价。仅当所有声明中写出的类型均不足以得出结论，并且初始化表达式的文本包含 \code{this}、\code{super} 或该类型参数的名称时，才推断字段的类型；若不包含这些内容，初始化表达式就不可能使用该类型参数。
+
+\subsection{环的处理}
+
+\label{sec:search}
+环出现在两个层面。
+声明之间可能循环传递类型参数，例如\autoref{fig:graph} 中 \code{Chain} 的 \code{V}；
+类型也可能引用自身。
+在这两种情形下，该分析都记录已到达的内容，不重复处理：在 $G$ 上的搜索中记录类型参数，在对推断类型的搜索中记录类型与位置的二元组（\autoref{sec:pr-queue}）。
+
+\autoref{lst:search} 以伪代码给出 \code{typeParameterAcceptsVoid} 所执行的搜索。
+它从被查询的类型参数出发，对 $G$ 进行广度优先搜索。$\mathit{cache}$ 是对应于该程序和选项的 \code{acceptingVoid} 映射；$\mathit{from}$ 为每个已到达的节点记录把 $t$ 传递给它的节点。
+
+\begin{lstlisting}[style=pseudo, caption={\ms{v2.0.0} 中 \code{typeParameterAcceptsVoid} 的搜索（\file{createTypeArgumentChecker.ts}），以伪代码表示。}, label={lst:search}]
+function accepts($t$)
+  if $\mathit{cache}[t]$ is defined then return $\mathit{cache}[t]$
+  $\mathit{from} \gets \{t \mapsto \bot\}$; $Q \gets [t]$
+  for each $c$ in $Q$ do                         // Q grows while it is read
+    $u \gets \mathit{uses}(c)$                      // computed once per program
+    if $\mathit{cache}[c] = \mathit{true}$ or accepting($c$, $u$) then
+      for $a \gets c$; $a \neq \bot$; $a \gets \mathit{from}[a]$ do $\mathit{cache}[a] \gets \mathit{true}$
+      return true
+    for each $p$ in $u.\mathit{passedTo}$ do
+      if $p \neq \bot$ and $p \notin \mathit{from}$ and $\mathit{cache}[p] \neq \mathit{false}$ then
+        $\mathit{from}[p] \gets c$; append $p$ to $Q$
+  for each $c$ in keys($\mathit{from}$) do $\mathit{cache}[c] \gets \mathit{false}$
+  return false
+\end{lstlisting}
+
+对于\autoref{sec:graph}中的可达性问题，该搜索是正确的。
+肯定的答案只沿从 $t$ 到接受节点的路径缓存，因为已知能到达接受节点的只有这些节点。
+否定的答案为每个已到达的节点缓存：除已缓存为否定的节点外，该搜索到达了从 $t$ 可达的所有节点，而那些已缓存为否定的节点，其可达集合中不含接受节点，因此这些节点均无法到达接受节点。\autoref{fig:traversal} 在\autoref{fig:graph} 的图上运行该搜索。
+在 \code{Result<void>} 之后，$R$、$T$ 和 $U$ 被缓存为接受；$V$ 已到达但未缓存。
+随后对 \code{Chain<void>} 的查询不再重新计算任何用途（一次缓存命中），并把 $V$ 缓存为不接受（\file{results/raw/correctness/trace-figure5.txt}）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{\figdir/fig05-traversal.pdf}
+\caption{在\autoref{fig:graph} 的图上对 $R$ 的逐步搜索，以及搜索结束后程序缓存的内容。}
+\label{fig:traversal}
+\end{figure}
+
+\subsection{记忆化}
+
+\label{sec:caches}
+该分析存储两类结果：每个类型参数的用途，以及它是否接受 \code{void}。
+在 \ms{v1.2.0} 及更早版本中，缓存位于规则的 \code{create} 函数内，ESLint 对每个文件调用该函数一次。
+因此，每个文件都会重新计算此前的文件已就共享声明得出的结果。\ms{v1.3.0} 在模块级的 \code{WeakMap} 中以 \code{ts.Program} 为键保存缓存（\autoref{fig:cache}）。
+程序是不可变的：文件发生变化时，解析器会创建新的程序，旧程序的条目随旧程序一起变为不可达。\code{uses} 映射不依赖于选项。\code{acceptingVoid} 映射则按选项键分别保存，因为在一次代码检查中，该规则的两种配置（例如通过 overrides 设置）可能作出不同的判定。 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{\figdir/fig06-cache-lifecycle.pdf}
+\caption{\ms{v2.0.0} 中该规则缓存的生命周期（\file{createTypeArgumentChecker.ts} 中的 \code{cachesByProgram}）：在程序的第一个类型实参处创建，由使用该程序检查的所有文件共享，并在该程序不可达后随之不可达。}
+\label{fig:cache}
+\end{figure}
+
+\autoref{sec:exp-b}给出缓存对检查时间的影响，\autoref{sec:gc}则验证缓存会随其程序一起释放。
+
+\subsection{终止性与分析界限}
+\label{sec:termination}
+
+\subsubsection{终止性}
+类型参数图上的搜索会终止，因为一个程序声明的类型参数是有限的，且每个类型参数最多处理一次。对推断类型的搜索则需要另外论证。
+
+队列把待处理的工作保存在堆上，因此类型的深度不再影响栈。
+但这并不能使搜索终止，因为递归类型可以无止境地产生新类型。
+使搜索终止的是预算。
+联合类型、数组、引用和别名只会通向书写它们时所用的有限个类型，因此永不结束的搜索必须不断展开来自声明的对象类型。
+一个程序的声明是有限的，每个声明最多贡献 50 个类型。
+该论证有一处缺口：没有符号的类型被视为其自身的声明。
+作者找到的此类类型只有 \code{\{\}}，它是单一的固定类型；
+但 TypeScript 从不无止境地创建此类类型，这只是一个假设，而不是证明。
+
+\paragraph{与顺序无关。} 判定结果不依赖于访问类型的顺序。
+若没有声明达到其预算，则无论顺序如何，搜索要么找到有意义的用途，要么访问所有可达的二元组。
+若某个声明有超过 50 个可达类型，则任何顺序要么先找到有意义的用途，要么到达第 51 个类型，而 \code{void} 在两种情况下都被接受。
+
+\subsubsection{50 次展开的预算}
+
+\label{sec:pr-budget}
+该预算针对一个类型参数，统计搜索所展开的来自同一声明的类型数。
+第 51 个类型不会被展开。
+此时，搜索会记录 \code{T} 被传递给一个无法解析的类型参数；
+这是该分析原有的一种情形，会接受 \code{void}（\autoref{sec:unresolved}）。
+随后，搜索继续处理其他二元组。
+因此，预算可能掩盖无效的 \code{void}，但不会导致报告。
+
+50 这一数值是选定的常数。\autoref{sec:budget-results}测量其影响。
+所提交的候选版本 \sha{cbd1deb0a} 保留这一数值，但对每个推断成员分别计数，并且一个类的所有成员合计最多展开 5,000 个不同的类型。
+\autoref{sec:later-revisions}描述该版本和三个本地变体：共享上限和选择性上限取代了这一数值；选择性按成员上限则对嵌套深度不超过第一个类型的类型放宽这一数值。
+
+\subsubsection{渐近代价}
+
+\label{sec:complexity}
+设 $n=|V|$、$m=|E|$ 分别为从程序的类型实参可达的类型参数数与边数，$q$ 为查询次数（到达检查器的类型实参和 \code{void} 默认值）。
+\begin{itemize}
+\item \emph{用途。}$\mathit{uses}(t)$ 在每个程序中最多计算一次，其代价与所有者各处声明的大小呈线性关系，另加每个被传递的类型实参调用一次 \code{getTypeParametersForTypeArguments} 的代价，以及推断语法上未写出的返回类型的代价。
+最后一项是检查器的工作，其代价不受该规则控制。
+\item \emph{一次查询}中，每个可达节点最多出队一次，每条边最多经过一次：需要 $O(n+m)$ 次映射操作。
+\item \emph{全部查询。}否定答案为整个已到达的集合缓存，因此一个节点最多参与一次失败的搜索。
+肯定答案只沿路径缓存，因此成功的搜索已到达但并不需要的节点，可能在下一次搜索中再次被到达。
+总代价因此为 $O(q\,(n+m))$，并且该上界可以达到：在\autoref{sec:hub}的枢纽图族中，$n$ 个类型参数共享一个带有 $n$ 个死端的枢纽，各次搜索合计恰好出队 $n(n+5)$ 个节点。
+\item \emph{推断类型。}\code{visitType} 在每次遍历中对每个不同的类型对象最多访问一次。
+一个程序的类型所对应的类型对象是有限的，但在遍历查询属性类型时，检查器会按需创建新的类型对象。
+评审发现 RV5 给出了一个每一层都是新对象的递归类型，因此无法保证 \ms{v2.0.0} 的遍历在栈耗尽之前终止。
+自 \sha{bd0fe74d3} 起，该遍历对每个声明最多展开 50 个类型（\autoref{sec:pr-budget}）。
+\end{itemize}
+若像 Tarjan 求强连通分量的算法 \cite{tarjan1972} 那样，一次性计算一个强连通分量中所有节点的答案，则全部查询的总代价将与 $n+m$ 呈线性关系。
+过程间数据流分析 \cite{reps1995} 也以同类的可达性表述为基础。
+这属于未来工作（\autoref{sec:future}）。
+
+\subsubsection{近似}
+\label{sec:approximation}
+
+该分析把每个类型参数抽象为关于其出现位置的少量事实，这与抽象解释 \cite{cousot1977} 的思想一致：它不实例化声明，并且评判的是接收类型实参的声明，而不是使用处的实例化。
+这既是其速度的来源，也是其盲点的来源。
+它无法看到仅由实例化产生的用途，例如类型为类型参数的剩余参数（用例~C8）；
+它还在 TypeScript 并不适用之处应用了参数例外（D3，\autoref{sec:d3}）。

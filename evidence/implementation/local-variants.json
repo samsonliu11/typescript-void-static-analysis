@@ -1,0 +1,81 @@
+{
+ "note": "Commits that exist only in the author's local repository. They were not pushed. The source tree of the member limit, a30589dd9, was published on 2026-12-25 as cbd1deb0a, the submitted candidate of pull request #13433 (submitted-candidate.json). The other three are not part of the pull request and were not proposed to the project, and their source is not published. The dates are those of the local commits and cannot be checked by others.",
+ "commits": [
+  {
+   "variant": "shared limit",
+   "sha": "6a02639a7de84b5d4b005b04e4cb67d448a98743",
+   "parent": "fc90becff6d0d74a35eb6a1ce9f823561f8bf7d8",
+   "authorDate": "2026-12-23T02:40:10-06:00",
+   "commitDate": "2026-12-23T02:51:44-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] share one limit between expanded types",
+   "files": [
+    {
+     "path": "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+     "additions": 20,
+     "deletions": 17
+    },
+    {
+     "path": "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts",
+     "additions": 196,
+     "deletions": 0
+    }
+   ]
+  },
+  {
+   "variant": "selective limit",
+   "sha": "46521b69b7e2ac2ff3d1341efa42523f66823524",
+   "parent": "fc90becff6d0d74a35eb6a1ce9f823561f8bf7d8",
+   "authorDate": "2026-12-23T04:17:17-06:00",
+   "commitDate": "2026-12-23T04:17:17-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] expand types selectively",
+   "files": [
+    {
+     "path": "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+     "additions": 73,
+     "deletions": 37
+    }
+   ]
+  },
+  {
+   "variant": "member limit",
+   "sha": "a30589dd9752774fdd1e37fdb78d254f50b0ab0f",
+   "parent": "fc90becff6d0d74a35eb6a1ce9f823561f8bf7d8",
+   "authorDate": "2026-12-23T04:16:53-06:00",
+   "commitDate": "2026-12-23T23:07:58-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] limit expanded types per member",
+   "files": [
+    {
+     "path": "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+     "additions": 26,
+     "deletions": 6
+    },
+    {
+     "path": "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts",
+     "additions": 218,
+     "deletions": 0
+    }
+   ],
+   "statementCorrectedByTheReport": "So that the time a class takes stays limited however many members it has, all of them together expand at most 5000 different types"
+  },
+  {
+   "variant": "selective member limit",
+   "sha": "3b4194e56ec84c0302e230fb744dcb09df469dba",
+   "parent": "fc90becff6d0d74a35eb6a1ce9f823561f8bf7d8",
+   "authorDate": "2026-12-23T04:17:14-06:00",
+   "commitDate": "2026-12-23T23:07:35-06:00",
+   "subject": "fix(eslint-plugin): [no-invalid-void-type] limit deeply nested types per member",
+   "files": [
+    {
+     "path": "packages/eslint-plugin/src/rules/no-invalid-void-type-utils/getTypeParameterUses.ts",
+     "additions": 49,
+     "deletions": 17
+    },
+    {
+     "path": "packages/eslint-plugin/tests/rules/no-invalid-void-type.test.ts",
+     "additions": 214,
+     "deletions": 0
+    }
+   ]
+  }
+ ]
+}

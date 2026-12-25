@@ -1,0 +1,32 @@
+\section{Complete Experimental Results}
+\label{app:tables}
+
+The tables of this appendix are generated from \file{results/processed} and
+\file{results/raw} by \file{scripts/make-report-tables.py}. ``Empty'' is the
+lint without the rule.
+
+\subsection{The 97 Cases of the Correctness Suite}
+\label{app:regression}
+
+\autoref{tab:cases} lists every case of the suite with the results of six
+builds; the code of the cases is in
+\file{experiments/regression/correctness-cases.mts} and all builds are in
+\file{results/processed/correctness-matrix.csv}. \ms{v1.3.0} gives the same
+results as \ms{v1.2.0}. The case identifiers D1 to D8 (category \emph{element})
+have nothing to do with the defects D1 to D3.
+
+\input{\tabledir/cases}
+
+\subsection{Synthetic Suite}
+\input{\tabledir/synthetic-cold}
+\input{\tabledir/synthetic-warm}
+
+\subsection{Other Suites}
+\input{\tabledir/other-suites}
+
+\subsection{First Lint of a Process}
+\input{\tabledir/coldstart}
+
+\needspace{20\baselineskip}
+\subsection{Release of Programs}
+\input{\tabledir/memory}

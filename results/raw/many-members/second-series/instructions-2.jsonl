@@ -1,0 +1,140 @@
+{"group":"scaling","case":"25 fields x 100 declarations","build":"none","reports":null,"peakRssMB":159,"heapGrowthMB":0,"repeat":1,"instructions":7335777683,"cycles":8921746791,"processCpuS":6.39}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"A","reports":1,"peakRssMB":200,"heapGrowthMB":18,"repeat":1,"instructions":8265389814,"cycles":10336982280,"processCpuS":7.41}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"D","reports":0,"peakRssMB":197,"heapGrowthMB":32.2,"repeat":1,"instructions":9116753467,"cycles":11482180158,"processCpuS":8.18}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"B","reports":0,"peakRssMB":211,"heapGrowthMB":45.8,"repeat":1,"instructions":9507284930,"cycles":11948905914,"processCpuS":8.51}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"none","reports":null,"peakRssMB":175,"heapGrowthMB":0,"repeat":1,"instructions":7416800355,"cycles":8933079682,"processCpuS":5.72}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"T","reports":0,"peakRssMB":215,"heapGrowthMB":22.4,"repeat":1,"instructions":9556995606,"cycles":11703861541,"processCpuS":7.51}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"ET","reports":0,"peakRssMB":205,"heapGrowthMB":34.4,"repeat":1,"instructions":9313045627,"cycles":11464712775,"processCpuS":7.34}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"E","reports":1,"peakRssMB":408,"heapGrowthMB":172.7,"repeat":1,"instructions":15881099674,"cycles":18178191670,"processCpuS":11.97}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"A","reports":1,"peakRssMB":204,"heapGrowthMB":18.1,"repeat":1,"instructions":8915951042,"cycles":11029555417,"processCpuS":7.72}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"B","reports":0,"peakRssMB":209,"heapGrowthMB":37.6,"repeat":1,"instructions":9592965701,"cycles":12286410540,"processCpuS":8.69}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"D","reports":0,"peakRssMB":205,"heapGrowthMB":26.3,"repeat":1,"instructions":9342089240,"cycles":11989489215,"processCpuS":8.53}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"none","reports":null,"peakRssMB":167,"heapGrowthMB":0,"repeat":1,"instructions":7336836980,"cycles":9040796285,"processCpuS":6.48}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"E","reports":1,"peakRssMB":519,"heapGrowthMB":336,"repeat":1,"instructions":20507547011,"cycles":24166338643,"processCpuS":17.31}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"ET","reports":0,"peakRssMB":201,"heapGrowthMB":18.6,"repeat":1,"instructions":10054609190,"cycles":12641106540,"processCpuS":9.06}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"T","reports":0,"peakRssMB":198,"heapGrowthMB":22.5,"repeat":1,"instructions":9271402633,"cycles":11814396056,"processCpuS":8.46}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"A","reports":1,"peakRssMB":204,"heapGrowthMB":11.3,"repeat":1,"instructions":8716485806,"cycles":10776043184,"processCpuS":7.72}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"B","reports":0,"peakRssMB":212,"heapGrowthMB":23.5,"repeat":1,"instructions":9515241844,"cycles":11847595105,"processCpuS":8.48}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"D","reports":0,"peakRssMB":206,"heapGrowthMB":31.2,"repeat":1,"instructions":9276998758,"cycles":11603848822,"processCpuS":8.31}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"T","reports":0,"peakRssMB":196,"heapGrowthMB":30.5,"repeat":1,"instructions":9780731839,"cycles":12489507689,"processCpuS":8.95}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"ET","reports":0,"peakRssMB":204,"heapGrowthMB":18.6,"repeat":1,"instructions":9760859931,"cycles":12577525916,"processCpuS":9.01}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"none","reports":null,"peakRssMB":172,"heapGrowthMB":0,"repeat":1,"instructions":6974630006,"cycles":9027255268,"processCpuS":6.47}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"E","reports":1,"peakRssMB":551,"heapGrowthMB":345.8,"repeat":1,"instructions":21788864399,"cycles":24728317844,"processCpuS":17.72}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"A","reports":1,"peakRssMB":198,"heapGrowthMB":-3.5,"repeat":1,"instructions":8325728991,"cycles":10453638521,"processCpuS":7.49}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"D","reports":0,"peakRssMB":205,"heapGrowthMB":29.3,"repeat":1,"instructions":9077312488,"cycles":11469461339,"processCpuS":8.22}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"B","reports":0,"peakRssMB":203,"heapGrowthMB":32.3,"repeat":1,"instructions":9191259797,"cycles":11608565358,"processCpuS":8.32}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"E","reports":1,"peakRssMB":387,"heapGrowthMB":158.9,"repeat":1,"instructions":14372470502,"cycles":16979451959,"processCpuS":12.16}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"none","reports":null,"peakRssMB":175,"heapGrowthMB":0,"repeat":1,"instructions":7545106023,"cycles":9276335924,"processCpuS":6.66}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"T","reports":0,"peakRssMB":205,"heapGrowthMB":35.7,"repeat":1,"instructions":9265219058,"cycles":11536967475,"processCpuS":8.27}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"ET","reports":0,"peakRssMB":205,"heapGrowthMB":35.2,"repeat":1,"instructions":9248265156,"cycles":11511728441,"processCpuS":8.25}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"A","reports":0,"peakRssMB":199,"heapGrowthMB":50.7,"repeat":1,"instructions":9945992612,"cycles":12984501614,"processCpuS":9.3}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"B","reports":0,"peakRssMB":203,"heapGrowthMB":40.6,"repeat":1,"instructions":9850255394,"cycles":12964088805,"processCpuS":9.28}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"D","reports":0,"peakRssMB":200,"heapGrowthMB":16.5,"repeat":1,"instructions":9743817841,"cycles":12643538426,"processCpuS":9.06}
+{"group":"ordinary","case":"50 fields","build":"none","reports":null,"peakRssMB":166,"heapGrowthMB":0,"repeat":1,"instructions":7022717021,"cycles":8803690083,"processCpuS":6.31}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"T","reports":0,"peakRssMB":212,"heapGrowthMB":22.6,"repeat":1,"instructions":9841662422,"cycles":12549911674,"processCpuS":8.99}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"ET","reports":0,"peakRssMB":207,"heapGrowthMB":25,"repeat":1,"instructions":9357898848,"cycles":11973088642,"processCpuS":8.57}
+{"group":"ordinary","case":"50 fields","build":"A","reports":1,"peakRssMB":202,"heapGrowthMB":-4,"repeat":1,"instructions":7861871422,"cycles":9840074526,"processCpuS":6.88}
+{"group":"ordinary","case":"50 fields","build":"B","reports":1,"peakRssMB":204,"heapGrowthMB":-0.5,"repeat":1,"instructions":8003306475,"cycles":10053759397,"processCpuS":6.96}
+{"group":"ordinary","case":"50 fields","build":"D","reports":1,"peakRssMB":204,"heapGrowthMB":-6,"repeat":1,"instructions":8522936595,"cycles":10532032337,"processCpuS":7.16}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"E","reports":1,"peakRssMB":831,"heapGrowthMB":651.5,"repeat":1,"instructions":31879006859,"cycles":36163238441,"processCpuS":25.49}
+{"group":"ordinary","case":"50 fields","build":"E","reports":1,"peakRssMB":204,"heapGrowthMB":-0.5,"repeat":1,"instructions":8084437121,"cycles":10083757606,"processCpuS":6.39}
+{"group":"ordinary","case":"50 fields","build":"T","reports":1,"peakRssMB":204,"heapGrowthMB":-0.3,"repeat":1,"instructions":8076471876,"cycles":10073340190,"processCpuS":6.38}
+{"group":"ordinary","case":"50 fields","build":"ET","reports":1,"peakRssMB":202,"heapGrowthMB":-0.6,"repeat":1,"instructions":8068629402,"cycles":10069017237,"processCpuS":6.42}
+{"group":"many","case":"1000 fields","build":"none","reports":null,"peakRssMB":202,"heapGrowthMB":-0.6,"repeat":1,"instructions":7863559608,"cycles":9513319456,"processCpuS":6.13}
+{"group":"many","case":"1000 fields","build":"A","reports":1,"peakRssMB":218,"heapGrowthMB":26.7,"repeat":1,"instructions":10062968183,"cycles":12220703456,"processCpuS":8.57}
+{"group":"many","case":"1000 fields","build":"B","reports":0,"peakRssMB":261,"heapGrowthMB":21.8,"repeat":1,"instructions":11040815901,"cycles":13999329157,"processCpuS":9.89}
+{"group":"many","case":"1000 fields","build":"E","reports":1,"peakRssMB":255,"heapGrowthMB":10.3,"repeat":1,"instructions":10977278262,"cycles":14020704680,"processCpuS":9.97}
+{"group":"many","case":"1000 fields","build":"D","reports":1,"peakRssMB":259,"heapGrowthMB":24.4,"repeat":1,"instructions":11171624136,"cycles":14167973570,"processCpuS":10.07}
+{"group":"many","case":"1000 fields","build":"T","reports":1,"peakRssMB":212,"heapGrowthMB":25.1,"repeat":1,"instructions":11397727633,"cycles":15137115833,"processCpuS":12.51}
+{"group":"endless","case":"ring of 160","build":"none","reports":null,"peakRssMB":157,"heapGrowthMB":-0.2,"repeat":1,"instructions":7636429562,"cycles":9782025144,"processCpuS":8.87}
+{"group":"many","case":"1000 fields","build":"ET","reports":1,"peakRssMB":229,"heapGrowthMB":24.7,"repeat":1,"instructions":11327869158,"cycles":14937876166,"processCpuS":12.79}
+{"group":"endless","case":"ring of 160","build":"A","reports":0,"peakRssMB":190,"heapGrowthMB":36,"repeat":1,"instructions":10175899059,"cycles":13240739825,"processCpuS":11.4}
+{"group":"endless","case":"ring of 160","build":"B","reports":0,"peakRssMB":216,"heapGrowthMB":35.6,"repeat":1,"instructions":9960331871,"cycles":12659488124,"processCpuS":9.07}
+{"group":"endless","case":"ring of 160","build":"D","reports":0,"peakRssMB":215,"heapGrowthMB":13.3,"repeat":1,"instructions":9505292784,"cycles":12162927518,"processCpuS":8.72}
+{"group":"endless","case":"ring of 160","build":"T","reports":0,"peakRssMB":217,"heapGrowthMB":26.6,"repeat":1,"instructions":9836195749,"cycles":12508244202,"processCpuS":8.96}
+{"group":"endless","case":"ring of 160","build":"E","reports":0,"peakRssMB":239,"heapGrowthMB":61.2,"repeat":1,"instructions":10689796956,"cycles":13447701626,"processCpuS":9.63}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"none","reports":null,"peakRssMB":174,"heapGrowthMB":0,"repeat":2,"instructions":6997373763,"cycles":8727064890,"processCpuS":6.25}
+{"group":"endless","case":"ring of 160","build":"ET","reports":0,"peakRssMB":215,"heapGrowthMB":26.2,"repeat":1,"instructions":9809508058,"cycles":12307440152,"processCpuS":8.82}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"A","reports":1,"peakRssMB":205,"heapGrowthMB":17.7,"repeat":2,"instructions":8262576551,"cycles":10326516446,"processCpuS":7.4}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"B","reports":0,"peakRssMB":218,"heapGrowthMB":34.5,"repeat":2,"instructions":9866353810,"cycles":12266904117,"processCpuS":8.78}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"D","reports":0,"peakRssMB":200,"heapGrowthMB":25,"repeat":2,"instructions":9200244858,"cycles":11696488752,"processCpuS":8.38}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"T","reports":0,"peakRssMB":202,"heapGrowthMB":19.4,"repeat":2,"instructions":9232764520,"cycles":11782114861,"processCpuS":8.44}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"ET","reports":0,"peakRssMB":211,"heapGrowthMB":22.4,"repeat":2,"instructions":9550646722,"cycles":12080511482,"processCpuS":8.65}
+{"group":"scaling","case":"25 fields x 100 declarations","build":"E","reports":1,"peakRssMB":404,"heapGrowthMB":175.6,"repeat":2,"instructions":15293839091,"cycles":18180997747,"processCpuS":13.02}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"none","reports":null,"peakRssMB":176,"heapGrowthMB":0,"repeat":2,"instructions":7148465318,"cycles":8997775417,"processCpuS":6.44}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"A","reports":1,"peakRssMB":181,"heapGrowthMB":11.8,"repeat":2,"instructions":8712911059,"cycles":11058159977,"processCpuS":7.92}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"B","reports":0,"peakRssMB":213,"heapGrowthMB":29.9,"repeat":2,"instructions":9944757188,"cycles":12772031941,"processCpuS":9.15}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"D","reports":0,"peakRssMB":196,"heapGrowthMB":25.9,"repeat":2,"instructions":9264694014,"cycles":11989041776,"processCpuS":8.59}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"T","reports":0,"peakRssMB":215,"heapGrowthMB":15.4,"repeat":2,"instructions":9669749249,"cycles":12156779564,"processCpuS":8.63}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"none","reports":null,"peakRssMB":172,"heapGrowthMB":0,"repeat":2,"instructions":7309714670,"cycles":8998617605,"processCpuS":6.23}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"ET","reports":0,"peakRssMB":214,"heapGrowthMB":22.8,"repeat":2,"instructions":9610459528,"cycles":12032372596,"processCpuS":8.41}
+{"group":"scaling","case":"50 fields x 100 declarations","build":"E","reports":1,"peakRssMB":528,"heapGrowthMB":299.9,"repeat":2,"instructions":21609252848,"cycles":24499707572,"processCpuS":17.15}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"A","reports":1,"peakRssMB":179,"heapGrowthMB":18.5,"repeat":2,"instructions":8235737257,"cycles":10326128360,"processCpuS":6.56}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"D","reports":0,"peakRssMB":193,"heapGrowthMB":31.3,"repeat":2,"instructions":9288851639,"cycles":11630765138,"processCpuS":7.38}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"B","reports":0,"peakRssMB":187,"heapGrowthMB":34.3,"repeat":2,"instructions":9232095460,"cycles":11632511152,"processCpuS":7.37}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"T","reports":0,"peakRssMB":215,"heapGrowthMB":20.4,"repeat":2,"instructions":9419501692,"cycles":11712367002,"processCpuS":7.86}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"none","reports":null,"peakRssMB":172,"heapGrowthMB":0,"repeat":2,"instructions":6827710738,"cycles":8525272539,"processCpuS":5.85}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"ET","reports":0,"peakRssMB":212,"heapGrowthMB":20.3,"repeat":2,"instructions":9374853925,"cycles":11655739837,"processCpuS":8.09}
+{"group":"scaling","case":"100 fields x 50 declarations","build":"E","reports":1,"peakRssMB":537,"heapGrowthMB":335.2,"repeat":2,"instructions":19502622704,"cycles":22396298124,"processCpuS":14.99}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"A","reports":1,"peakRssMB":203,"heapGrowthMB":17.8,"repeat":2,"instructions":8057889228,"cycles":10129987188,"processCpuS":7.26}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"B","reports":0,"peakRssMB":207,"heapGrowthMB":32.6,"repeat":2,"instructions":9217376156,"cycles":11647291908,"processCpuS":8.35}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"D","reports":0,"peakRssMB":204,"heapGrowthMB":29,"repeat":2,"instructions":8508874416,"cycles":11021352098,"processCpuS":7.9}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"T","reports":0,"peakRssMB":187,"heapGrowthMB":15.3,"repeat":2,"instructions":9396604416,"cycles":12143704111,"processCpuS":8.7}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"E","reports":1,"peakRssMB":333,"heapGrowthMB":163.4,"repeat":2,"instructions":14718837743,"cycles":18347200461,"processCpuS":13.13}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"none","reports":null,"peakRssMB":164,"heapGrowthMB":-0.6,"repeat":2,"instructions":7239290392,"cycles":9338064337,"processCpuS":6.69}
+{"group":"scaling","case":"100 fields x 25 declarations","build":"ET","reports":0,"peakRssMB":191,"heapGrowthMB":36,"repeat":2,"instructions":9460318553,"cycles":12318119840,"processCpuS":8.83}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"A","reports":0,"peakRssMB":216,"heapGrowthMB":38.3,"repeat":2,"instructions":10241038733,"cycles":13183433387,"processCpuS":9.45}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"B","reports":0,"peakRssMB":216,"heapGrowthMB":37.1,"repeat":2,"instructions":10230502690,"cycles":13146640158,"processCpuS":9.42}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"D","reports":0,"peakRssMB":204,"heapGrowthMB":28.9,"repeat":2,"instructions":9439461158,"cycles":12289959569,"processCpuS":8.8}
+{"group":"ordinary","case":"50 fields","build":"none","reports":null,"peakRssMB":162,"heapGrowthMB":0,"repeat":2,"instructions":6867330939,"cycles":8898300323,"processCpuS":6.38}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"T","reports":0,"peakRssMB":206,"heapGrowthMB":34.8,"repeat":2,"instructions":9534946318,"cycles":12499210006,"processCpuS":8.95}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"ET","reports":0,"peakRssMB":213,"heapGrowthMB":22.8,"repeat":2,"instructions":9761106820,"cycles":12666024937,"processCpuS":9.08}
+{"group":"ordinary","case":"50 fields","build":"A","reports":1,"peakRssMB":195,"heapGrowthMB":-4,"repeat":2,"instructions":8381947934,"cycles":10668543377,"processCpuS":7.64}
+{"group":"ordinary","case":"50 fields","build":"B","reports":1,"peakRssMB":183,"heapGrowthMB":20.6,"repeat":2,"instructions":8316413033,"cycles":10729317984,"processCpuS":7.69}
+{"group":"ordinary","case":"50 fields","build":"D","reports":1,"peakRssMB":184,"heapGrowthMB":-5.9,"repeat":2,"instructions":8540769458,"cycles":10895451887,"processCpuS":7.8}
+{"group":"adversarial","case":"100 methods, fan of 32 over 100","build":"E","reports":1,"peakRssMB":785,"heapGrowthMB":568.5,"repeat":2,"instructions":34769590949,"cycles":39186920135,"processCpuS":28.02}
+{"group":"ordinary","case":"50 fields","build":"E","reports":1,"peakRssMB":199,"heapGrowthMB":-0.5,"repeat":2,"instructions":8054925347,"cycles":10157682722,"processCpuS":6.93}
+{"group":"ordinary","case":"50 fields","build":"T","reports":1,"peakRssMB":205,"heapGrowthMB":-0.5,"repeat":2,"instructions":8574698067,"cycles":10702305367,"processCpuS":7.3}
+{"group":"ordinary","case":"50 fields","build":"ET","reports":1,"peakRssMB":203,"heapGrowthMB":-0.4,"repeat":2,"instructions":8004248427,"cycles":10112614924,"processCpuS":6.89}
+{"group":"many","case":"1000 fields","build":"none","reports":null,"peakRssMB":200,"heapGrowthMB":0,"repeat":2,"instructions":8270691111,"cycles":9955179051,"processCpuS":6.91}
+{"group":"many","case":"1000 fields","build":"A","reports":1,"peakRssMB":215,"heapGrowthMB":27.6,"repeat":2,"instructions":10159443561,"cycles":12654820471,"processCpuS":9.04}
+{"group":"many","case":"1000 fields","build":"B","reports":0,"peakRssMB":237,"heapGrowthMB":25.1,"repeat":2,"instructions":10903366435,"cycles":14476928215,"processCpuS":10.37}
+{"group":"many","case":"1000 fields","build":"E","reports":1,"peakRssMB":238,"heapGrowthMB":25.1,"repeat":2,"instructions":11243077851,"cycles":14953548624,"processCpuS":10.72}
+{"group":"many","case":"1000 fields","build":"D","reports":1,"peakRssMB":227,"heapGrowthMB":24.4,"repeat":2,"instructions":11207764901,"cycles":14862152135,"processCpuS":10.65}
+{"group":"many","case":"1000 fields","build":"T","reports":1,"peakRssMB":246,"heapGrowthMB":55.9,"repeat":2,"instructions":10711166758,"cycles":14207295823,"processCpuS":10.15}
+{"group":"endless","case":"ring of 160","build":"none","reports":null,"peakRssMB":177,"heapGrowthMB":-0.2,"repeat":2,"instructions":7489449386,"cycles":9291819687,"processCpuS":6.44}
+{"group":"endless","case":"ring of 160","build":"A","reports":0,"peakRssMB":213,"heapGrowthMB":35,"repeat":2,"instructions":10319006385,"cycles":12892787516,"processCpuS":8.85}
+{"group":"many","case":"1000 fields","build":"ET","reports":1,"peakRssMB":259,"heapGrowthMB":28.3,"repeat":2,"instructions":11488411301,"cycles":14519482302,"processCpuS":9.86}
+{"group":"endless","case":"ring of 160","build":"B","reports":0,"peakRssMB":220,"heapGrowthMB":35.3,"repeat":2,"instructions":10063214687,"cycles":12461597475,"processCpuS":8.1}
+{"group":"endless","case":"ring of 160","build":"D","reports":0,"peakRssMB":217,"heapGrowthMB":13.3,"repeat":2,"instructions":9500334732,"cycles":11778716705,"processCpuS":7.82}
+{"group":"endless","case":"ring of 160","build":"E","reports":0,"peakRssMB":242,"heapGrowthMB":61.3,"repeat":2,"instructions":10635480232,"cycles":13142449390,"processCpuS":9.01}
+{"group":"endless","case":"ring of 160","build":"T","reports":0,"peakRssMB":213,"heapGrowthMB":39.9,"repeat":2,"instructions":9506544070,"cycles":11996579678,"processCpuS":8.28}
+{"group":"scaling","case":"10 fields x 100 declarations","build":"none","reports":null,"peakRssMB":167,"heapGrowthMB":0,"repeat":3,"instructions":7323752535,"cycles":9180991323,"processCpuS":6.57}
+{"group":"endless","case":"ring of 160","build":"ET","reports":0,"peakRssMB":214,"heapGrowthMB":23.4,"repeat":2,"instructions":10247147992,"cycles":12919166497,"processCpuS":9.7}
+{"group":"scaling","case":"100 fields x 100 declarations","build":"none","reports":null,"peakRssMB":178,"heapGrowthMB":0,"repeat":3,"instructions":7342619862,"cycles":9256259951,"processCpuS":7.56}
+{"group":"ordinary","case":"300 classes, 3 inferred fields and a method each","build":"none","reports":null,"peakRssMB":213,"heapGrowthMB":0,"repeat":3,"instructions":8780460923,"cycles":11046380424,"processCpuS":8.68}
+{"group":"adversarial","case":"1000 endless fields","build":"none","reports":null,"peakRssMB":178,"heapGrowthMB":0,"repeat":3,"instructions":8087340831,"cycles":9947609854,"processCpuS":7.12}
+{"group":"scaling","case":"10 fields x 100 declarations","build":"A","reports":1,"peakRssMB":195,"heapGrowthMB":14.3,"repeat":3,"instructions":8687227569,"cycles":10918163046,"processCpuS":7.82}
+{"group":"scaling","case":"100 fields x 100 declarations","build":"A","reports":1,"peakRssMB":202,"heapGrowthMB":18.8,"repeat":3,"instructions":8980593251,"cycles":11200488603,"processCpuS":8.03}
+{"group":"ordinary","case":"300 classes, 3 inferred fields and a method each","build":"A","reports":300,"peakRssMB":248,"heapGrowthMB":12,"repeat":3,"instructions":10779572871,"cycles":13540268977,"processCpuS":9.7}
+{"group":"adversarial","case":"1000 endless fields","build":"A","reports":1,"peakRssMB":218,"heapGrowthMB":27.4,"repeat":3,"instructions":9977734548,"cycles":12204354542,"processCpuS":8.74}
+{"group":"scaling","case":"10 fields x 100 declarations","build":"B","reports":0,"peakRssMB":211,"heapGrowthMB":35.8,"repeat":3,"instructions":9494099024,"cycles":12039878029,"processCpuS":8.62}
+{"group":"scaling","case":"100 fields x 100 declarations","build":"B","reports":0,"peakRssMB":223,"heapGrowthMB":51.3,"repeat":3,"instructions":9846034116,"cycles":12496838915,"processCpuS":8.95}
+{"group":"ordinary","case":"300 classes, 3 inferred fields and a method each","build":"B","reports":300,"peakRssMB":264,"heapGrowthMB":40.9,"repeat":3,"instructions":11668640312,"cycles":14812473501,"processCpuS":10.27}
+{"group":"adversarial","case":"1000 endless fields","build":"B","reports":0,"peakRssMB":223,"heapGrowthMB":22.5,"repeat":3,"instructions":11359707681,"cycles":14749822356,"processCpuS":9.81}
+{"group":"scaling","case":"10 fields x 100 declarations","build":"D","reports":0,"peakRssMB":185,"heapGrowthMB":23.6,"repeat":3,"instructions":9141500372,"cycles":11714351297,"processCpuS":7.69}
+{"group":"scaling","case":"100 fields x 100 declarations","build":"D","reports":0,"peakRssMB":186,"heapGrowthMB":28.7,"repeat":3,"instructions":9575860154,"cycles":12274556152,"processCpuS":8.06}
+{"group":"ordinary","case":"300 classes, 3 inferred fields and a method each","build":"D","reports":300,"peakRssMB":252,"heapGrowthMB":40.6,"repeat":3,"instructions":11742036131,"cycles":15077491032,"processCpuS":10.44}
+{"group":"adversarial","case":"1000 endless fields","build":"D","reports":0,"peakRssMB":258,"heapGrowthMB":20,"repeat":3,"instructions":11201770521,"cycles":14197130098,"processCpuS":10.1}
+{"group":"scaling","case":"10 fields x 100 declarations","build":"E","reports":1,"peakRssMB":301,"heapGrowthMB":96.1,"repeat":3,"instructions":11967237267,"cycles":14801233951,"processCpuS":10.55}
+{"group":"ordinary","case":"300 classes, 3 inferred fields and a method each","build":"E","reports":300,"peakRssMB":240,"heapGrowthMB":41.7,"repeat":3,"instructions":12263922066,"cycles":16109468487,"processCpuS":13.67}
+{"group":"adversarial","case":"1000 endless fields","build":"E","reports":0,"peakRssMB":185,"heapGrowthMB":11,"repeat":3,"instructions":10750139994,"cycles":14290924755,"processCpuS":12.53}
+{"group":"scaling","case":"10 fields x 100 declarations","build":"T","reports":0,"peakRssMB":184,"heapGrowthMB":22.1,"repeat":3,"instructions":9348528438,"cycles":12756928510,"processCpuS":10.75}
+{"group":"scaling","case":"100 fields x 100 declarations","build":"T","reports":0,"peakRssMB":191,"heapGrowthMB":22.5,"repeat":3,"instructions":9947888460,"cycles":14491817872,"processCpuS":10.39}
+{"group":"adversarial","case":"1000 endless fields","build":"T","reports":0,"peakRssMB":200,"heapGrowthMB":32.2,"repeat":3,"instructions":9845562719,"cycles":13945106889,"processCpuS":10}
+{"group":"scaling","case":"100 fields x 100 declarations","build":"E","reports":1,"peakRssMB":758,"heapGrowthMB":563.2,"repeat":3,"instructions":36180860441,"cycles":44112546043,"processCpuS":33.22}
+{"group":"ordinary","case":"300 classes, 3 inferred fields and a method each","build":"T","reports":300,"peakRssMB":241,"heapGrowthMB":40.7,"repeat":3,"instructions":11848676070,"cycles":17433770365,"processCpuS":12.5}
+{"group":"scaling","case":"10 fields x 100 declarations","build":"ET","reports":0,"peakRssMB":203,"heapGrowthMB":23.9,"repeat":3,"instructions":9260262245,"cycles":12534078053,"processCpuS":11.39}
+{"group":"scaling","case":"100 fields x 100 declarations","build":"ET","reports":0,"peakRssMB":204,"heapGrowthMB":22.5,"repeat":3,"instructions":9815237789,"cycles":12761405908,"processCpuS":12.32}
+{"group":"adversarial","case":"1000 endless fields","build":"ET","reports":0,"peakRssMB":217,"heapGrowthMB":28.5,"repeat":3,"instructions":9689928870,"cycles":12590103489,"processCpuS":11.87}
+{"group":"ordinary","case":"300 classes, 3 inferred fields and a method each","build":"ET","reports":300,"peakRssMB":269,"heapGrowthMB":44.1,"repeat":3,"instructions":12129973192,"cycles":16545003845,"processCpuS":14.74}

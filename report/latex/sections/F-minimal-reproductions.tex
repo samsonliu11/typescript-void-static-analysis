@@ -1,0 +1,67 @@
+\section{Minimal Reproductions}
+\label{app:minimal}
+
+\subsection{Defects and Findings}
+\autoref{tab:reproductions} states where each defect is reproduced and its status at \sha{fc90becff}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reproductions of the defects and findings, and their status at \sha{fc90becff}.}
+\label{tab:reproductions}
+\begin{tabular}{@{}L{0.09}L{0.33}L{0.36}L{0.22}@{}}
+\toprule
+& Defect & Reproduction & Status\\
+\midrule
+D1 & required tuple rest parameter treated as optional & \autoref{lst:d1}; \file{experiments/regression/tuple-rest} & not corrected\\
+D2, RV2 & type arguments of \code{new} unresolved & \autoref{lst:d2}; \file{experiments/regression/constructor-type-parameters} & corrected\\
+D3 & omission assumed at generic calls & \autoref{lst:d3}; \file{experiments/regression/use-site-omission} & not corrected\\
+RV1 & type argument of \code{typeof import()} removed & cases R1a to R1d; \file{experiments/scripts/review-symptoms.mts} & corrected\\
+RV3 & initializers of class fields ignored & cases R3a to R3e; \autoref{lst:pr-p6}, \autoref{tab:fields} & corrected\\
+RV4 & decision depends on the order of members & cases R4a and R4b; \autoref{fig:pr-queue} & corrected\\
+RV5 & recursive type exhausts the stack & cases R5a and R5b & corrected; limits in \autoref{tab:pr-remaining}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Class Fields}
+\autoref{tab:fields} lists the 36 class fields of \autoref{sec:later-results}. Each is the only member of a class \code{X<T>}
+beside \code{value!: T}, and \code{X<void>} is judged.
+
+\input{\tabledir/fields}
+
+\subsection{Patches}
+
+\label{app:patches}
+Five patches apply to \sha{7e62194e0}, one to \sha{bd0fe74d3} and one to \sha{fc90becff}. None of them has been proposed or applied
+to the pull request. The source of the three local variants (\autoref{sec:later-revisions}) and of the ten rejected
+designs (\autoref{tab:rejected-designs}) is not published. \file{verify-correction.sh} tests a correction in a
+disposable copy: the existing tests must pass, the new tests must fail without
+the correction and pass with it, on all three backends, and the changed files
+must type-check and be formatted.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[\file{regression/counters.patch}] adds event counters to
+\code{createTypeArgumentChecker}: queries, cache hits, computed uses, dequeued
+nodes, followed edges and unresolved type parameters. They only count; no
+decision depends on them. The build supplies the counts of
+\autoref{sec:experiments} and is never timed.
+\item[\file{regression/tuple-rest/proposed-fix.patch} (D1)] treats a rest
+parameter as optional unless its type is a tuple with a required element, or a
+union of only such tuples.
+\item[\file{regression/constructor-type-parameters/proposed-fix.patch} (D2)]
+takes the type parameters of a constructor from its class
+(\autoref{lst:d2-fix}).
+\item[\file{regression/use-site-omission/proposed-fix.patch} (D3)] records the
+use as the last required parameter of a function's own signature separately and
+ignores it at direct calls and for its own defaults. 11 existing tests then
+fail; it documents the distinction and is not recommended.
+\item[\file{regression/all-corrections/proposed-fix.patch}] is the three
+together.
+\item[\file{regression/budget-counters.patch}] applies to \sha{bd0fe74d3}. It counts
+how much of the budget is used and lets an environment variable set the budget
+(\autoref{sec:budget-results}).
+\item[\file{regression/limit-5000.patch}] applies to \sha{fc90becff}. It raises the limit
+from 50 to 5,000 types per declaration, as the reference for the random classes
+(\autoref{sec:method-members}). It is not a proposal.
+\end{description}
+
+\lstinputlisting[style=diff, basicstyle=\ttfamily\scriptsize, caption={The prototype correction of D2.}, label={lst:d2-fix}]{../../experiments/regression/constructor-type-parameters/proposed-fix.patch}

@@ -1,0 +1,139 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Interpretation of Results}
+\label{sec:interpretation}
+
+The measurements support the core idea of \issue{8113}: judging the receiving
+type parameter removes the false reports that users complained about and finds
+misuse that syntax cannot show. The measured cost of \ms{v2.0.0} is at most 120~ms per cold lint on the 17 synthetic
+scenarios and below the noise on the one real project (\autoref{sec:experiments}). Programs written to strain the
+analysis cost more: 615~ms on the largest hub graph (\autoref{sec:exp-f}). \autoref{sec:later-cost} gives the cost of inferred types that
+expand without end.
+
+The improvement has a clear origin. The baseline cannot distinguish data uses from other uses, so it misses the
+27 required reports that depend on the receiving declaration, and reports calls that are correct. The type-aware
+builds gain both. On real code the gain consists of 58 reports with one common pattern, a type parameter
+that is used only for an optional callback parameter. The size of the improvement is therefore specific to these
+corpora, while its direction follows from the design.
+
+\autoref{sec:pr-real} also shows a limit of the evidence. The
+corrected versions give identical results on 1,377 uses in real code, but none of
+these uses reaches the corrected code.
+A comparison without differences says as much as the inputs exercise, and that
+has to be measured too. 
+
+\subsection{Correctness}
+\label{sec:discussion-correctness}
+Three notions of correctness have to be separated. First, the search is correct for the reachability
+question it answers (\autoref{sec:search}). Second, the implementation agrees with the reference semantics~R on all decided
+real-world occurrences and on 86 of the 93 decided curated cases at \sha{fc90becff}. Third, R itself is a reading of the proposal and may
+differ from what the maintainers intend. Only the first is an argument about all inputs.
+
+The measurements do not show that the implementation is finished. The study found
+three defects by testing the implementation against a semantics written from the
+issue instead of from its own tests, and a reviewer found four more that the study had
+missed. All of them survived a test suite that covers every changed line,
+which illustrates that line coverage measures which code was run, not
+whether its assumptions hold.
+
+The later experiments confirm this. The probes and the class fields found further wrong decisions in a version that
+passed all tests, and \sha{fc90becff} introduced a new missed report (\autoref{sec:later-results}).
+
+\subsection{Precision and Recall}
+\label{sec:precision-recall}
+Every type-aware build from \ms{v1.2.0} on has a precision of 1.000 on the curated suite and on real code. The
+suite does not contain the patterns of RV3 and RV4, for which these builds make false reports up to
+\sha{bd0fe74d3}, so this value is no estimate for other code. Recall is lower, at 0.805 for \ms{v2.0.0} and 0.829 for
+\sha{bd0fe74d3} and \sha{fc90becff}. The difference between the two metrics is intended: where the analysis lacks information, it accepts
+\code{void} (\autoref{sec:unresolved}).
+
+The parameter rule R3 shows how the two depend on each other. \ms{v1.1.0} has the highest recall of all
+milestones, 0.949, and 11 false reports. \ms{v1.2.0} removes all false reports by accepting omissible
+parameters, and at the same time accepts six cases that R rejects (\autoref{sec:milestones-before}).
+
+\subsection{Computational Cost}
+\label{sec:computational-cost}
+\phantomsection
+
+\label{sec:cost-model}
+The analysis costs three kinds of work (\autoref{sec:complexity}): walking
+the written types of declarations, which is cheap and linear; the search,
+which is a few map operations per type parameter; and the checker work that
+the rule triggers. The last dominates. Resolving the declaration that
+receives a type argument (\code{getResolvedSignature} for a call) and
+inferring a return type make the checker check expressions and function
+bodies that a lint without type-aware rules would never check. The scenario
+\code{calls} shows the first: 1,000 calls with a \code{void} type argument take
+66.7~ms cold with \ms{v2.0.0} and 32.4~ms with the baseline, but 32.3 and
+30.5~ms warm, once the checker has resolved them. \code{inferred-returns}
+shows the second: 160.1~ms cold against 41.9~ms, and 39.6 against 40.5~ms
+warm. The implementation therefore aims to ask the checker as little and as late
+as possible, and to remember the answers.
+
+Without \code{void} type arguments or without type information, the rule costs what the baseline costs. The overhead
+of up to 120~ms was measured on programs that consist of \code{void} type arguments. It is larger in two other experiments: 159~ms on 64 files
+that each have a program of their own, and 615~ms on the hub graph with $n=1{,}600$ (\autoref{sec:exp-f}). The 248 source files of
+experiment~I contain one, and the difference there is below the noise (\autoref{sec:exp-i}).
+
+\subsection{Analysis Trade-offs}
+
+\label{sec:pr-tradeoff}
+An analysis that asks for inferred types can be handed types without end, and
+then it cannot both always end and always be exact. If it stops early, it has to
+decide about uses that it has not seen, and it can err towards a missed report
+or towards a false one.
+
+\ms{v2.0.0} does not stop. The cost is not a wrong decision but none: the
+exception leaves ESLint, so the file gets no result from any rule.
+Since \sha{bd0fe74d3}, the analysis stops at the budget and accepts \code{void} when it does not
+know. For a lint rule this is the preferable error: a missed report leaves
+the code as it was, while a false report asks a developer to change correct code,
+and false reports are a known reason to ignore a tool
+\cite{johnson2013,bessey2010}.
+
+The cost in recall can be described but not weighed. An invalid \code{void} is
+missed if the search has to expand more than 50 types of one declaration to see
+all uses (P12). \ms{v2.0.0} reported such cases as long as the types were finite
+and the stack sufficed. On the 97 cases and the 1,377 uses this costs nothing,
+but only because none of them reaches the search. A larger budget moves the
+boundary and raises the cost of endless types in proportion
+(\autoref{fig:pr-evaluation}c and~d). It does not remove the trade-off, because a
+finite number of levels does not show whether a type ends.
+
+The variants with other limits confirm this (Sections~\ref{sec:later-cost} and~\ref{sec:many-members}). The shared limit decides more finite types
+correctly, but takes up to 9.9 times as long on endless types and misses reports that the budget of 50
+makes. The selective limit exploits a structural difference: endless types are nested
+ever more deeply, whereas large finite types are often wide. It decides 16 of 17 finite programs correctly, and by construction
+still misses types that are finite and deep. On the endless types of \autoref{tab:later-cost} it takes 0.49 to 1.71 times the
+time of \sha{bd0fe74d3}, but this range says nothing about other programs. Its limits count for each inferred member and
+each declaration separately, and no limit covers the class as a whole. A class with many members whose types come from many declarations therefore multiplies the work, which is a risk to its scalability.
+With 100 members and 100 declarations, it takes 2.3~s where \sha{fc90becff} takes 0.13~s, and
+makes the checker create about 50 times as many types.
+
+The member limit, which was submitted as \sha{cbd1deb0a}, bounds the types that are expanded for the class and avoids this cost. In exchange, it misses the reports that the selective limit gains there
+and some reports on classes with more than 5,000 types that \sha{fc90becff} makes. It still misses finite types with more than 50 types in one member,
+and its time grows with the number of members that share one type, as with \sha{fc90becff}. No variant is better
+than \sha{fc90becff} in every respect. Synthetic programs cannot decide which loss matters. In the source code that was examined, no class comes near any of these limits.
+
+\subsection{Implications for Type-Aware Linting}
+\label{sec:implications}
+Four observations may apply beyond this rule.
+\begin{itemize}
+\item A syntactic check of a generic type's argument cannot be repaired by an option. The global switch and
+the list of names of the baseline move errors from one kind to the other, because the decision depends
+on the declaration.
+\item Summaries per declaration make a type-aware rule cheap. They serve all uses of a
+declaration, and a cache keyed by the program shares them between files.
+\item A rule that searches inferred types needs a bound, and the direction of the error at the bound is a design decision
+that should be documented.
+\item Type-aware rules cost most on the first lint, because the checker resolves declarations on demand
+(\autoref{sec:exp-d}).
+\end{itemize}
+Whether the additional reports are useful depends on developers. Static analysis is useful only if its
+reports are acted on: unclear messages and false reports are known reasons for
+developers to ignore a tool \cite{johnson2013}, and experience with large
+deployments puts the tolerable share of false reports low
+\cite{bessey2010,sadowski2018}. Whether developers agree that the 58 callback
+occurrences of \autoref{sec:rw-results} should use \code{undefined} is an open
+question that only they can answer.

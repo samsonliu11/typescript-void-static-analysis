@@ -1,0 +1,371 @@
+\section{Experimental Methodology}
+\label{sec:methodology}
+
+\subsection{Research Questions}
+\label{sec:rq-map}
+\autoref{tab:rq-map} relates the research questions of \autoref{sec:rqs} to the
+sections and experiments that answer them. RQ1 to RQ6 are answered from primary
+sources, RQ7 by analysis of the algorithm, and RQ8 to RQ10 by experiments.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Where each research question is answered.}
+\label{tab:rq-map}
+\begin{tabular}{@{}L{0.09}L{0.41}L{0.50}@{}}
+\toprule
+RQ & Topic & Sections\\
+\midrule
+RQ1 & original implementation & \autoref{sec:baseline}\\
+RQ2 & why it was insufficient & \autoref{sec:baseline-limits}, \autoref{sec:suite-results}\\
+RQ3 & how TypeScript evolved & \autoref{sec:ts-types}, \autoref{sec:void-types}, \autoref{sec:generic-params}\\
+RQ4 & prior contributors' problems & \autoref{sec:history-issues}\\
+RQ5 & objectives of \issue{8113} & \autoref{sec:history-8113}, \autoref{tab:objectives}\\
+RQ6 & what was introduced & \autoref{sec:architecture}, \autoref{sec:milestones}\\
+RQ7 & the algorithm & \autoref{sec:approach}\\
+RQ8 & measurable improvements & \autoref{sec:suite-results}, \autoref{sec:realworld}, \autoref{sec:adversarial}, \autoref{sec:variants-results}\\
+RQ9 & costs & \autoref{sec:experiments}, \autoref{sec:exp-memory}, \autoref{sec:computational-cost}\\
+RQ10 & limitations & \autoref{sec:errors}, \autoref{sec:limitations}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experimental Environment}
+\label{sec:environment}
+All experiments ran on one machine with an Intel Core i9-9880H processor and 16~GB of
+memory under macOS~14.2.1, with Node.js~25.9.0, TypeScript~6.0.3 and
+ESLint~10.16.0. \autoref{app:dependencies} lists all versions and the
+configuration of the compiler. The experiments up to the reviewed commit ran on
+2026-12-20, those on \sha{bd0fe74d3} on 2026-12-22 and 2026-12-23, and those on the later
+revisions from 2026-12-23 to 2026-12-25. The last two groups partly used ESLint~10.17.0 and
+\code{@typescript-eslint/parser}~8.77.0, because the shared checkout had been updated in
+between.
+
+The machine also carried other work. The state of the processor and the load were
+recorded with every timed suite (\autoref{tab:machine-state});
+\autoref{sec:threats-internal} discusses the consequences.
+
+\subsection{Baselines}
+\label{sec:subjects}
+
+The baseline for all comparisons is the released rule at the upstream commit
+\cBaseline{}, from which the pull request starts. A second baseline is \ms{v2.0.0}, the
+reviewed version, against which the later revisions are compared. The study
+evaluates eleven builds of the rule up to the reviewed commit and six later ones (\autoref{tab:variants}).
+Ten rejected designs and a build for reference are used only in \autoref{sec:many-members}. Each
+build is extracted with \code{git archive} from the typescript-eslint checkout
+at a verified commit, so the checkout, its branches and its tags are never
+modified (\file{experiments/scripts/build-variants.sh}). Only
+\file{packages/eslint-plugin/src} is compiled, file by file with
+\code{ts.transpileModule}, which matches the package's
+\code{isolatedModules} build. Its dependencies (\code{@typescript-eslint/type-utils},
+\code{utils}, \code{typescript}, \code{eslint}) resolve to the checkout's
+installed packages, which are those of \ms{v2.0.0}. The milestones only
+\emph{add} the function \code{symbolMatchesSpecifier} to \code{type-utils}, so
+earlier builds call unchanged code (\autoref{sec:threats-internal}). The four
+correction builds apply the prototype patches of \autoref{sec:false-negatives}
+to \ms{v2.0.0}. The counter build adds event counters to \ms{v2.0.0}. It
+supplies the cache statistics of \autoref{sec:experiments} and is never
+timed. Three more builds serve single experiments: two intermediate
+commits of the corrections and a counting build of \sha{bd0fe74d3}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Builds of the rule studied. All milestone commits are in the
+author's fork; \ms{v2.0.0} is the head of \pr{13433} at the time of the review.
+The last four builds are \sha{fc90becff} with another limit. The member limit is published as \sha{cbd1deb0a}. The other three are
+local experiments, which are not part of the pull request and whose source is not published.}
+\label{tab:variants}
+\begin{tabular}{@{}L{0.20}L{0.17}L{0.63}@{}}
+\toprule
+Build & Commit & Content\\
+\midrule
+baseline & \sha{05c212380} & upstream rule, syntax only\\
+\ms{v1.0.0} & \sha{6833de1ca} & type-aware type arguments and defaults; \code{allow}; type checking required\\
+\ms{v1.1.0} & \sha{182411da3} & inferred returns, conditional types, elements, JSDoc\\
+\ms{v1.2.0} & \sha{68d76d56d} & last required parameter, \code{void[]}, \code{allow} propagation\\
+\ms{v1.3.0} & \sha{686695f3f} & program-scoped caches, deferred inference\\
+\ms{v2.0.0} & \sha{7e62194e0} & type information optional; deprecated option kept\\
+v2.0.0-counters & \sha{7e62194e0} + patch & \ms{v2.0.0} with cache event counters (\file{regression/counters.patch})\\
+v2.0.0-restfix & \sha{7e62194e0} + patch & correction for D1 (\autoref{sec:d1})\\
+v2.0.0-ctorfix & \sha{7e62194e0} + patch & correction for D2 (\autoref{sec:d2})\\
+v2.0.0-usesitefix & \sha{7e62194e0} + patch & correction for D3 (\autoref{sec:d3})\\
+v2.0.0-allfixes & \sha{7e62194e0} + patch & the three corrections combined\\
+\midrule
+bd0fe74d3 & \sha{bd0fe74d3} & \ms{v2.0.0} with the author's corrections of RV1 to RV5\\
+83ae94a0b, 502bc0524 & the same & earlier attempts at correcting RV5 (\autoref{tab:pr-designs})\\
+bd0fe74d3-budget & \sha{bd0fe74d3} + patch & counts the use of the budget (\file{regression/budget-counters.patch})\\
+fc90becff & \sha{fc90becff} & \sha{bd0fe74d3} with the types of initialized fields inferred (\autoref{sec:field-types})\\
+fc90becff-shared & \sha{fc90becff} + patch & shared limit (\autoref{sec:later-revisions})\\
+fc90becff-selective & \sha{fc90becff} + patch & selective limit (\autoref{sec:later-revisions})\\
+fc90becff-member & \sha{fc90becff} + patch & member limit, same source as \sha{cbd1deb0a} (\autoref{sec:later-revisions})\\
+fc90becff-member-selective & \sha{fc90becff} + patch & selective member limit (\autoref{sec:later-revisions})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Datasets}
+\label{sec:datasets}
+The evaluation uses a curated suite, real code, adversarial programs and
+synthetic programs for the performance experiments. \autoref{app:datasets}
+describes how they were constructed.
+
+\subsubsection{The correctness suite}
+
+\label{sec:suite}
+The correctness suite (\file{experiments/regression/correctness-cases.mts}) has 97
+cases in 11 categories (\autoref{tab:categories}; every case is listed in
+\autoref{app:regression}). Each case is a small program with one decision:
+the number of reports R prescribes with type information, its basis in R and,
+for the parameter rule, an optional compiler witness. The cases come from the
+examples of \issue{8113} and its discussion, from the issues of
+\autoref{tab:issues}, from the documentation and tests of the baseline and of
+\pr{13433}, and from the corner cases of the analysis. Four cases are
+\emph{ambiguous}: R does not decide them, and they are not counted.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Categories of the correctness suite.}
+\label{tab:categories}
+\begin{tabular}{@{}L{0.18}R{0.08}L{0.74}@{}}
+\toprule
+Category & Cases & Content\\
+\midrule
+A return & 14 & \code{T} in return types, written or inferred, conditional, library types\\
+B data & 10 & \code{T} only in properties, index signatures, constraints, \code{keyof}\\
+C parameter & 19 & the parameter rule R3: last required, optional, rest, direct calls\\
+D element & 8 & arrays and tuples of \code{void}, also inside \code{Promise}\\
+E union & 3 & unions with \code{void} (syntactic, R7)\\
+F default & 4 & \code{void} type parameter defaults\\
+G forwarding & 10 & aliases passing \code{T} on, cycles, identity aliases\\
+H expression & 9 & calls, \code{new}, instantiation expressions, tagged templates\\
+I syntactic & 6 & positions other than type arguments (R7)\\
+K options & 11 & \code{allow}, \code{allowAsThisParameter}, the deprecated option (R8)\\
+L JSDoc & 3 & JavaScript with \code{@template}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Real-world corpora}
+
+\label{sec:corpora}
+\file{experiments/scripts/realworld.mts} lints four corpora with every build:
+\begin{itemize}
+\item \emph{sources}: the \file{src} files of every package of the
+typescript-eslint checkout, one program per package; 4 occurrences;
+\item \emph{libs}: TypeScript's \file{lib.*.d.ts} files and
+\code{@types/node}, in one program; 346 occurrences;
+\item \emph{packages}: the declaration files of 11 installed packages, one
+program each; 1,027 occurrences, most in \code{nx} (203), \code{vitest} (179)
+and \code{typescript} (171);
+\item \emph{tests}: every snippet, with its options, of the rule's test files
+at the baseline and at \ms{v2.0.0}, typed and untyped (574 units).
+\end{itemize}
+The first three give 1,377 occurrences in 223 files (1,371 type arguments
+and 6 defaults; \file{results/processed/realworld-occurrences.csv}). The tests
+corpus has no ground truth of its own and is used to list the differences
+between builds (\autoref{sec:tests-corpus}).
+
+\subsubsection{Adversarial programs}
+\label{sec:adversarial-data}
+Programs written to make the analysis fail are kept apart from the curated suite,
+because their failure rates say nothing about the rule in general:
+\begin{itemize}
+\item 15 cases made from the comments of the review of \pr{13433}: the reported examples,
+variations and controls (\file{experiments/scripts/review-symptoms.mts});
+\item 18 shapes of rest parameters that vary defect D1
+(\file{experiments/scripts/tuple-rest.mts});
+\item 12 probes that vary the patterns corrected after the review, written after reading the
+corrections with the aim of finding failures
+(\file{experiments/scripts/post-review-probes.mts});
+\item 14 programs with nested or endlessly expanding types for the three designs of the bound, and the
+same kinds of types at varying budgets
+(\file{bound-designs.mts}, \file{budget-boundary.mts});
+\item 36 class fields with an initializer, 17 finite inferred types around the
+limits of the search, 10 inferred types that expand without end, and 8 classes
+with many fields, for the later revisions
+(\file{experiments/scripts/subsequent-revisions.mts});
+\item 78 classes with 49 to 1,000 members, or as many types in one member, around the limits of the variants, also with
+their members in other orders; 13 classes around a total of 5,000 types; 25 classes whose types expand
+without end or multiply with the members and declarations; 7 classes in which every member has the same type; 2 programs in two orders;
+1{,}200 random classes; and four ordinary shapes for comparison
+(\file{experiments/scripts/many-members.mts}).
+\end{itemize}
+
+\subsubsection{Synthetic performance scenarios}
+\label{sec:synthetic-data}
+The performance experiments lint generated programs whose size and shape are
+parameters: 17 scenarios in the main suite, with up to 1,000 \code{void} type arguments
+or 80 files, and families that vary the nesting depth, the size of the type-parameter graph and
+the number of files (\file{experiments/benchmarks}). One experiment uses the 248 source files of
+\file{packages/eslint-plugin/src}.
+
+\subsection{Reference Classification}
+
+\label{sec:rw-truth}
+The expected result of a curated or adversarial case is written down with the
+case. For real code it has to be established. Each \code{void} type argument is located, and the
+declaration that receives it is resolved through the type checker. All 1,377 occurrences are received by 27 declarations and type parameters.
+Each was classified by hand against R
+(\file{experiments/datasets/realworld-classification.json}), with the rule of R
+that applies and a rationale. Classifying
+declarations rather than occurrences keeps the judgment consistent. For the declarations accepted through the
+parameter rule R3, and for those classified as having no meaningful use,
+\file{experiments/scripts/witnesses.mts} compiles a program with the real
+declaration that must compile with \code{T = void} and fail with
+\code{T = undefined}, or the reverse (\file{experiments/datasets/realworld-witnesses.json}).
+Two receivers, with three occurrences between them, are ambiguous:
+\code{Observable} from \code{rxjs}, which is not installed, so its declaration
+cannot be read, and \code{AdditionalOptions} of \code{@rspack/lite-tapable}'s
+\code{AsyncSeriesHook}. R accepts the latter, because the type parameter
+occurs in a return type, but where the package passes \code{void} it has the
+same effect as \code{undefined}, and the argument is probably meant as a
+result type (the classification records the witness).
+
+\subsection{Evaluation Metrics}
+\label{sec:metrics}
+
+Precision is $\TP/(\TP+\FP)$ and recall is $\TP/(\TP+\FN)$
+(\autoref{eq:precision}, \autoref{eq:recall}). They describe agreement with R on
+this curated suite only, not a population.
+\begin{align}
+\mathrm{precision} &= \frac{\TP}{\TP+\FP}, \label{eq:precision}\\
+\mathrm{recall} &= \frac{\TP}{\TP+\FN}. \label{eq:recall}
+\end{align}
+
+On real code, recall is also given with all ambiguous occurrences counted as
+misses, as a lower bound.
+
+Time is given as the median of repeated lints with the interquartile range.
+\emph{Overhead} is a median minus that of the lint without the rule in the same
+iterations. Memory is given as the bytes allocated during a cold lint and as
+the heap retained after it. For the search itself, a counting build records the number of type parameters dequeued and of types
+expanded, which does not depend on the machine.
+
+\subsection{Experimental Procedure}
+\label{sec:procedure}
+\paragraph{Correctness.}
+
+Every build lints every case twice: with a
+program (typed), and without one (untyped), where the type-aware rule is
+documented to leave type arguments unchecked. Outcomes are counted as true
+or false positives and negatives. A case is \emph{not run} when the build
+rejects its options (for example \ms{v1.x} with the deprecated option).
+
+The same procedure applies to the adversarial programs, which are linted with a program only.
+
+\paragraph{Real code.}
+\phantomsection\label{sec:method-realworld}
+
+Real code gives the population that the suite cannot. Four corpora are linted
+(\autoref{sec:corpora}): the snippets of the rule's own tests, the
+repository's source files, TypeScript's library declarations, and the declaration files of 11
+installed packages.
+
+The reports of each build on the located occurrences are then
+compared with the reference classification.
+
+\paragraph{Performance.}
+\phantomsection
+
+\label{sec:method-performance}
+Time is measured in one Node.js process per suite
+(\file{experiments/scripts/bench.mts}). For each scenario and build, an
+iteration creates a fresh \code{ts.Program} and its checker. It lints the
+files once with the rule turned off, so that the parse, the scope analysis
+and ESLint's own setup do not count. It then lints once with the rule on
+(\emph{cold}: the rule's caches start empty) and three more times
+(\emph{warm}: the median of the three). The same files are parsed once per
+iteration and reused. The cold measurement therefore includes the checker
+work that the rule triggers, which is the cost a user sees. A build ``empty'',
+with no rule enabled, measures the floor. Builds are visited in a
+deterministic shuffled order in every iteration (seed 12345), and a full
+garbage collection precedes every measured lint. Each suite runs warm-up
+iterations, which are discarded, before 15 (7 for the largest) measured
+iterations. The report gives the median and the quartiles, the 90th and 95th
+percentiles (linear interpolation), and the mean and standard deviation.
+Memory is measured as bytes allocated during the cold lint and as heap
+retained after it (\code{v8.getHeapStatistics} after a full collection).
+Release of the program caches is tested separately with a
+\code{FinalizationRegistry} (\autoref{sec:gc}, \autoref{sec:gc-results}). A ``cold'' lint in this
+procedure starts with a new program in a process whose code is already
+JIT-compiled. Experiment~D measures the first lint of a new process
+separately.
+
+Eleven experiments, A to K, measure what the analysis costs
+(\autoref{tab:experiments}). The raw outputs are in
+\file{results/raw/benchmarks} and \file{results/raw/backends}; the summaries
+and CSV files are generated from them by
+\file{experiments/scripts/summarize-benchmarks.py}. The timed suites ran on
+2026-12-20 between 10:27 and 13:13~UTC, followed by the first-lint runs of
+experiment~D and the memory runs until 13:18~UTC. Before and after each suite,
+the 1-minute load average was between 2.1 and 8.1 and the
+\code{CPU\_Speed\_Limit} between 31 and 89 (\autoref{tab:machine-state}).
+Experiment~J and the repeated memory runs were made later, under a heavier
+load that is stated with them. Medians are
+given with the interquartile range in brackets; \emph{overhead} is a median
+minus that of the lint without the rule (\emph{empty}) in the same
+iterations.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The performance experiments. Iterations are warm-up~+ measured;
+builds as in \autoref{tab:variants}, with \code{:untyped} for a lint without a
+program and \code{\#preset} for a configuration.}
+\label{tab:experiments}
+\begin{tabular}{@{}L{0.06}L{0.40}L{0.36}L{0.18}@{}}
+\toprule
+& Question & Suite and builds & Iterations\\
+\midrule
+A & What does \ms{v2.0.0} cost relative to the baseline? & synthetic (17 scenarios) & 2 + 15\\
+B & What did each milestone change? & synthetic; all milestones, \code{v2.0.0-allfixes} & 2 + 15\\
+C & What does type information cost, and what does the rule cost without it? & syntax (7 scenarios); untyped, deprecated option & 2 + 15\\
+D & How do cold and warm lints, and the first lint of a process, differ? & synthetic; 15 fresh processes per build & 2 + 15; 15\\
+E & How does the cost grow with nesting depth? & depth 1 to 64 & 2 + 15\\
+F & How does it grow with the type-parameter graph? & chains, cycles, hubs, $n=25$ to 1,600 & 1 + 7\\
+G & How does it grow with files sharing declarations? & 1 to 80 files & 2 + 15\\
+H & One program for all files, or one per file? & 64 files & 2 + 15\\
+I & What does it cost on a real project? & 248 source files of \code{eslint-plugin} & 1 + 7\\
+J & Do the tests pass on every parser backend? & rule tests; classic, tsgo, tsrs & 3 runs\\
+K & What do the options cost? & 160 type arguments; 8 presets & 2 + 15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cost of the later revisions was measured in a separate run (\autoref{sec:later-cost}), first on 2026-12-23 on a loaded machine and
+again on 2026-12-25 on the idle one. The report gives the repetition. Its times are not combined with those of experiments A to K,
+which were measured with other versions of the dependencies and under another load.
+\paragraph{Classes with many members.}
+\phantomsection\label{sec:method-members}
+The cost of the later variants on classes with many members is measured in another way
+(\autoref{sec:many-members}). The main measures are the number of types that the
+checker creates during the lint, and the instructions that the processor retires for the whole
+process minus those of a process that only creates the program. Time and heap growth are those of the lint alone.
+Every lint runs in a process of its own, and the builds take turns in each of three rounds, or of five for the two programs with 100 members and 100 declarations.
+The instructions include loading and compiling the rule, about 1.8 billion, so a ratio of instructions understates the difference between two lints.
+\emph{None of these figures is comparable with the times of the other tables.}
+
+The machine restarted on 2026-12-24 at 21:57~UTC. A first series of measurements ran after the restart, while unrelated programs loaded
+the machine heavily (1-minute load average 83 to 620 on 16 logical cores). When these programs had ended, everything was measured again on the idle machine
+(2026-12-25, 01:26 to 01:38~UTC; load average 1.7 to 2.9). The report uses this repetition. The first series is kept in
+\file{results/raw/many-members/under-load} to show the effect of the load (\autoref{sec:threats-internal}).
+
+The random classes have no expected result written by hand. They are judged by the search of \sha{fc90becff} with a limit of
+5,000 instead of 50 types per declaration, which none of them reaches. This tests the limits against the search
+without them; it is not an independent oracle.
+
+\subsection{Reproducibility}
+\label{sec:reproducibility}
+
+All scripts, inputs and raw outputs are in the repository, and the published commits
+measured are in the author's fork (\autoref{app:reproduction}). The source of the three local variants and of the rejected designs is not published (\autoref{sec:threats-reproducibility}). The figures and
+tables are generated from the raw outputs.
+
+Two sources of evidence are used and kept apart. The \emph{study's} results come
+from this repository's scripts, run on \sha{bd0fe74d3} and, as controls, on the
+baseline, \ms{v2.0.0} and \code{v2.0.0-allfixes}
+(\file{results/raw/post-review}). The later revisions were run with \ms{v2.0.0} and
+\sha{bd0fe74d3} as controls (\file{results/raw/subsequent-revisions}), and the member limits with \sha{bd0fe74d3} and \sha{fc90becff} (\file{results/raw/many-members}). The results of the controls equal the earlier
+record; the summary scripts stop if one differs. The \emph{author's}
+checks were made while the corrections were written
+(\file{evidence/implementation/author-checks}). Both are the work of the same
+person, so neither is an independent review.

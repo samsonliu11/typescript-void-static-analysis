@@ -4,6 +4,9 @@
 // hang is recorded instead of ending the experiment. Root causes and fixes are
 // not part of this report.
 //
+// The timeout is 60 s; VOID_TIMEOUT_MS sets another one for a machine under load,
+// where a slow start would otherwise be recorded as a timeout.
+//
 // Usage: node --experimental-strip-types review-symptoms.mts <variant,...> <out.json>
 //        (child) node --experimental-strip-types review-symptoms.mts --case <id> <variant>
 import { spawnSync } from 'node:child_process';
@@ -173,7 +176,7 @@ if (process.argv[2] === '--case') {
     for (const variant of variantArg.split(',')) {
       const started = process.hrtime.bigint();
       const child = spawnSync(process.execPath, ['--no-warnings', '--stack-trace-limit=100000', '--experimental-strip-types', self, '--case', c.id, variant], {
-        encoding: 'utf8', env: process.env, timeout: 60_000,
+        encoding: 'utf8', env: process.env, timeout: Number(process.env.VOID_TIMEOUT_MS ?? 60_000),
       });
       const seconds = Number(process.hrtime.bigint() - started) / 1e9;
       let result: any;

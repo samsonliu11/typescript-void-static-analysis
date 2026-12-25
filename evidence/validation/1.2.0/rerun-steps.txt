@@ -1,0 +1,19 @@
+build-baseline exit=0 seconds=176 load=285.32
+build-fc90becff-shared exit=0 seconds=180 load=291.54
+build-v1.2.0 exit=0 seconds=84 load=242.85
+build-v2.0.0-ctorfix exit=0 seconds=82 load=242.85
+tests exit=0 seconds=1122 load=426.55
+review exit=0 seconds=1509 load=516.66
+packages exit=0 seconds=558 load=294.63
+sources exit=0 seconds=336 load=257.40
+libs exit=0 seconds=201 load=304.10
+correctness-later exit=0 seconds=112 load=334.18
+correctness exit=0 seconds=169 load=389.31
+cases exit=0 seconds=418 load=221.92
+tuple-rest exit=0 seconds=30 load=198.75
+probes exit=0 seconds=49 load=266.40
+void-omission exit=0 seconds=14 load=232.31
+depth exit=0 seconds=417 load=232.31
+explain exit=0 seconds=7 load=225.63
+done 2026-12-24T06:53:40Z
+compare exit 0

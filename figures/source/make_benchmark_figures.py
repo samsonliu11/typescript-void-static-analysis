@@ -1,4 +1,4 @@
-"""Figures 9, 10 and 11 (report Chapters 9 and 10), from the processed
+"""fig09, fig10 and fig11, from the processed
 benchmark results written by experiments/scripts/summarize-benchmarks.py.
 
 Called by make_figures.py as main(write, load); standard library only.
@@ -42,7 +42,7 @@ def log_ticks(lo, hi):
 
 
 # --------------------------------------------------------------------------
-# Figure 9: runtime against nesting depth, and scaling on type-parameter graphs.
+# fig09: runtime against nesting depth, and scaling on type-parameter graphs.
 def runtime_scaling(write):
     ix = index(rows('benchmarks.csv'))
     counters = {r['scenario']: r for r in rows('benchmark-counters.csv') if r['suite'] == 'graph' and r['preset'] == 'default'}
@@ -108,12 +108,12 @@ def runtime_scaling(write):
                     ('orange', 'x', 'solid', 'cycle'), ('grey', None, 'dashed', 'reference $n$'),
                     ('grey', None, 'dotted', 'reference $n^2$')], 9.4, -4.7, columns=1, column_width=3.3)
     write('fig09-runtime-depth', body,
-          'Figure 9. results/processed/benchmarks.csv (suites depth and graph: medians, error bars p25-p75)\n'
+          'fig09: results/processed/benchmarks.csv (suites depth and graph: medians, error bars p25-p75)\n'
           'and results/processed/benchmark-counters.csv (graph suite, visited nodes of v2.0.0-counters).')
 
 
 # --------------------------------------------------------------------------
-# Figure 10: cold against warm lints, and the first lint of a fresh process.
+# fig10: cold against warm lints, and the first lint of a fresh process.
 def cold_warm(write):
     data = rows('benchmarks.csv')
     ix = index(data)
@@ -175,12 +175,12 @@ def cold_warm(write):
     body.append(f'\\node[anchor=north west, text width=4.3cm, font=\\scriptsize, align=left] at (12.0,{fmt(height - 7.1)}) '
                 '{Solid: first lint in the process; light: second lint, same process and program.};')
     write('fig10-cold-warm', body,
-          'Figure 10. results/processed/benchmarks.csv (synthetic suite, cold and warm medians) and\n'
+          'fig10: results/processed/benchmarks.csv (synthetic suite, cold and warm medians) and\n'
           'results/processed/coldstart.csv (first and second lint of 15 fresh processes per variant).')
 
 
 # --------------------------------------------------------------------------
-# Figure 11: allocation, retained heap and release of programs.
+# fig11: allocation, retained heap and release of programs.
 def memory(write):
     ix = index(rows('benchmarks.csv'))
     scenarios = ['distinct-generics', 'mutual-recursion', 'long-cycles', 'cross-file-forwarding', 'inferred-returns',
@@ -235,7 +235,7 @@ def memory(write):
                 'recorded v2.0.0 multi-file run (marked 9/10), which did not recur in three repeated runs '
                 '(results/raw/\\allowbreak benchmarks/\\allowbreak memory-recheck).};')
     write('fig11-memory', body,
-          'Figure 11. results/processed/benchmarks.csv (synthetic suite: allocatedMB, retainedMB medians) and\n'
+          'fig11: results/processed/benchmarks.csv (synthetic suite: allocatedMB, retainedMB medians) and\n'
           'results/processed/memory.csv (memory-release.mts, heap after the flush, programs collected).')
 
 

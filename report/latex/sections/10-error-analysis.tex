@@ -1,0 +1,281 @@
+\section{Error Analysis}
+\label{sec:errors}
+
+This section analyzes the wrong decisions by kind and cause. It covers three defects found by this study
+(D1 to D3), five reported by the reviewer of \pr{13433} (RV1 to RV5, \autoref{tab:review}; RV2 is
+D2), and errors of the later revisions. \autoref{tab:pr-causes} gives the root causes of RV1 to RV5, and
+\autoref{app:minimal} collects minimal reproductions.
+
+\subsection{False Positives}
+\label{sec:false-positives}
+False reports of the type-aware rule have had four causes:
+\begin{itemize}
+\item \emph{Missing uses in the model.} \ms{v1.0.0} and \ms{v1.1.0} did not know the parameter rule R3 and reported
+40 correct uses of \code{IEvent} in real code (\autoref{sec:rw-results}), and \ms{v1.0.0} could not see inferred return types.
+\item \emph{Unread initializers} (RV3). \ms{v2.0.0} ignored the initializers of class fields. \sha{bd0fe74d3} read
+only those that are written as a function, which left four false positives among the probes (P6 to P9,
+\autoref{lst:pr-p6}) and 24 among the 36 class fields. \sha{fc90becff} corrects all of them.
+\item \emph{Order dependence} (RV4). A type seen first as data was not visited again as a return type.
+Corrected at \sha{bd0fe74d3} (\autoref{sec:pr-queue}).
+\item \emph{Another rule} (RV1). \code{no-unnecessary-type-arguments} removed the type argument of a
+\code{typeof import()} query. Corrected at \sha{bd0fe74d3}.
+\end{itemize}
+
+\needspace{17\baselineskip}
+\begin{lstlisting}[style=ts, caption={A false positive of \sha{bd0fe74d3} (probe P6) and its accepted counterpart. The two classes have the same type. \sha{fc90becff} accepts both.}, label={lst:pr-p6}]
+class Reported<T> {
+  value!: T;
+  get = ((): T => this.value); // parentheses: the initializer is not read
+}
+class Accepted<T> {
+  value!: T;
+  get = (): T => this.value;
+}
+type A = Reported<void>; // reported, although get returns T
+type B = Accepted<void>; // accepted
+\end{lstlisting}
+
+False reports of this kind are regressions against the
+released rule, which by default accepts every type argument of a type reference.
+At \sha{fc90becff} no false report is known, on any case or program of this study. This does not exclude others.
+
+\subsection{False Negatives}
+\label{sec:false-negatives}
+
+\ms{v2.0.0} misses eight of the 41 required reports of the curated suite. Three cases are direct calls where the
+parameter rule assumes an omission TypeScript does not perform (C4, C5, C19;
+D3, \autoref{sec:d3}). C6 is a required tuple rest parameter (D1,
+\autoref{sec:d1}). H8 is \code{new} of a class that declares a constructor
+(D2, \autoref{sec:d2}); C15 is the same with a parameter property, and needs
+the corrections of both D2 and D3. C8 and H7 remain after all corrections
+(\autoref{sec:combined}).
+
+Since \sha{bd0fe74d3}, H8 is reported.
+
+\subsubsection{D1: a required tuple rest parameter is treated as optional}
+\label{sec:d1}
+The parameter rule treats as last required the last parameter that is not
+optional, has no initializer and is not a rest parameter. A rest parameter
+whose type is a tuple with a required element still requires arguments
+(\autoref{lst:d1}). For \code{Handler<void>}, \code{value} can therefore never
+be left out, and \code{void} has no meaningful use. \ms{v1.2.0} to \ms{v2.0.0}
+accept it; the same signature written without the rest parameter is reported.
+The documentation's wording (``every parameter after it is optional, has a
+default value, or is a rest parameter'') matches the code, but not the reason
+the documentation gives for the exception, which is that the argument may be
+left out.
+
+\begin{lstlisting}[style=ts, caption={D1, minimal reproduction (\file{experiments/regression/tuple-rest}).}, label={lst:d1}]
+type Handler<T> = (value: T, ...args: [label: string]) => void;
+type Result = Handler<void>;   // v1.2.0 to v2.0.0: no report
+
+declare const handle: Result;
+handle();                      // TS2554: Expected 2 arguments, but got 0.
+handle(undefined, 'label');    // the only call shape TypeScript accepts
+\end{lstlisting}
+
+\file{experiments/scripts/tuple-rest.mts} compiles 18 shapes of rest
+parameters with \code{T = void} and \code{T = undefined} and lints them with
+every build (\file{results/raw/correctness/tuple-rest.txt}). Nine shapes
+require the argument but are accepted by \ms{v2.0.0}: \code{[label: string]},
+its \code{readonly} form and an alias of it, \code{[string, ...number[]]}, a
+union of two required tuples, an interface method, and three calls whose
+result has such a signature. Shapes whose tuple may be empty, such as \code{[label?: string]},
+\code{string[]}, \code{[]} and \code{[label: string] | []}, are correctly
+accepted. The prototype correction (\file{proposed-fix.patch}) treats a rest
+parameter as optional unless its type is a tuple whose \code{minLength} is
+positive, or a union of only such tuples. It needs the checker for the
+parameter's type, which the analysis already uses. A rest parameter whose
+type is a type parameter (C8) is still treated as optional. With the
+correction, all existing tests of both rules pass, and the eight new invalid
+tests fail without it and pass with it, on all three backends
+(\file{results/raw/correctness/verify-tuple-rest.log}). In the suite it turns
+C6 into a true positive and changes no other case.
+
+\subsubsection{D2: type arguments of \texttt{new} are unresolved when the class declares a constructor}
+\label{sec:d2}
+For a call or \code{new}, \code{getTypeParametersForTypeArguments} takes the
+type parameters from the declaration of the resolved signature. For \code{new}
+of a class that declares a constructor, that declaration is the
+\code{ConstructorDeclaration}, which declares none: the class does. The type
+arguments are then unresolved and accepted (\autoref{sec:unresolved}). A class
+without a constructor has no declaration for its implicit signature, so the
+code falls back to the class and finds its type parameters
+(\autoref{lst:d2}).
+
+\begin{lstlisting}[style=ts, caption={D2, minimal reproduction (\file{experiments/regression/constructor-type-parameters}).}, label={lst:d2}]
+class Box<T> {
+  value!: T;
+  constructor(label: string) {}
+}
+const box = new Box<void>('label'); // v1.0.0 to v2.0.0: no report
+
+class Bare<T> {
+  value!: T;
+}
+const bare = new Bare<void>();      // reported
+\end{lstlisting}
+
+The code comes from upstream: the baseline's
+\code{no-unnecessary-type-arguments} has the same lookup and misses
+\code{new C<number>()} when \code{number} is the default of \code{C}'s type
+parameter and \code{C} declares a constructor
+(\file{results/raw/correctness/constructor-unnecessary-type-arguments.txt}).
+The prototype correction is one line: for a constructor, use its class. With
+it, all existing tests of both rules pass, the two new invalid tests fail
+without it and pass with it on all backends, and H8 becomes a true positive.
+Because the helper is shared, the correction also makes
+\code{no-unnecessary-type-arguments} report the case above, which is that
+rule's documented intent but a change of a second rule.
+
+The reviewer of \pr{13433} reported this defect independently
+(\autoref{sec:review}, RV2).
+
+The author's correction at \sha{bd0fe74d3} differs from this prototype
+(\autoref{sec:pr-causes}).
+
+\subsubsection{D3: the parameter rule assumes an omission that TypeScript does not perform at generic calls}
+\label{sec:d3}
+The parameter rule implements the proposal of long-lazuli in \issue{8113}:
+accept a type argument that reaches a parameter which TypeScript lets callers
+leave out because its type is \code{void} (\tspr{27522}). TypeScript decides
+this before it instantiates a generic signature
+(\autoref{sec:generic-params}, \tsissue{29131}). The omission therefore works
+through a value whose type is an instantiation, as in
+\code{declare const h: Handler<void>; h()}, \code{new Promise<void>(resolve =>
+resolve())} or TanStack Query's \code{mutation.mutate()}, and after an
+instantiation expression. It does not work at a direct call that supplies the
+type argument, and a function's own type parameter default does not make the
+argument optional (\autoref{lst:d3}). \file{experiments/scripts/void-omission.sh}
+checks a probe of all these forms with TypeScript~6.0.3, tsgo and tsrs; all
+three report errors on exactly the five marked lines
+(\file{results/raw/correctness/void-omission.log}).
+
+\begin{lstlisting}[style=ts, caption={D3, minimal reproduction (\file{experiments/regression/use-site-omission}).}, label={lst:d3}]
+declare function resolve<T>(value: T, options?: { delay: number }): void;
+resolve<void>();         // TS2554; listed as correct in the PR's documentation
+
+declare function retry<T>(value: T, attempts?: number): void;
+retry<void>(undefined);  // compiles, but void adds nothing over undefined
+
+declare function printLater<T = void>(value: T): void;
+printLater();            // TS2554: the default does not make the argument optional
+\end{lstlisting}
+
+The missed reports are low risk: at such a call, either the argument is left
+out and TypeScript reports TS2554 anyway, or it is passed and \code{void}
+behaves as \code{undefined}. What is wrong is the rationale in the pull
+request's documentation and tests. The documentation's correct example
+\code{resolve<void>();} does not compile, and neither do the valid tests
+\code{spread<void>();} (TS2555) and \code{emit<void>('done');} (TS2554)
+(\file{results/raw/correctness/use-site-omission-changed-tests.txt}).
+
+The prototype correction records the parameter use of a signature's own type
+parameter separately and does not count it at the type arguments of a direct
+call of that signature, nor for its own defaults. With it, the four new invalid
+tests pass, but 11 existing tests fail on every backend
+(\file{results/raw/correctness/verify-use-site-omission.log}): six valid tests
+of the pull request and two valid tests of the baseline become reports, and
+three invalid tests of the baseline receive a second report, on their
+\code{<T extends void = void>} default. The baseline's tests
+\code{functionDeclaration1<T = void>(arg: T)} and \code{arrowGeneric1} were
+valid for a syntactic reason that the pull request replaces. A maintainer's
+open pull request, \pr{13228}, moves \code{function printArg<T = void>(arg: T)
+\{\}} to the documentation's correct examples, which the prototype would
+report. The prototype is therefore not proposed for the pull request. The
+report recommends correcting its documentation and tests so that every
+example compiles, and leaves the use-site distinction to the maintainers
+(\autoref{sec:future}). If \tsissue{29131} were fixed, the current behavior
+would become exact.
+
+\subsubsection{The prototype corrections combined}
+\label{sec:combined}
+\code{v2.0.0-allfixes} applies the three corrections together
+(\file{experiments/regression/all-corrections}). On the suite it agrees with R
+on 91 of 93 cases: 39 true positives, no false positive, and two misses
+(\autoref{tab:correctness}). Its test run behaves as the sum of the three:
+the 14 new invalid tests fail without the corrections, and with them 11
+existing tests fail, as many as with the D3 correction alone; tsgo and tsrs
+agree
+(\file{results/raw/correctness/verify-all-corrections.log}). On the real-world
+corpora it changes nothing (\autoref{sec:realworld}). On the performance
+suites it costs what the D3 correction costs on \code{trailing-with-bodies}
+(\autoref{sec:deferred}).
+
+The two remaining misses are of different kinds. C8,
+\code{type Handler<T, A extends unknown[] = [label: string]> = (value: T,
+...args: A) => void}, needs the instantiation of \code{A}, which an analysis of
+declarations does not see. H7, \code{subscribe<void>(listener, 'label')} with
+\code{listener: (value: T) => void}, applies the parameter rule to a callback
+that \code{subscribe} itself calls with a generic \code{T}; no caller can leave
+the argument out. Both are limitations of judging the receiving declaration
+(\autoref{sec:limitations}).
+
+\subsection{Recursive Types}
+\label{sec:errors-recursive}
+Recursive types caused the only failure without a decision. At \ms{v2.0.0}, the walk of an inferred return type
+follows a type that yields a new type object at every level (RV5) until the stack is exhausted. The
+exception leaves ESLint, and the file gets no result from any rule.
+
+The failure is caused by the rule, although the innermost frames of the recorded stacks belong to
+TypeScript: \code{tsc} compiles all ten endless programs of
+\autoref{sec:later-results} without a diagnostic. On one of them, a chain of 40 declarations that each double the number of
+types, \ms{v2.0.0} does not overflow the stack but exhausts the heap. All builds since \sha{bd0fe74d3} end on
+every such program.
+
+The bound moves the error from failure to silence. More than 50 types from one declaration are not
+searched, so an invalid \code{void} behind them is missed (P12 and ten of the 17 finite programs). These
+programs are finite, and \ms{v2.0.0} reported them.
+
+\subsection{Inferred Types}
+\label{sec:errors-inferred}
+Three of the five review findings concern types that are not written. RV3 and RV4 were false reports, and RV5 did not terminate. The
+inference of field types in \sha{fc90becff} removes the false reports on fields and has a side effect. The types
+of all fields of a class count toward the same budget there. In a class with more than 50 fields such as
+\code{f0 = ref(\{ x: this.n \})}, whose types come from one declaration, the budget is exhausted and
+an invalid \code{void} is accepted. The condition is that the initializers mention \code{this}, \code{super} or the name of
+the type parameter; with 60 fields that do not, \code{void} is still reported. The submitted candidate, \sha{cbd1deb0a}, reports these classes, because it counts for each member separately. So do the three local variants.
+
+\subsection{Compiler Limitations}
+\label{sec:errors-compiler}
+Three observations concern TypeScript, not the rule.
+\begin{itemize}
+\item \emph{Omission at generic calls.} D3 follows from the order in which TypeScript checks
+elidable \code{void} parameters and instantiates signatures (\tsissue{29131}).
+\item \emph{Deeply nested finite types.} For 500 and more nested calls of a generic function, TypeScript~6.0.3
+itself exceeds the default stack of Node.js~25.9.0: compiling the program in a new process, without any lint
+rule, ends in the same error (\file{results/raw/subsequent-revisions/depth.json}). At 100 and 250 levels it compiles. The result also depends on the state of the process:
+the program with 500 levels in \autoref{tab:later-results} was linted after others in the same process and did not overflow. These overflows are not counted as failures of the rule.
+\item \emph{Types without a symbol.} The termination argument assumes that TypeScript does not create
+such types without end (\autoref{sec:termination}).
+\end{itemize}
+
+\subsection{Remaining Defects}
+\phantomsection
+
+\label{sec:pr-remaining}
+\autoref{tab:pr-remaining} lists the wrong decisions that are known at the submitted candidate, \sha{cbd1deb0a}. All of them are missed
+reports. The two missed reports that \sha{fc90becff} had introduced, M51a and M60a with more than 50 fields, are corrected.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Known wrong decisions at \sha{cbd1deb0a}, under the reference semantics R.}
+\label{tab:pr-remaining}
+\begin{tabular}{@{}L{0.20}L{0.38}L{0.16}L{0.26}@{}}
+\toprule
+Kind & Pattern & Cases & Status\\
+\midrule
+false negative & \code{new} of a class expression that a variable holds & P3 & at every build, including the baseline\\
+false negative & more than 50 types from one declaration in the inferred type of one member & P12, N3 to N7, N9 to N11, N14, N16 & since \sha{bd0fe74d3}; \ms{v2.0.0} reports them\\
+false negative & more than 5,000 different types in the inferred members of one class & T3, T4, T13, S5, S6, S7 (\autoref{tab:lost-reports}) & \textbf{new} at \sha{cbd1deb0a}; \sha{fc90becff} reports them\\
+false negative & direct calls at which TypeScript does not perform the omission (D3) & C4, C5, C19, C15 & unchanged\\
+false negative & a required tuple rest parameter (D1) & C6 & unchanged\\
+false negative & limits of judging the declaration (\autoref{sec:limits-declaration}) & C8, H7 & unchanged\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+D1 and D3 have not been addressed in the pull request. The author keeps a correction for D1
+on a separate local branch. The rule still accepts the calls of D3, and some of its tests do not compile; its
+documentation listed such a call as correct until \sha{e7d9df92c}. \textbf{The corrections therefore do not resolve all known
+defects.}

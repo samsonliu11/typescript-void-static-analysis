@@ -1,0 +1,11 @@
+The same measurements as in the parent folder, made with the same script on 2026-12-24 and 25 between 23:29 and
+01:21 UTC, while other programs loaded the machine heavily (1-minute load average between 17 and 620 on 16 logical
+cores). They were repeated on the idle machine, and the report uses the repetition. These files are kept to show
+how the load changes each measure. Decisions, types and instantiations are the same in both series.
+
+cost-1 to cost-5   three rounds; S4 is not among them
+cost-6             S4, two rounds, two builds
+cost-7, memory-2   fc90becff-member-selective, measured without the other builds
+memory-1           three rounds, semi-space of 512 MB
+designs-cost-1, -2 rejected designs, one round, six programs; design-by-printed-type is missing because it did not
+                   finish on several of them

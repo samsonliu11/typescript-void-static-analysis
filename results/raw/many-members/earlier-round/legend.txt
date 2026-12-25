@@ -1,0 +1,23 @@
+Records of an earlier round of the author on 2026-12-24 (UTC), copied unchanged. It was made with other
+scripts than experiments/scripts/many-members.mts, before the machine restarted, under a 1-minute load
+average between 8 and 54. The report uses four elapsed times, one heap growth and one resident set from
+these files, marked as single runs; everything else was measured again.
+
+adversarial.txt  decisions (1: void is reported), median elapsed time of one lint in ms, and peak heap
+                 growth in MB. The times of the 100 fields and 100 methods with build E are single runs.
+memory.txt       peak heap growth, heap kept and largest resident set in MB with a semi-space of 512 MB,
+                 median of three runs, with build E one run.
+
+A   e7d9df92c, whose rule is that of bd0fe74d3
+B   fc90becff
+D   fc90becff-shared (shared limit)
+E   fc90becff-selective (selective limit)
+T   fc90becff-member (member limit, a30589dd9)
+ET  fc90becff-member-selective (selective member limit, 3b4194e56)
+P   design-member-without-total
+R   design-after-the-first
+M   design-shared-visits
+H   design-skip-endless-fields
+HT  design-skip-endless-fields-with-total
+
+"fan of 32 over 100": the program A19 (fields) or A20 (methods) of many-members.mts.

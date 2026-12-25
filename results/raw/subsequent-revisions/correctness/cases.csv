@@ -1,0 +1,486 @@
+id,category,expect,basis,mode,variant,typed,untyped,probe_void,probe_undefined,tsc
+A1,A return,0,R1 return,type-argument,v2.0.0,none,none,ok,TS2322,ok
+A1,A return,0,R1 return,type-argument,bd0fe74d3,none,none,ok,TS2322,ok
+A1,A return,0,R1 return,type-argument,fc90becff,none,none,ok,TS2322,ok
+A1,A return,0,R1 return,type-argument,fc90becff-shared,none,none,ok,TS2322,ok
+A1,A return,0,R1 return,type-argument,fc90becff-selective,none,none,ok,TS2322,ok
+A2,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A2,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A2,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A2,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A2,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A3,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A3,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A3,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A3,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A3,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A4,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A4,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A4,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A4,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A4,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A5,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A5,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A5,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A5,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A5,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A6,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A6,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A6,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A6,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A6,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A7,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A7,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A7,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A7,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A7,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A8,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A8,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A8,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A8,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A8,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A9,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A9,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A9,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A9,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A9,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A10,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A10,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A10,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A10,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A10,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A11,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A11,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A11,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A11,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A11,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A12,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A12,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A12,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A12,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A12,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+A13,A return,0,R4 forwarded,type-argument,v2.0.0,none,none,,,ok
+A13,A return,0,R4 forwarded,type-argument,bd0fe74d3,none,none,,,ok
+A13,A return,0,R4 forwarded,type-argument,fc90becff,none,none,,,ok
+A13,A return,0,R4 forwarded,type-argument,fc90becff-shared,none,none,,,ok
+A13,A return,0,R4 forwarded,type-argument,fc90becff-selective,none,none,,,ok
+A14,A return,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+A14,A return,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+A14,A return,0,R1 return,type-argument,fc90becff,none,none,,,ok
+A14,A return,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+A14,A return,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+B1,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:20 invalidVoidForTypeParameter,none,ok,ok,ok
+B1,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:20 invalidVoidForTypeParameter,none,ok,ok,ok
+B1,B data,1,R6 no meaningful use,type-argument,fc90becff,2:20 invalidVoidForTypeParameter,none,ok,ok,ok
+B1,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:20 invalidVoidForTypeParameter,none,ok,ok,ok
+B1,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:20 invalidVoidForTypeParameter,none,ok,ok,ok
+B2,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:15 invalidVoidForTypeParameter,none,,,ok
+B2,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:15 invalidVoidForTypeParameter,none,,,ok
+B2,B data,1,R6 no meaningful use,type-argument,fc90becff,2:15 invalidVoidForTypeParameter,none,,,ok
+B2,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:15 invalidVoidForTypeParameter,none,,,ok
+B2,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:15 invalidVoidForTypeParameter,none,,,ok
+B3,B data,1,R6 no meaningful use,type-argument,v2.0.0,4:14 invalidVoidForTypeParameter,none,,,ok
+B3,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,4:14 invalidVoidForTypeParameter,none,,,ok
+B3,B data,1,R6 no meaningful use,type-argument,fc90becff,4:14 invalidVoidForTypeParameter,none,,,ok
+B3,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,4:14 invalidVoidForTypeParameter,none,,,ok
+B3,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,4:14 invalidVoidForTypeParameter,none,,,ok
+B4,B data,1,R6 no meaningful use,type-argument,v2.0.0,1:25 invalidVoidForTypeParameter,none,,,ok
+B4,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,1:25 invalidVoidForTypeParameter,none,,,ok
+B4,B data,1,R6 no meaningful use,type-argument,fc90becff,1:25 invalidVoidForTypeParameter,none,,,ok
+B4,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,1:25 invalidVoidForTypeParameter,none,,,ok
+B4,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,1:25 invalidVoidForTypeParameter,none,,,ok
+B5,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:15 invalidVoidForTypeParameter,none,,,ok
+B5,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:15 invalidVoidForTypeParameter,none,,,ok
+B5,B data,1,R6 no meaningful use,type-argument,fc90becff,2:15 invalidVoidForTypeParameter,none,,,ok
+B5,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:15 invalidVoidForTypeParameter,none,,,ok
+B5,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:15 invalidVoidForTypeParameter,none,,,ok
+B6,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:17 invalidVoidForTypeParameter,none,,,ok
+B6,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:17 invalidVoidForTypeParameter,none,,,ok
+B6,B data,1,R6 no meaningful use,type-argument,fc90becff,2:17 invalidVoidForTypeParameter,none,,,ok
+B6,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:17 invalidVoidForTypeParameter,none,,,ok
+B6,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:17 invalidVoidForTypeParameter,none,,,ok
+B7,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+B7,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+B7,B data,1,R6 no meaningful use,type-argument,fc90becff,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+B7,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+B7,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+B8,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:15 invalidVoidForTypeParameter,none,,,ok
+B8,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:15 invalidVoidForTypeParameter,none,,,ok
+B8,B data,1,R6 no meaningful use,type-argument,fc90becff,2:15 invalidVoidForTypeParameter,none,,,ok
+B8,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:15 invalidVoidForTypeParameter,none,,,ok
+B8,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:15 invalidVoidForTypeParameter,none,,,ok
+B9,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:15 invalidVoidForTypeParameter,none,,,ok
+B9,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:15 invalidVoidForTypeParameter,none,,,ok
+B9,B data,1,R6 no meaningful use,type-argument,fc90becff,2:15 invalidVoidForTypeParameter,none,,,ok
+B9,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:15 invalidVoidForTypeParameter,none,,,ok
+B9,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:15 invalidVoidForTypeParameter,none,,,ok
+B10,B data,1,R6 no meaningful use,type-argument,v2.0.0,2:17 invalidVoidForTypeParameter,none,,,ok
+B10,B data,1,R6 no meaningful use,type-argument,bd0fe74d3,2:17 invalidVoidForTypeParameter,none,,,ok
+B10,B data,1,R6 no meaningful use,type-argument,fc90becff,2:17 invalidVoidForTypeParameter,none,,,ok
+B10,B data,1,R6 no meaningful use,type-argument,fc90becff-shared,2:17 invalidVoidForTypeParameter,none,,,ok
+B10,B data,1,R6 no meaningful use,type-argument,fc90becff-selective,2:17 invalidVoidForTypeParameter,none,,,ok
+C1,C parameter,0,R3 omissible parameter,type-argument,v2.0.0,none,none,ok,TS2554,ok
+C1,C parameter,0,R3 omissible parameter,type-argument,bd0fe74d3,none,none,ok,TS2554,ok
+C1,C parameter,0,R3 omissible parameter,type-argument,fc90becff,none,none,ok,TS2554,ok
+C1,C parameter,0,R3 omissible parameter,type-argument,fc90becff-shared,none,none,ok,TS2554,ok
+C1,C parameter,0,R3 omissible parameter,type-argument,fc90becff-selective,none,none,ok,TS2554,ok
+C2,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+C2,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+C2,C parameter,1,R6 no meaningful use,type-argument,fc90becff,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+C2,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+C2,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,2:12 invalidVoidForTypeParameter,none,TS2554,TS2554,ok
+C3,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,2:12 invalidVoidForTypeParameter,none,ok,ok,ok
+C3,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,2:12 invalidVoidForTypeParameter,none,ok,ok,ok
+C3,C parameter,1,R6 no meaningful use,type-argument,fc90becff,2:12 invalidVoidForTypeParameter,none,ok,ok,ok
+C3,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,2:12 invalidVoidForTypeParameter,none,ok,ok,ok
+C3,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,2:12 invalidVoidForTypeParameter,none,ok,ok,ok
+C4,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,none,none,TS2554,TS2554,ok
+C4,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,none,none,TS2554,TS2554,ok
+C4,C parameter,1,R6 no meaningful use,type-argument,fc90becff,none,none,TS2554,TS2554,ok
+C4,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,none,none,TS2554,TS2554,ok
+C4,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,none,none,TS2554,TS2554,ok
+C5,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,none,none,TS2555,TS2555,TS2555
+C5,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,none,none,TS2555,TS2555,TS2555
+C5,C parameter,1,R6 no meaningful use,type-argument,fc90becff,none,none,TS2555,TS2555,TS2555
+C5,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,none,none,TS2555,TS2555,TS2555
+C5,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,none,none,TS2555,TS2555,TS2555
+C6,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,none,none,TS2554,TS2554,ok
+C6,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,none,none,TS2554,TS2554,ok
+C6,C parameter,1,R6 no meaningful use,type-argument,fc90becff,none,none,TS2554,TS2554,ok
+C6,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,none,none,TS2554,TS2554,ok
+C6,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,none,none,TS2554,TS2554,ok
+C7,C parameter,0,R3 omissible parameter,type-argument,v2.0.0,none,none,ok,TS2554,ok
+C7,C parameter,0,R3 omissible parameter,type-argument,bd0fe74d3,none,none,ok,TS2554,ok
+C7,C parameter,0,R3 omissible parameter,type-argument,fc90becff,none,none,ok,TS2554,ok
+C7,C parameter,0,R3 omissible parameter,type-argument,fc90becff-shared,none,none,ok,TS2554,ok
+C7,C parameter,0,R3 omissible parameter,type-argument,fc90becff-selective,none,none,ok,TS2554,ok
+C8,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,none,none,TS2554,TS2554,ok
+C8,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,none,none,TS2554,TS2554,ok
+C8,C parameter,1,R6 no meaningful use,type-argument,fc90becff,none,none,TS2554,TS2554,ok
+C8,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,none,none,TS2554,TS2554,ok
+C8,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,none,none,TS2554,TS2554,ok
+C9,C parameter,0,R3 omissible parameter,type-argument,v2.0.0,none,none,ok,TS2554,ok
+C9,C parameter,0,R3 omissible parameter,type-argument,bd0fe74d3,none,none,ok,TS2554,ok
+C9,C parameter,0,R3 omissible parameter,type-argument,fc90becff,none,none,ok,TS2554,ok
+C9,C parameter,0,R3 omissible parameter,type-argument,fc90becff-shared,none,none,ok,TS2554,ok
+C9,C parameter,0,R3 omissible parameter,type-argument,fc90becff-selective,none,none,ok,TS2554,ok
+C10,C parameter,ambiguous,undetermined,type-argument,v2.0.0,none,none,TS2554,TS2554,ok
+C10,C parameter,ambiguous,undetermined,type-argument,bd0fe74d3,none,none,TS2554,TS2554,ok
+C10,C parameter,ambiguous,undetermined,type-argument,fc90becff,none,none,TS2554,TS2554,ok
+C10,C parameter,ambiguous,undetermined,type-argument,fc90becff-shared,none,none,TS2554,TS2554,ok
+C10,C parameter,ambiguous,undetermined,type-argument,fc90becff-selective,none,none,TS2554,TS2554,ok
+C11,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,4:19 invalidVoidForTypeParameter,none,,,ok
+C11,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,4:19 invalidVoidForTypeParameter,none,,,ok
+C11,C parameter,1,R6 no meaningful use,type-argument,fc90becff,4:19 invalidVoidForTypeParameter,none,,,ok
+C11,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,4:19 invalidVoidForTypeParameter,none,,,ok
+C11,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,4:19 invalidVoidForTypeParameter,none,,,ok
+C12,C parameter,0,R4 forwarded,type-argument,v2.0.0,none,none,TS2554,TS2554,TS2554
+C12,C parameter,0,R4 forwarded,type-argument,bd0fe74d3,none,none,TS2554,TS2554,TS2554
+C12,C parameter,0,R4 forwarded,type-argument,fc90becff,none,none,TS2554,TS2554,TS2554
+C12,C parameter,0,R4 forwarded,type-argument,fc90becff-shared,none,none,TS2554,TS2554,TS2554
+C12,C parameter,0,R4 forwarded,type-argument,fc90becff-selective,none,none,TS2554,TS2554,TS2554
+C13,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,2:19 invalidVoidForTypeParameter,none,ok,ok,ok
+C13,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,2:19 invalidVoidForTypeParameter,none,ok,ok,ok
+C13,C parameter,1,R6 no meaningful use,type-argument,fc90becff,2:19 invalidVoidForTypeParameter,none,ok,ok,ok
+C13,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,2:19 invalidVoidForTypeParameter,none,ok,ok,ok
+C13,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,2:19 invalidVoidForTypeParameter,none,ok,ok,ok
+C14,C parameter,0,R3 omissible parameter,type-argument,v2.0.0,none,none,,,ok
+C14,C parameter,0,R3 omissible parameter,type-argument,bd0fe74d3,none,none,,,ok
+C14,C parameter,0,R3 omissible parameter,type-argument,fc90becff,none,none,,,ok
+C14,C parameter,0,R3 omissible parameter,type-argument,fc90becff-shared,none,none,,,ok
+C14,C parameter,0,R3 omissible parameter,type-argument,fc90becff-selective,none,none,,,ok
+C15,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,none,none,TS2554,TS2554,ok
+C15,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,none,none,TS2554,TS2554,ok
+C15,C parameter,1,R6 no meaningful use,type-argument,fc90becff,none,none,TS2554,TS2554,ok
+C15,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,none,none,TS2554,TS2554,ok
+C15,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,none,none,TS2554,TS2554,ok
+C18,C parameter,0,R3 omissible parameter,type-argument,v2.0.0,none,none,ok,TS2555,ok
+C18,C parameter,0,R3 omissible parameter,type-argument,bd0fe74d3,none,none,ok,TS2555,ok
+C18,C parameter,0,R3 omissible parameter,type-argument,fc90becff,none,none,ok,TS2555,ok
+C18,C parameter,0,R3 omissible parameter,type-argument,fc90becff-shared,none,none,ok,TS2555,ok
+C18,C parameter,0,R3 omissible parameter,type-argument,fc90becff-selective,none,none,ok,TS2555,ok
+C19,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,none,none,TS2554,TS2554,TS2554
+C19,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,none,none,TS2554,TS2554,TS2554
+C19,C parameter,1,R6 no meaningful use,type-argument,fc90becff,none,none,TS2554,TS2554,TS2554
+C19,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,none,none,TS2554,TS2554,TS2554
+C19,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,none,none,TS2554,TS2554,TS2554
+C16,C parameter,1,R6 no meaningful use,type-argument,v2.0.0,2:5 invalidVoidForTypeParameter,none,,,ok
+C16,C parameter,1,R6 no meaningful use,type-argument,bd0fe74d3,2:5 invalidVoidForTypeParameter,none,,,ok
+C16,C parameter,1,R6 no meaningful use,type-argument,fc90becff,2:5 invalidVoidForTypeParameter,none,,,ok
+C16,C parameter,1,R6 no meaningful use,type-argument,fc90becff-shared,2:5 invalidVoidForTypeParameter,none,,,ok
+C16,C parameter,1,R6 no meaningful use,type-argument,fc90becff-selective,2:5 invalidVoidForTypeParameter,none,,,ok
+C17,C parameter,0,R3 omissible parameter,type-argument,v2.0.0,none,none,ok,TS2554,ok
+C17,C parameter,0,R3 omissible parameter,type-argument,bd0fe74d3,none,none,ok,TS2554,ok
+C17,C parameter,0,R3 omissible parameter,type-argument,fc90becff,none,none,ok,TS2554,ok
+C17,C parameter,0,R3 omissible parameter,type-argument,fc90becff-shared,none,none,ok,TS2554,ok
+C17,C parameter,0,R3 omissible parameter,type-argument,fc90becff-selective,none,none,ok,TS2554,ok
+D1,D element,0,R2 element,syntax,v2.0.0,none,none,,,ok
+D1,D element,0,R2 element,syntax,bd0fe74d3,none,none,,,ok
+D1,D element,0,R2 element,syntax,fc90becff,none,none,,,ok
+D1,D element,0,R2 element,syntax,fc90becff-shared,none,none,,,ok
+D1,D element,0,R2 element,syntax,fc90becff-selective,none,none,,,ok
+D2,D element,0,R2 element,syntax,v2.0.0,none,none,,,ok
+D2,D element,0,R2 element,syntax,bd0fe74d3,none,none,,,ok
+D2,D element,0,R2 element,syntax,fc90becff,none,none,,,ok
+D2,D element,0,R2 element,syntax,fc90becff-shared,none,none,,,ok
+D2,D element,0,R2 element,syntax,fc90becff-selective,none,none,,,ok
+D3,D element,0,R2 element,type-argument,v2.0.0,none,none,,,ok
+D3,D element,0,R2 element,type-argument,bd0fe74d3,none,none,,,ok
+D3,D element,0,R2 element,type-argument,fc90becff,none,none,,,ok
+D3,D element,0,R2 element,type-argument,fc90becff-shared,none,none,,,ok
+D3,D element,0,R2 element,type-argument,fc90becff-selective,none,none,,,ok
+D4,D element,0,R2 element,type-argument,v2.0.0,none,none,,,ok
+D4,D element,0,R2 element,type-argument,bd0fe74d3,none,none,,,ok
+D4,D element,0,R2 element,type-argument,fc90becff,none,none,,,ok
+D4,D element,0,R2 element,type-argument,fc90becff-shared,none,none,,,ok
+D4,D element,0,R2 element,type-argument,fc90becff-selective,none,none,,,ok
+D5,D element,0,R2 element,type-argument,v2.0.0,none,none,,,ok
+D5,D element,0,R2 element,type-argument,bd0fe74d3,none,none,,,ok
+D5,D element,0,R2 element,type-argument,fc90becff,none,none,,,ok
+D5,D element,0,R2 element,type-argument,fc90becff-shared,none,none,,,ok
+D5,D element,0,R2 element,type-argument,fc90becff-selective,none,none,,,ok
+D6,D element,0,R2 element,syntax,v2.0.0,none,none,,,ok
+D6,D element,0,R2 element,syntax,bd0fe74d3,none,none,,,ok
+D6,D element,0,R2 element,syntax,fc90becff,none,none,,,ok
+D6,D element,0,R2 element,syntax,fc90becff-shared,none,none,,,ok
+D6,D element,0,R2 element,syntax,fc90becff-selective,none,none,,,ok
+D7,D element,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+D7,D element,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+D7,D element,0,R1 return,type-argument,fc90becff,none,none,,,ok
+D7,D element,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+D7,D element,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+D8,D element,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+D8,D element,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+D8,D element,0,R1 return,type-argument,fc90becff,none,none,,,ok
+D8,D element,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+D8,D element,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+E1,E union,1,R7 unchanged syntactic check,syntax,v2.0.0,1:24 invalidVoidUnionConstituent,1:24 invalidVoidUnionConstituent,,,ok
+E1,E union,1,R7 unchanged syntactic check,syntax,bd0fe74d3,1:24 invalidVoidUnionConstituent,1:24 invalidVoidUnionConstituent,,,ok
+E1,E union,1,R7 unchanged syntactic check,syntax,fc90becff,1:24 invalidVoidUnionConstituent,1:24 invalidVoidUnionConstituent,,,ok
+E1,E union,1,R7 unchanged syntactic check,syntax,fc90becff-shared,1:24 invalidVoidUnionConstituent,1:24 invalidVoidUnionConstituent,,,ok
+E1,E union,1,R7 unchanged syntactic check,syntax,fc90becff-selective,1:24 invalidVoidUnionConstituent,1:24 invalidVoidUnionConstituent,,,ok
+E2,E union,1,R7 unchanged syntactic check,syntax,v2.0.0,1:19 invalidVoidUnionConstituent,1:19 invalidVoidUnionConstituent,,,ok
+E2,E union,1,R7 unchanged syntactic check,syntax,bd0fe74d3,1:19 invalidVoidUnionConstituent,1:19 invalidVoidUnionConstituent,,,ok
+E2,E union,1,R7 unchanged syntactic check,syntax,fc90becff,1:19 invalidVoidUnionConstituent,1:19 invalidVoidUnionConstituent,,,ok
+E2,E union,1,R7 unchanged syntactic check,syntax,fc90becff-shared,1:19 invalidVoidUnionConstituent,1:19 invalidVoidUnionConstituent,,,ok
+E2,E union,1,R7 unchanged syntactic check,syntax,fc90becff-selective,1:19 invalidVoidUnionConstituent,1:19 invalidVoidUnionConstituent,,,ok
+E3,E union,0,R7 unchanged syntactic check,syntax,v2.0.0,none,none,,,ok
+E3,E union,0,R7 unchanged syntactic check,syntax,bd0fe74d3,none,none,,,ok
+E3,E union,0,R7 unchanged syntactic check,syntax,fc90becff,none,none,,,ok
+E3,E union,0,R7 unchanged syntactic check,syntax,fc90becff-shared,none,none,,,ok
+E3,E union,0,R7 unchanged syntactic check,syntax,fc90becff-selective,none,none,,,ok
+F1,F default,1,R6 no meaningful use,type-argument,v2.0.0,1:19 invalidVoidForTypeParameter,none,,,ok
+F1,F default,1,R6 no meaningful use,type-argument,bd0fe74d3,1:19 invalidVoidForTypeParameter,none,,,ok
+F1,F default,1,R6 no meaningful use,type-argument,fc90becff,1:19 invalidVoidForTypeParameter,none,,,ok
+F1,F default,1,R6 no meaningful use,type-argument,fc90becff-shared,1:19 invalidVoidForTypeParameter,none,,,ok
+F1,F default,1,R6 no meaningful use,type-argument,fc90becff-selective,1:19 invalidVoidForTypeParameter,none,,,ok
+F2,F default,1,R6 no meaningful use,type-argument,v2.0.0,1:31 invalidVoidForTypeParameter,none,,,ok
+F2,F default,1,R6 no meaningful use,type-argument,bd0fe74d3,1:31 invalidVoidForTypeParameter,none,,,ok
+F2,F default,1,R6 no meaningful use,type-argument,fc90becff,1:31 invalidVoidForTypeParameter,none,,,ok
+F2,F default,1,R6 no meaningful use,type-argument,fc90becff-shared,1:31 invalidVoidForTypeParameter,none,,,ok
+F2,F default,1,R6 no meaningful use,type-argument,fc90becff-selective,1:31 invalidVoidForTypeParameter,none,,,ok
+F3,F default,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+F3,F default,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+F3,F default,0,R1 return,type-argument,fc90becff,none,none,,,ok
+F3,F default,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+F3,F default,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+F4,F default,0,R3 omissible parameter,type-argument,v2.0.0,none,none,,,ok
+F4,F default,0,R3 omissible parameter,type-argument,bd0fe74d3,none,none,,,ok
+F4,F default,0,R3 omissible parameter,type-argument,fc90becff,none,none,,,ok
+F4,F default,0,R3 omissible parameter,type-argument,fc90becff-shared,none,none,,,ok
+F4,F default,0,R3 omissible parameter,type-argument,fc90becff-selective,none,none,,,ok
+G1,G forwarding,0,R4 forwarded,type-argument,v2.0.0,none,none,,,ok
+G1,G forwarding,0,R4 forwarded,type-argument,bd0fe74d3,none,none,,,ok
+G1,G forwarding,0,R4 forwarded,type-argument,fc90becff,none,none,,,ok
+G1,G forwarding,0,R4 forwarded,type-argument,fc90becff-shared,none,none,,,ok
+G1,G forwarding,0,R4 forwarded,type-argument,fc90becff-selective,none,none,,,ok
+G2,G forwarding,1,R6 no meaningful use,type-argument,v2.0.0,3:15 invalidVoidForTypeParameter,none,,,ok
+G2,G forwarding,1,R6 no meaningful use,type-argument,bd0fe74d3,3:15 invalidVoidForTypeParameter,none,,,ok
+G2,G forwarding,1,R6 no meaningful use,type-argument,fc90becff,3:15 invalidVoidForTypeParameter,none,,,ok
+G2,G forwarding,1,R6 no meaningful use,type-argument,fc90becff-shared,3:15 invalidVoidForTypeParameter,none,,,ok
+G2,G forwarding,1,R6 no meaningful use,type-argument,fc90becff-selective,3:15 invalidVoidForTypeParameter,none,,,ok
+G3,G forwarding,0,R4 forwarded,type-argument,v2.0.0,none,none,,,ok
+G3,G forwarding,0,R4 forwarded,type-argument,bd0fe74d3,none,none,,,ok
+G3,G forwarding,0,R4 forwarded,type-argument,fc90becff,none,none,,,ok
+G3,G forwarding,0,R4 forwarded,type-argument,fc90becff-shared,none,none,,,ok
+G3,G forwarding,0,R4 forwarded,type-argument,fc90becff-selective,none,none,,,ok
+G4,G forwarding,1,R6 no meaningful use,type-argument,v2.0.0,3:12 invalidVoidForTypeParameter,none,,,ok
+G4,G forwarding,1,R6 no meaningful use,type-argument,bd0fe74d3,3:12 invalidVoidForTypeParameter,none,,,ok
+G4,G forwarding,1,R6 no meaningful use,type-argument,fc90becff,3:12 invalidVoidForTypeParameter,none,,,ok
+G4,G forwarding,1,R6 no meaningful use,type-argument,fc90becff-shared,3:12 invalidVoidForTypeParameter,none,,,ok
+G4,G forwarding,1,R6 no meaningful use,type-argument,fc90becff-selective,3:12 invalidVoidForTypeParameter,none,,,ok
+G5,G forwarding,0,R4 forwarded,type-argument,v2.0.0,none,none,,,ok
+G5,G forwarding,0,R4 forwarded,type-argument,bd0fe74d3,none,none,,,ok
+G5,G forwarding,0,R4 forwarded,type-argument,fc90becff,none,none,,,ok
+G5,G forwarding,0,R4 forwarded,type-argument,fc90becff-shared,none,none,,,ok
+G5,G forwarding,0,R4 forwarded,type-argument,fc90becff-selective,none,none,,,ok
+G6,G forwarding,1,R6 no meaningful use,type-argument,v2.0.0,2:15 invalidVoidForTypeParameter,none,,,ok
+G6,G forwarding,1,R6 no meaningful use,type-argument,bd0fe74d3,2:15 invalidVoidForTypeParameter,none,,,ok
+G6,G forwarding,1,R6 no meaningful use,type-argument,fc90becff,2:15 invalidVoidForTypeParameter,none,,,ok
+G6,G forwarding,1,R6 no meaningful use,type-argument,fc90becff-shared,2:15 invalidVoidForTypeParameter,none,,,ok
+G6,G forwarding,1,R6 no meaningful use,type-argument,fc90becff-selective,2:15 invalidVoidForTypeParameter,none,,,ok
+G7,G forwarding,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+G7,G forwarding,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+G7,G forwarding,0,R1 return,type-argument,fc90becff,none,none,,,ok
+G7,G forwarding,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+G7,G forwarding,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+G8,G forwarding,ambiguous,undetermined,type-argument,v2.0.0,none,none,,,TS2304
+G8,G forwarding,ambiguous,undetermined,type-argument,bd0fe74d3,none,none,,,TS2304
+G8,G forwarding,ambiguous,undetermined,type-argument,fc90becff,none,none,,,TS2304
+G8,G forwarding,ambiguous,undetermined,type-argument,fc90becff-shared,none,none,,,TS2304
+G8,G forwarding,ambiguous,undetermined,type-argument,fc90becff-selective,none,none,,,TS2304
+G9,G forwarding,ambiguous,undetermined,type-argument,v2.0.0,2:19 invalidVoidForTypeParameter,none,,,ok
+G9,G forwarding,ambiguous,undetermined,type-argument,bd0fe74d3,2:19 invalidVoidForTypeParameter,none,,,ok
+G9,G forwarding,ambiguous,undetermined,type-argument,fc90becff,2:19 invalidVoidForTypeParameter,none,,,ok
+G9,G forwarding,ambiguous,undetermined,type-argument,fc90becff-shared,2:19 invalidVoidForTypeParameter,none,,,ok
+G9,G forwarding,ambiguous,undetermined,type-argument,fc90becff-selective,2:19 invalidVoidForTypeParameter,none,,,ok
+G10,G forwarding,ambiguous,undetermined,type-argument,v2.0.0,1:18 invalidVoidForTypeParameter,none,,,ok
+G10,G forwarding,ambiguous,undetermined,type-argument,bd0fe74d3,1:18 invalidVoidForTypeParameter,none,,,ok
+G10,G forwarding,ambiguous,undetermined,type-argument,fc90becff,1:18 invalidVoidForTypeParameter,none,,,ok
+G10,G forwarding,ambiguous,undetermined,type-argument,fc90becff-shared,1:18 invalidVoidForTypeParameter,none,,,ok
+G10,G forwarding,ambiguous,undetermined,type-argument,fc90becff-selective,1:18 invalidVoidForTypeParameter,none,,,ok
+H1,H expression,1,R6 no meaningful use,type-argument,v2.0.0,4:28 invalidVoidForTypeParameter,none,,,ok
+H1,H expression,1,R6 no meaningful use,type-argument,bd0fe74d3,4:28 invalidVoidForTypeParameter,none,,,ok
+H1,H expression,1,R6 no meaningful use,type-argument,fc90becff,4:28 invalidVoidForTypeParameter,none,,,ok
+H1,H expression,1,R6 no meaningful use,type-argument,fc90becff-shared,4:28 invalidVoidForTypeParameter,none,,,ok
+H1,H expression,1,R6 no meaningful use,type-argument,fc90becff-selective,4:28 invalidVoidForTypeParameter,none,,,ok
+H2,H expression,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+H2,H expression,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+H2,H expression,0,R1 return,type-argument,fc90becff,none,none,,,ok
+H2,H expression,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+H2,H expression,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+H3,H expression,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+H3,H expression,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+H3,H expression,0,R1 return,type-argument,fc90becff,none,none,,,ok
+H3,H expression,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+H3,H expression,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+H4,H expression,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+H4,H expression,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+H4,H expression,0,R1 return,type-argument,fc90becff,none,none,,,ok
+H4,H expression,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+H4,H expression,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+H5,H expression,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+H5,H expression,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+H5,H expression,0,R1 return,type-argument,fc90becff,none,none,,,ok
+H5,H expression,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+H5,H expression,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+H6,H expression,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+H6,H expression,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+H6,H expression,0,R1 return,type-argument,fc90becff,none,none,,,ok
+H6,H expression,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+H6,H expression,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+H7,H expression,1,R6 no meaningful use,type-argument,v2.0.0,none,none,,,ok
+H7,H expression,1,R6 no meaningful use,type-argument,bd0fe74d3,none,none,,,ok
+H7,H expression,1,R6 no meaningful use,type-argument,fc90becff,none,none,,,ok
+H7,H expression,1,R6 no meaningful use,type-argument,fc90becff-shared,none,none,,,ok
+H7,H expression,1,R6 no meaningful use,type-argument,fc90becff-selective,none,none,,,ok
+H8,H expression,1,R6 no meaningful use,type-argument,v2.0.0,none,none,,,ok
+H8,H expression,1,R6 no meaningful use,type-argument,bd0fe74d3,5:21 invalidVoidForTypeParameter,none,,,ok
+H8,H expression,1,R6 no meaningful use,type-argument,fc90becff,5:21 invalidVoidForTypeParameter,none,,,ok
+H8,H expression,1,R6 no meaningful use,type-argument,fc90becff-shared,5:21 invalidVoidForTypeParameter,none,,,ok
+H8,H expression,1,R6 no meaningful use,type-argument,fc90becff-selective,5:21 invalidVoidForTypeParameter,none,,,ok
+H9,H expression,1,R6 no meaningful use,type-argument,v2.0.0,4:21 invalidVoidForTypeParameter,none,,,ok
+H9,H expression,1,R6 no meaningful use,type-argument,bd0fe74d3,4:21 invalidVoidForTypeParameter,none,,,ok
+H9,H expression,1,R6 no meaningful use,type-argument,fc90becff,4:21 invalidVoidForTypeParameter,none,,,ok
+H9,H expression,1,R6 no meaningful use,type-argument,fc90becff-shared,4:21 invalidVoidForTypeParameter,none,,,ok
+H9,H expression,1,R6 no meaningful use,type-argument,fc90becff-selective,4:21 invalidVoidForTypeParameter,none,,,ok
+I1,I syntactic,1,R7 unchanged syntactic check,syntax,v2.0.0,1:8 invalidVoidNotReturnOrTypeArgument,1:8 invalidVoidNotReturnOrTypeArgument,,,ok
+I1,I syntactic,1,R7 unchanged syntactic check,syntax,bd0fe74d3,1:8 invalidVoidNotReturnOrTypeArgument,1:8 invalidVoidNotReturnOrTypeArgument,,,ok
+I1,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff,1:8 invalidVoidNotReturnOrTypeArgument,1:8 invalidVoidNotReturnOrTypeArgument,,,ok
+I1,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-shared,1:8 invalidVoidNotReturnOrTypeArgument,1:8 invalidVoidNotReturnOrTypeArgument,,,ok
+I1,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-selective,1:8 invalidVoidNotReturnOrTypeArgument,1:8 invalidVoidNotReturnOrTypeArgument,,,ok
+I2,I syntactic,1,R7 unchanged syntactic check,syntax,v2.0.0,1:15 invalidVoidNotReturnOrTypeArgument,1:15 invalidVoidNotReturnOrTypeArgument,,,ok
+I2,I syntactic,1,R7 unchanged syntactic check,syntax,bd0fe74d3,1:15 invalidVoidNotReturnOrTypeArgument,1:15 invalidVoidNotReturnOrTypeArgument,,,ok
+I2,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff,1:15 invalidVoidNotReturnOrTypeArgument,1:15 invalidVoidNotReturnOrTypeArgument,,,ok
+I2,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-shared,1:15 invalidVoidNotReturnOrTypeArgument,1:15 invalidVoidNotReturnOrTypeArgument,,,ok
+I2,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-selective,1:15 invalidVoidNotReturnOrTypeArgument,1:15 invalidVoidNotReturnOrTypeArgument,,,ok
+I3,I syntactic,0,R7 unchanged syntactic check,syntax,v2.0.0,none,none,,,ok
+I3,I syntactic,0,R7 unchanged syntactic check,syntax,bd0fe74d3,none,none,,,ok
+I3,I syntactic,0,R7 unchanged syntactic check,syntax,fc90becff,none,none,,,ok
+I3,I syntactic,0,R7 unchanged syntactic check,syntax,fc90becff-shared,none,none,,,ok
+I3,I syntactic,0,R7 unchanged syntactic check,syntax,fc90becff-selective,none,none,,,ok
+I4,I syntactic,0,R7 unchanged syntactic check,syntax,v2.0.0,none,none,,,ok
+I4,I syntactic,0,R7 unchanged syntactic check,syntax,bd0fe74d3,none,none,,,ok
+I4,I syntactic,0,R7 unchanged syntactic check,syntax,fc90becff,none,none,,,ok
+I4,I syntactic,0,R7 unchanged syntactic check,syntax,fc90becff-shared,none,none,,,ok
+I4,I syntactic,0,R7 unchanged syntactic check,syntax,fc90becff-selective,none,none,,,ok
+I5,I syntactic,1,R7 unchanged syntactic check,syntax,v2.0.0,1:18 invalidVoidNotReturnOrTypeArgument,1:18 invalidVoidNotReturnOrTypeArgument,,,ok
+I5,I syntactic,1,R7 unchanged syntactic check,syntax,bd0fe74d3,1:18 invalidVoidNotReturnOrTypeArgument,1:18 invalidVoidNotReturnOrTypeArgument,,,ok
+I5,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff,1:18 invalidVoidNotReturnOrTypeArgument,1:18 invalidVoidNotReturnOrTypeArgument,,,ok
+I5,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-shared,1:18 invalidVoidNotReturnOrTypeArgument,1:18 invalidVoidNotReturnOrTypeArgument,,,ok
+I5,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-selective,1:18 invalidVoidNotReturnOrTypeArgument,1:18 invalidVoidNotReturnOrTypeArgument,,,ok
+I6,I syntactic,1,R7 unchanged syntactic check,syntax,v2.0.0,2:27 invalidVoidNotReturnOrTypeArgument,2:27 invalidVoidNotReturnOrTypeArgument,,,ok
+I6,I syntactic,1,R7 unchanged syntactic check,syntax,bd0fe74d3,2:27 invalidVoidNotReturnOrTypeArgument,2:27 invalidVoidNotReturnOrTypeArgument,,,ok
+I6,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff,2:27 invalidVoidNotReturnOrTypeArgument,2:27 invalidVoidNotReturnOrTypeArgument,,,ok
+I6,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-shared,2:27 invalidVoidNotReturnOrTypeArgument,2:27 invalidVoidNotReturnOrTypeArgument,,,ok
+I6,I syntactic,1,R7 unchanged syntactic check,syntax,fc90becff-selective,2:27 invalidVoidNotReturnOrTypeArgument,2:27 invalidVoidNotReturnOrTypeArgument,,,ok
+K1,K options,0,R5 allow,type-argument,v2.0.0,none,none,,,ok
+K1,K options,0,R5 allow,type-argument,bd0fe74d3,none,none,,,ok
+K1,K options,0,R5 allow,type-argument,fc90becff,none,none,,,ok
+K1,K options,0,R5 allow,type-argument,fc90becff-shared,none,none,,,ok
+K1,K options,0,R5 allow,type-argument,fc90becff-selective,none,none,,,ok
+K2,K options,0,R5 allow,type-argument,v2.0.0,none,none,,,ok
+K2,K options,0,R5 allow,type-argument,bd0fe74d3,none,none,,,ok
+K2,K options,0,R5 allow,type-argument,fc90becff,none,none,,,ok
+K2,K options,0,R5 allow,type-argument,fc90becff-shared,none,none,,,ok
+K2,K options,0,R5 allow,type-argument,fc90becff-selective,none,none,,,ok
+K3,K options,0,R5 allow,type-argument,v2.0.0,none,none,,,ok
+K3,K options,0,R5 allow,type-argument,bd0fe74d3,none,none,,,ok
+K3,K options,0,R5 allow,type-argument,fc90becff,none,none,,,ok
+K3,K options,0,R5 allow,type-argument,fc90becff-shared,none,none,,,ok
+K3,K options,0,R5 allow,type-argument,fc90becff-selective,none,none,,,ok
+K4,K options,1,R6 no meaningful use,type-argument,v2.0.0,4:19 invalidVoidForTypeParameter,none,,,ok
+K4,K options,1,R6 no meaningful use,type-argument,bd0fe74d3,4:19 invalidVoidForTypeParameter,none,,,ok
+K4,K options,1,R6 no meaningful use,type-argument,fc90becff,4:19 invalidVoidForTypeParameter,none,,,ok
+K4,K options,1,R6 no meaningful use,type-argument,fc90becff-shared,4:19 invalidVoidForTypeParameter,none,,,ok
+K4,K options,1,R6 no meaningful use,type-argument,fc90becff-selective,4:19 invalidVoidForTypeParameter,none,,,ok
+K5,K options,0,R5 allow,type-argument,v2.0.0,none,none,,,ok
+K5,K options,0,R5 allow,type-argument,bd0fe74d3,none,none,,,ok
+K5,K options,0,R5 allow,type-argument,fc90becff,none,none,,,ok
+K5,K options,0,R5 allow,type-argument,fc90becff-shared,none,none,,,ok
+K5,K options,0,R5 allow,type-argument,fc90becff-selective,none,none,,,ok
+K6,K options,0,R5 this,type-argument,v2.0.0,none,none,,,ok
+K6,K options,0,R5 this,type-argument,bd0fe74d3,none,none,,,ok
+K6,K options,0,R5 this,type-argument,fc90becff,none,none,,,ok
+K6,K options,0,R5 this,type-argument,fc90becff-shared,none,none,,,ok
+K6,K options,0,R5 this,type-argument,fc90becff-selective,none,none,,,ok
+K7,K options,1,R6 no meaningful use,type-argument,v2.0.0,2:12 invalidVoidForTypeParameter,none,,,ok
+K7,K options,1,R6 no meaningful use,type-argument,bd0fe74d3,2:12 invalidVoidForTypeParameter,none,,,ok
+K7,K options,1,R6 no meaningful use,type-argument,fc90becff,2:12 invalidVoidForTypeParameter,none,,,ok
+K7,K options,1,R6 no meaningful use,type-argument,fc90becff-shared,2:12 invalidVoidForTypeParameter,none,,,ok
+K7,K options,1,R6 no meaningful use,type-argument,fc90becff-selective,2:12 invalidVoidForTypeParameter,none,,,ok
+K8,K options,0,R7 unchanged syntactic check,syntax,v2.0.0,none,none,,,ok
+K8,K options,0,R7 unchanged syntactic check,syntax,bd0fe74d3,none,none,,,ok
+K8,K options,0,R7 unchanged syntactic check,syntax,fc90becff,none,none,,,ok
+K8,K options,0,R7 unchanged syntactic check,syntax,fc90becff-shared,none,none,,,ok
+K8,K options,0,R7 unchanged syntactic check,syntax,fc90becff-selective,none,none,,,ok
+K9,K options,1,R8 deprecated option,deprecated,v2.0.0,1:18 invalidVoidNotReturn,1:18 invalidVoidNotReturn,,,ok
+K9,K options,1,R8 deprecated option,deprecated,bd0fe74d3,1:18 invalidVoidNotReturn,1:18 invalidVoidNotReturn,,,ok
+K9,K options,1,R8 deprecated option,deprecated,fc90becff,1:18 invalidVoidNotReturn,1:18 invalidVoidNotReturn,,,ok
+K9,K options,1,R8 deprecated option,deprecated,fc90becff-shared,1:18 invalidVoidNotReturn,1:18 invalidVoidNotReturn,,,ok
+K9,K options,1,R8 deprecated option,deprecated,fc90becff-selective,1:18 invalidVoidNotReturn,1:18 invalidVoidNotReturn,,,ok
+K10,K options,0,R8 deprecated option,deprecated,v2.0.0,none,none,,,ok
+K10,K options,0,R8 deprecated option,deprecated,bd0fe74d3,none,none,,,ok
+K10,K options,0,R8 deprecated option,deprecated,fc90becff,none,none,,,ok
+K10,K options,0,R8 deprecated option,deprecated,fc90becff-shared,none,none,,,ok
+K10,K options,0,R8 deprecated option,deprecated,fc90becff-selective,none,none,,,ok
+K11,K options,1,R8 deprecated option,deprecated,v2.0.0,1:14 invalidVoidForType,1:14 invalidVoidForType,,,ok
+K11,K options,1,R8 deprecated option,deprecated,bd0fe74d3,1:14 invalidVoidForType,1:14 invalidVoidForType,,,ok
+K11,K options,1,R8 deprecated option,deprecated,fc90becff,1:14 invalidVoidForType,1:14 invalidVoidForType,,,ok
+K11,K options,1,R8 deprecated option,deprecated,fc90becff-shared,1:14 invalidVoidForType,1:14 invalidVoidForType,,,ok
+K11,K options,1,R8 deprecated option,deprecated,fc90becff-selective,1:14 invalidVoidForType,1:14 invalidVoidForType,,,ok
+L1,L JSDoc,1,R6 no meaningful use,type-argument,v2.0.0,2:20 invalidVoidForTypeParameter,none,,,ok
+L1,L JSDoc,1,R6 no meaningful use,type-argument,bd0fe74d3,2:20 invalidVoidForTypeParameter,none,,,ok
+L1,L JSDoc,1,R6 no meaningful use,type-argument,fc90becff,2:20 invalidVoidForTypeParameter,none,,,ok
+L1,L JSDoc,1,R6 no meaningful use,type-argument,fc90becff-shared,2:20 invalidVoidForTypeParameter,none,,,ok
+L1,L JSDoc,1,R6 no meaningful use,type-argument,fc90becff-selective,2:20 invalidVoidForTypeParameter,none,,,ok
+L2,L JSDoc,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+L2,L JSDoc,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+L2,L JSDoc,0,R1 return,type-argument,fc90becff,none,none,,,ok
+L2,L JSDoc,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+L2,L JSDoc,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok
+L3,L JSDoc,0,R1 return,type-argument,v2.0.0,none,none,,,ok
+L3,L JSDoc,0,R1 return,type-argument,bd0fe74d3,none,none,,,ok
+L3,L JSDoc,0,R1 return,type-argument,fc90becff,none,none,,,ok
+L3,L JSDoc,0,R1 return,type-argument,fc90becff-shared,none,none,,,ok
+L3,L JSDoc,0,R1 return,type-argument,fc90becff-selective,none,none,,,ok

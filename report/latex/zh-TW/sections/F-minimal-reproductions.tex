@@ -1,0 +1,52 @@
+\section{最小重現範例}
+\label{app:minimal}
+
+\subsection{缺陷與發現}
+\autoref{tab:reproductions} 說明每個缺陷在何處重現，以及其在 \sha{fc90becff} 處的狀態。
+
+\begin{table}[htbp]
+\centering\small
+\caption{各缺陷與發現的重現範例，以及其在 \sha{fc90becff} 處的狀態。}
+\label{tab:reproductions}
+\begin{tabular}{@{}L{0.09}L{0.33}L{0.36}L{0.22}@{}}
+\toprule
+& 缺陷 & 重現範例 & 狀態\\
+\midrule
+D1 & 必要的元組其餘參數被視為可選參數 & \autoref{lst:d1}; \file{experiments/regression/tuple-rest} & 未修正\\
+D2，RV2 & \code{new} 的型別引數無法解析 & \autoref{lst:d2}; \file{experiments/regression/constructor-type-parameters} & 已修正\\
+D3 & 在泛型呼叫處假定可以省略 & \autoref{lst:d3}; \file{experiments/regression/use-site-omission} & 未修正\\
+RV1 & \code{typeof import()} 的型別引數被移除 & 案例 R1a 至 R1d；\file{experiments/scripts/review-symptoms.mts} & 已修正\\
+RV3 & 類別欄位的初始化運算式被忽略 & 案例 R3a 至 R3e；\autoref{lst:pr-p6}、\autoref{tab:fields} & 已修正\\
+RV4 & 判定取決於成員的順序 & 案例 R4a 和 R4b；\autoref{fig:pr-queue} & 已修正\\
+RV5 & 遞迴型別耗盡堆疊 & 案例 R5a 和 R5b & 已修正；局限見\autoref{tab:pr-remaining}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{類別欄位}
+\autoref{tab:fields} 列出\autoref{sec:later-results}的 36 個類別欄位。
+每個欄位都是類別 \code{X<T>} 中除 \code{value!: T} 之外的唯一成員，評判對象為 \code{X<void>}。
+
+\input{\tabledir/fields}
+
+\subsection{修補檔}
+
+\label{app:patches}
+有五個修補檔適用於 \sha{7e62194e0}，一個適用於 \sha{bd0fe74d3}，一個適用於 \sha{fc90becff}。
+它們均未向該拉取請求提出，也未應用於該拉取請求。三個本地變體（\autoref{sec:later-revisions}）和十種被否決的設計（\autoref{tab:rejected-designs}）的原始碼未公開。\file{verify-correction.sh} 在一個用後即棄的副本中測試某項修正：既有測試必須通過；
+新測試在沒有該修正時必須失敗、應用該修正後必須通過，並且在三個後端上均須如此；
+所變更的檔案必須通過型別檢查並符合格式要求。
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[\file{regression/counters.patch}] 向 \code{createTypeArgumentChecker} 增加事件計數器：查詢、快取命中、已計算的用途、出列的節點、經過的邊以及無法解析的型別參數。
+它們只進行計數，任何判定都不取決於它們。
+該建置版本提供\autoref{sec:experiments}中的計數，從不用於計時。
+\item[\file{regression/tuple-rest/proposed-fix.patch} (D1)] 把其餘參數視為可選，除非其型別是含有必要元素的元組，或僅由此類元組構成的聯集型別。
+\item[\file{regression/constructor-type-parameters/proposed-fix.patch} (D2)]
+從建構函式所在的類別取得其型別參數（\autoref{lst:d2-fix}）。
+\item[\file{regression/use-site-omission/proposed-fix.patch} (D3)] 單獨記錄作為函式自身簽章的最後一個必要參數的用途，並在直接呼叫處以及對其自身的預設值忽略該用途。此時有 11 個既有測試失敗；該修補檔用於記錄這一區分，不建議採用。
+\item[\file{regression/all-corrections/proposed-fix.patch}] 是上述三項的組合。
+\item[\file{regression/budget-counters.patch}] 適用於 \sha{bd0fe74d3}。它統計預算的使用量，並允許透過環境變數設定預算（\autoref{sec:budget-results}）。
+\item[\file{regression/limit-5000.patch}] 適用於 \sha{fc90becff}。它將每個宣告的上限從 50 個型別提高到 5,000 個，作為隨機類別的參照（\autoref{sec:method-members}）。它並非一項提議。
+\end{description}
+
+\lstinputlisting[style=diff, basicstyle=\ttfamily\scriptsize, caption={D2 的原型修正。}, label={lst:d2-fix}]{../../experiments/regression/constructor-type-parameters/proposed-fix.patch}

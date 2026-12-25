@@ -1,0 +1,40 @@
+\section{相關工作}
+\label{sec:related-work}
+
+\subsection{靜態程式分析}
+\label{sec:rw-static}
+該分析以型別參數出現的位置來概括每個型別參數，並透過這些概括上的可達性回答查詢。
+這兩種思想均已成熟。
+抽象解釋 \cite{cousot1977} 為以較粗略的描述代替程式行為的分析提供了一般理論。
+程序間資料流問題可以透過圖可達性求解 \cite{reps1995}，而強連通分量可在線性時間內求出 \cite{tarjan1972}，這界定了在有環圖上重複查詢所需的代價（\autoref{sec:complexity}）。
+
+評估方法是依據靜態分析在真實程式碼上的誤報與漏報進行評判，這沿用了工業界使用分析工具的經驗 \cite{bessey2010,sadowski2018}。
+資訊不清晰和誤報是開發者不使用此類工具的已知原因 \cite{johnson2013}。
+這也是\autoref{sec:unresolved}中寧可漏報而不誤報的理由。
+
+\subsection{型別系統}
+\label{sec:rw-types}
+Bierman 等人 \cite{bierman2014} 對 TypeScript 的核心演算進行了形式化，Rastogi 等人 \cite{rastogi2015} 則為其給出了一個安全的漸進型別系統。
+兩項工作均未涉及型別引數中的 \code{void}。
+本報告不提出新的型別系統，而是以 TypeScript 的型別系統為既定前提，考察編譯器所接受的某種型別用法是否有意義。
+
+\subsection{TypeScript 程式分析}
+\label{sec:rw-ts}
+
+Gao 等人 \cite{gao2017} 的測量結果表明，Flow 和 TypeScript 本可偵測出其 JavaScript 專案樣本中 15\,\% 的公開缺陷。Feldthaus 和 M{\o}ller \cite{feldthaus2014} 對照 TypeScript 宣告檔所描述的程式庫對這些宣告檔進行了檢查。 
+
+Jensen 等人 \cite{jensen2009} 透過抽象解釋為沒有標註的 JavaScript 程式推論型別。
+將程式遷移為帶型別程式碼的工具則目標相反：Phipps-Costin 等人 \cite{phippscostin2021} 把標註的選擇表述為約束問題，Yee 和 Guha \cite{yee2023} 則依據所得程式能否通過型別檢查來評估由機器學習產生的標註。
+
+本報告研究的是一個更小的問題，即單條程式碼檢查規則，但與有關宣告檔的工作有共同的關注點：宣告是否表達了其作者的本意。它自身不推論型別。當型別未寫出時，它向 TypeScript 編譯器查詢。
+
+\subsection{相關實作}
+\label{sec:rw-implementations}
+該規則源自 TSLint 規則 \code{invalid-void} \cite{tslintInvalidVoid}，後者依據語法判定，並提供一個型別名稱列表（\autoref{sec:history-rule}）。
+在 typescript-eslint 內部，規則 \code{no-unnecessary-type-arguments} 已能解析接收型別引數的型別參數；
+該實作重用並擴充了這一查找功能（\autoref{sec:arch-receivers}）。\code{TypeOrValueSpecifier} 格式最初在 \pr{4436} 中實作，由多條規則共用，\code{allow} 選項即採用該格式。
+
+\pr{13228}（JoshuaKGoldberg，2026-11-21 建立，處於開啟狀態）修正了透過審查每條規則所發現的缺陷。
+它變更了 \pr{13433} 所變更檔案中的六個，包括該規則及其測試和文件。
+在文件中，它把 \code{function printArg<T = void>(arg: T) \{\}} 從錯誤範例移至正確範例。
+無論兩者中哪一個先合併，另一個都需要解決衝突。

@@ -1,0 +1,1123 @@
+{
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3"
+ },
+ "results": [
+  {
+   "id": "F1",
+   "set": "fields",
+   "description": "direct arrow",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = (): T => this.value; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F2",
+   "set": "fields",
+   "description": "paren arrow",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = ((): T => this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F3",
+   "set": "fields",
+   "description": "paren arrow, twice",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = (((): T => this.value)); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F4",
+   "set": "fields",
+   "description": "paren arrow, inferred",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = (() => this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F5",
+   "set": "fields",
+   "description": "paren arrow, last param",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; emit = ((payload: T): void => {}); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F6",
+   "set": "fields",
+   "description": "paren arrow, not last",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; emit = ((payload: T, label: string): void => {}); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F7",
+   "set": "fields",
+   "description": "paren function expr",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = (function (this: X<T>): T { return this.value; }); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F8",
+   "set": "fields",
+   "description": "as () => T",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = (() => this.value) as () => T; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F9",
+   "set": "fields",
+   "description": "as () => unknown",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = ((): T => this.value) as () => unknown; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F10",
+   "set": "fields",
+   "description": "<() => T> assertion",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = <() => T>(() => this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F11",
+   "set": "fields",
+   "description": "satisfies () => T",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = ((): T => this.value) satisfies () => T; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F12",
+   "set": "fields",
+   "description": "satisfies () => unknown",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = ((): T => this.value) satisfies () => unknown; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F13",
+   "set": "fields",
+   "description": "satisfies, inferred",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = (() => this.value) satisfies () => unknown; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F14",
+   "set": "fields",
+   "description": "satisfies, contextual param",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; emit = ((payload) => {}) satisfies (payload: T) => void; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F15",
+   "set": "fields",
+   "description": "non-null !",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = ((): T => this.value)!; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F16",
+   "set": "fields",
+   "description": "conditional ? :",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = Math.random() ? (): T => this.value : (): T => this.value; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F17",
+   "set": "fields",
+   "description": "memo(() => T)",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = memo((): T => this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F18",
+   "set": "fields",
+   "description": "toPromise(() => T)",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = toPromise((): T => this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F19",
+   "set": "fields",
+   "description": "count(() => T) -> number",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; size = count((): T => this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F20",
+   "set": "fields",
+   "description": "bind",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; get = function (this: X<T>): T { return this.value; }.bind(this); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F21",
+   "set": "fields",
+   "description": "IIFE returns T",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; v = ((): T => this.value)(); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F22",
+   "set": "fields",
+   "description": "object with arrow",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; api = { get: (): T => this.value }; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F23",
+   "set": "fields",
+   "description": "object with method",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; api = { get: () => this.value, n: { deep(): T { return null!; } } }; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F24",
+   "set": "fields",
+   "description": "object, T only as data",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; api = { current: this.value }; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F25",
+   "set": "fields",
+   "description": "object, param not last",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; api = { set: (v: T, l: string): void => {} }; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F26",
+   "set": "fields",
+   "description": "undefined as T",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; v = undefined as T; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F27",
+   "set": "fields",
+   "description": "[] as T[]",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; items = [] as T[]; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F28",
+   "set": "fields",
+   "description": "new Set<T>()",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; items = new Set<T>(); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F29",
+   "set": "fields",
+   "description": "new Subject<T>()",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; subject = new Subject<T>(); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F30",
+   "set": "fields",
+   "description": "hold(value) passes T on",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; held = hold(this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F31",
+   "set": "fields",
+   "description": "wrapValue(value)",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; held = wrapValue(this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F32",
+   "set": "fields",
+   "description": "array of functions",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; all = [(): T => this.value]; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F33",
+   "set": "fields",
+   "description": "as const object",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; api = { get: (): T => this.value } as const; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "F34",
+   "set": "fields",
+   "description": "number",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; n = 1; }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F35",
+   "set": "fields",
+   "description": "generic shadow",
+   "expect": "report",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; id = (<T,>(v: T): T => v); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "F36",
+   "set": "fields",
+   "description": "#private paren",
+   "expect": "accept",
+   "code": "declare function memo<F>(f: F): F;\ndeclare function count(f: () => unknown): number;\ndeclare function toPromise<R>(f: () => R): () => Promise<R>;\ndeclare function wrapValue<X>(value: X): { inner: X };\ndeclare class Subject<S> { next(value: S): void; subscribe(cb: (value: S) => void): void; }\ninterface Holder<H> { value: H }\ndeclare function hold<H>(value: H): Holder<H>;\nclass X<T> { value!: T; #get = ((): T => this.value); }\ntype A = X<void>;",
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "N1",
+   "set": "finite",
+   "description": "49 types side by side",
+   "expect": "report",
+   "characters": 2058,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N2",
+   "set": "finite",
+   "description": "50 types side by side",
+   "expect": "report",
+   "characters": 2098,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N3",
+   "set": "finite",
+   "description": "51 types side by side",
+   "expect": "report",
+   "characters": 2138,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N4",
+   "set": "finite",
+   "description": "100 types side by side",
+   "expect": "report",
+   "characters": 4098,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N5",
+   "set": "finite",
+   "description": "500 types side by side",
+   "expect": "report",
+   "characters": 22093,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N6",
+   "set": "finite",
+   "description": "1000 types side by side",
+   "expect": "report",
+   "characters": 44593,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N7",
+   "set": "finite",
+   "description": "1002 types side by side",
+   "expect": "report",
+   "characters": 44688,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N8",
+   "set": "finite",
+   "description": "50 types nested",
+   "expect": "report",
+   "characters": 476,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N9",
+   "set": "finite",
+   "description": "51 types nested",
+   "expect": "report",
+   "characters": 482,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N10",
+   "set": "finite",
+   "description": "100 types nested",
+   "expect": "report",
+   "characters": 776,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N11",
+   "set": "finite",
+   "description": "500 types nested",
+   "expect": "report",
+   "characters": 3176,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "N12",
+   "set": "finite",
+   "description": "49 types from each of 25 declarations, one level",
+   "expect": "report",
+   "characters": 28883,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N13",
+   "set": "finite",
+   "description": "49 types from each of 25 declarations, two levels",
+   "expect": "report",
+   "characters": 27298,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N14",
+   "set": "finite",
+   "description": "80 types from one declaration, two levels",
+   "expect": "report",
+   "characters": 3342,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N15",
+   "set": "finite",
+   "description": "doubling chain of 6 declarations, 63 types",
+   "expect": "report",
+   "characters": 726,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N16",
+   "set": "finite",
+   "description": "doubling chain of 9 declarations, 511 types",
+   "expect": "report",
+   "characters": 1056,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "N17",
+   "set": "finite",
+   "description": "80 types from one declaration beside a valid use",
+   "expect": "accept",
+   "characters": 3356,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "accept",
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E1",
+   "set": "endless",
+   "description": "one declaration",
+   "expect": "ends",
+   "characters": 210,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E2",
+   "set": "endless",
+   "description": "one declaration, mapped type",
+   "expect": "ends",
+   "characters": 219,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E3",
+   "set": "endless",
+   "description": "one declaration with 2 branches",
+   "expect": "ends",
+   "characters": 253,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E4",
+   "set": "endless",
+   "description": "one declaration with 6 branches",
+   "expect": "ends",
+   "characters": 413,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E5",
+   "set": "endless",
+   "description": "one declaration with 26 branches",
+   "expect": "ends",
+   "characters": 1245,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E6",
+   "set": "endless",
+   "description": "ring of 10 declarations",
+   "expect": "ends",
+   "characters": 861,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E7",
+   "set": "endless",
+   "description": "ring of 160 declarations",
+   "expect": "ends",
+   "characters": 12231,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E8",
+   "set": "endless",
+   "description": "doubling chain of 40 declarations",
+   "expect": "ends",
+   "characters": 4556,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "heapExhaustedMb": 1024
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E9",
+   "set": "endless",
+   "description": "60 methods of one class",
+   "expect": "ends",
+   "characters": 2750,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "E10",
+   "set": "endless",
+   "description": "100 classes",
+   "expect": "ends",
+   "characters": 16839,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": {
+     "overflow": {
+      "rule": 0,
+      "typescript": 10
+     }
+    },
+    "bd0fe74d3": "accept",
+    "fc90becff": "accept",
+    "fc90becff-shared": "accept",
+    "fc90becff-selective": "accept"
+   }
+  },
+  {
+   "id": "M49a",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "49 fields whose initializers mention this",
+   "characters": 1892,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "M50a",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "50 fields whose initializers mention this",
+   "characters": 1929,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "M51a",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "51 fields whose initializers mention this",
+   "characters": 1966,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "M60a",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "60 fields whose initializers mention this",
+   "characters": 2299,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "accept",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "M49b",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "49 fields whose initializers do not mention this",
+   "characters": 1353,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "M50b",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "50 fields whose initializers do not mention this",
+   "characters": 1379,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "M51b",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "51 fields whose initializers do not mention this",
+   "characters": 1405,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  },
+  {
+   "id": "M60b",
+   "set": "many-fields",
+   "expect": "report",
+   "description": "60 fields whose initializers do not mention this",
+   "characters": 1639,
+   "compiler": [],
+   "outcomes": {
+    "v2.0.0": "report",
+    "bd0fe74d3": "report",
+    "fc90becff": "report",
+    "fc90becff-shared": "report",
+    "fc90becff-selective": "report"
+   }
+  }
+ ]
+}

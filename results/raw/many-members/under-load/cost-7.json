@@ -1,0 +1,110 @@
+{
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3"
+ },
+ "nodeFlags": [],
+ "machine": {
+  "cpu": "Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz",
+  "memoryGb": 16,
+  "startedAt": "2026-12-25T00:44:32.862Z",
+  "finishedAt": "2026-12-25T00:46:39.689Z"
+ },
+ "results": [
+  {
+   "id": "A19",
+   "set": "adversarial",
+   "description": "100 fields on a fan of 100 declarations",
+   "expect": "report",
+   "runs": [
+    {
+     "round": 0,
+     "build": "none",
+     "reports": null,
+     "types": 0,
+     "instantiations": 0,
+     "cpuMs": 5.112,
+     "elapsedMs": 0.00970200000119803,
+     "peakHeapGrowthMb": 0.010632,
+     "keptHeapMb": -0.060896,
+     "peakResidentMb": 194.01953125,
+     "instructions": 8142913261,
+     "load": 108.2
+    },
+    {
+     "round": 0,
+     "build": "fc90becff-member-selective",
+     "reports": 0,
+     "types": 7690,
+     "instantiations": 10706,
+     "cpuMs": 1074.023,
+     "elapsedMs": 2332.476308999998,
+     "peakHeapGrowthMb": 26.603768,
+     "keptHeapMb": 8.310984,
+     "peakResidentMb": 174.61328125,
+     "instructions": 12265364925,
+     "load": 110.9
+    },
+    {
+     "round": 1,
+     "build": "fc90becff-member-selective",
+     "reports": 0,
+     "types": 7690,
+     "instantiations": 10706,
+     "cpuMs": 883.891,
+     "elapsedMs": 908.7440529999985,
+     "peakHeapGrowthMb": 26.601376,
+     "keptHeapMb": 8.273728,
+     "peakResidentMb": 178.84765625,
+     "instructions": 11774084986,
+     "load": 93.7
+    },
+    {
+     "round": 1,
+     "build": "none",
+     "reports": null,
+     "types": 0,
+     "instantiations": 0,
+     "cpuMs": 0.39,
+     "elapsedMs": 0.007132000000638072,
+     "peakHeapGrowthMb": 0.010632,
+     "keptHeapMb": -0.056744,
+     "peakResidentMb": 142.875,
+     "instructions": 8931737320,
+     "load": 82.6
+    },
+    {
+     "round": 2,
+     "build": "none",
+     "reports": null,
+     "types": 0,
+     "instantiations": 0,
+     "cpuMs": 0.855,
+     "elapsedMs": 0.01713000000017928,
+     "peakHeapGrowthMb": 0.010632,
+     "keptHeapMb": -0.05688,
+     "peakResidentMb": 184.765625,
+     "instructions": 8426480156,
+     "load": 121.5
+    },
+    {
+     "round": 2,
+     "build": "fc90becff-member-selective",
+     "reports": 0,
+     "types": 7690,
+     "instantiations": 10706,
+     "cpuMs": 954.91,
+     "elapsedMs": 1770.4063119999992,
+     "peakHeapGrowthMb": 26.54296,
+     "keptHeapMb": 8.271832,
+     "peakResidentMb": 212.765625,
+     "instructions": 11003748010,
+     "load": 130.9
+    }
+   ]
+  }
+ ]
+}

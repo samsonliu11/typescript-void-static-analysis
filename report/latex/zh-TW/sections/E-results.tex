@@ -1,0 +1,27 @@
+\section{完整實驗結果}
+\label{app:tables}
+
+本附錄的表格由 \file{scripts/make-report-tables.py} 從 \file{results/processed} 和 \file{results/raw} 產生。「Empty」表示不啟用該規則的檢查。
+
+\subsection{正確性案例集的 97 個案例}
+\label{app:regression}
+
+\autoref{tab:cases} 列出該案例集的每個案例及六個建置版本的結果；
+案例的程式碼見 \file{experiments/regression/correctness-cases.mts}，所有建置版本的結果見 \file{results/processed/correctness-matrix.csv}。\ms{v1.3.0} 與 \ms{v1.2.0} 的結果相同。
+案例識別碼 D1 至 D8（分類 \emph{element}）與缺陷 D1 至 D3 無關。
+
+\input{\tabledir/cases}
+
+\subsection{合成實驗組}
+\input{\tabledir/synthetic-cold}
+\input{\tabledir/synthetic-warm}
+
+\subsection{其他實驗組}
+\input{\tabledir/other-suites}
+
+\subsection{行程的首次檢查}
+\input{\tabledir/coldstart}
+
+\needspace{20\baselineskip}
+\subsection{程式的釋放}
+\input{\tabledir/memory}

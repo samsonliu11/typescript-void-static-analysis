@@ -1,0 +1,527 @@
+\section{Implementation}
+\label{sec:implementation}
+
+\subsection{Architecture}
+
+\label{sec:architecture}
+
+This subsection describes the code of \pr{13433} at the reviewed commit,
+\ms{v2.0.0} (\forkcommit{\shaVE}{7e62194e0}); \autoref{sec:milestones} describes how
+the code developed before and after. Relative to the baseline
+\cBaseline{}, the pull request changes 19 files, with 4,768 lines added and
+770 removed (\file{evidence/github/raw/pr-13433.json}). Most of the added
+lines are tests: the rule's test file grows by 3,149 changed lines.
+\autoref{tab:modules} lists the source files. \autoref{fig:architecture}
+shows how they depend on each other. At \sha{fc90becff} the pull request
+changes the same 19 files, with 5,881 lines added and 770 removed.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Source files of \pr{13433} at \ms{v2.0.0}. Lines are the file's
+length at \sha{7e62194e0}; the paths are under \file{packages/}.}
+\label{tab:modules}
+\begin{tabular}{@{}L{0.47}R{0.08}L{0.45}@{}}
+\toprule
+File & Lines & Role\\
+\midrule
+\file{eslint-plugin/src/rules/no-invalid-void-type.ts} & 343 & the rule: options, syntactic checks, dispatch of type arguments and defaults\\
+\file{\dots/no-invalid-void-type-utils/createTypeArgumentChecker.ts} & 354 & new: options, program caches, the search over type parameters, \code{allow}\\
+\file{\dots/no-invalid-void-type-utils/getTypeParameterUses.ts} & 603 & new: how one type parameter is used in its declarations\\
+\file{\dots/no-invalid-void-type-utils/index.ts} & 10 & new: exports\\
+\file{eslint-plugin/src/util/getTypeParametersForTypeArguments.ts} & 240 & moved from \code{no-unnecessary-type-arguments} and extended\\
+\file{eslint-plugin/src/rules/no-unnecessary-type-arguments.ts} & & now imports the moved helper (157 lines changed)\\
+\file{type-utils/src/TypeOrValueSpecifier.ts} & & adds \code{symbolMatchesSpecifier} (30 lines)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{\figdir/fig02-proposed-architecture.pdf}
+\caption{Modules of \pr{13433} at \ms{v2.0.0} and what each provides to the
+others. Shaded: new in the pull request; outlined: moved or extended
+upstream code; dashed: the TypeScript compiler API.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{TypeScript Compiler API}
+\label{sec:compiler-api}
+The analysis uses only the public compiler API. \autoref{tab:api} lists the calls
+that resolve declarations and types. The checker computes their results on
+demand and keeps them, so the first call for a node may check a whole function
+body, and later calls are cheap.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Functions of the TypeScript type checker that the analysis calls.}
+\label{tab:api}
+\begin{tabular}{@{}L{0.36}L{0.64}@{}}
+\toprule
+Function & Purpose in the analysis\\
+\midrule
+\code{getSymbolAtLocation} & resolves the name of a receiver to its declarations\\
+\code{getResolvedSignature} & selects the signature of a call, and thereby the declaration that receives the type arguments\\
+\code{getDeclaredTypeOfSymbol} & gives the type that represents a type parameter\\
+\code{getReturnTypeOfSignature} & infers a return type that is not written\\
+\code{getTypeAtLocation} & gives the type of an expression, a parameter or a field\\
+\code{getTypeArguments} & gives the type arguments of a type reference\\
+\code{isTypeAssignableTo} & selects the branch of a conditional type that \code{void} takes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Receiving type parameters.}
+\phantomsection
+
+\label{sec:arch-receivers}
+\code{getTypeParametersForTypeArguments(node, checker)} returns the declared
+type parameters that a node's type arguments are passed to. Upstream it was a
+private function of \code{no-unnecessary-type-arguments}, written for type
+references, calls, \code{new} and heritage clauses. The pull request moves it
+to \file{util}, so that both rules share it, and extends it to instantiation
+expressions (\code{make<string>}), \code{typeof} queries, \code{import()}
+types and type parameters declared by JSDoc \code{@template} tags. For calls
+it uses the declaration of the resolved signature, which is how the
+upstream function worked. Defect D2 (\autoref{sec:d2}) and review finding RV1
+(\autoref{sec:review}) are both in this shared code, so they affect both
+rules. Both were corrected after the review (\autoref{sec:pr-causes}).
+
+\subsection{Algorithm Implementation}
+
+\label{sec:arch-checker}
+\code{createTypeArgumentChecker(services, options)} returns an object with
+two methods. \code{acceptsTypeArgument(node, typeArguments)} maps the ESTree
+type-argument list to its TypeScript node, finds the type parameter that
+receives the argument, and accepts if that parameter accepts \code{void}, or
+if \code{allow} matches what receives the type arguments.
+\code{acceptsTypeParameterDefault(typeParameter)} asks the same about a
+declared type parameter with a \code{void} default. A type argument whose
+receiving type parameter cannot be found (an unresolved name, a type
+argument beyond the declared parameters) is accepted (\autoref{sec:unresolved}).
+
+The checker owns two caches, both kept per \code{ts.Program} in a module-level
+\code{WeakMap} (\autoref{sec:caches}). The map \code{uses} records the result
+of \code{getTypeParameterUses} for each type parameter symbol and does not
+depend on the options. The map \code{acceptingVoid} records the final
+answer per type parameter, and is kept per options key
+(\code{JSON.stringify([allow, allowAsThisParameter])}), because the same
+type parameter may be allowed under one configuration and not another.
+
+The search itself is \autoref{lst:search}, and the search of inferred types is
+\autoref{lst:pr-queue}. \autoref{app:source} contains excerpts of the source of
+both.
+
+\subsection{Integration with typescript-eslint}
+
+\label{sec:arch-rule}
+The rule keeps the baseline's listener for \code{TSVoidKeyword} and its
+syntactic tests~2 to~7 (\autoref{sec:baseline-procedure}). Test~1, for type
+arguments, and the call case of test~6 now go to \code{checkTypeArgument},
+which decides in one of three modes:
+\begin{enumerate}
+\item With \code{allowInGenericTypeArguments: false} or a list of names, the
+deprecated option is honored exactly as in the baseline. The rule then
+requests no type information, so configurations that set the option keep
+their reports (R8).
+\item Otherwise, if the parser provides a program, a
+\code{TypeArgumentChecker} decides (\autoref{sec:arch-checker}).
+\item Without a program, type arguments and type parameter defaults are not
+checked. Up to \ms{v1.3.0} the rule required type information instead
+(\code{requiresTypeChecking: true}) and was moved to the
+\code{strict-type-checked-only} configuration; \ms{v2.0.0} moves it back to
+\code{strict} (\autoref{sec:milestones}).
+\end{enumerate}
+The rule reads \code{context.sourceCode.parserServices?.program} before it
+calls \code{getParserServices}, so it also runs with parsers that provide no
+services. A rejected type argument is reported with the new message
+\code{invalidVoidForTypeParameter} (or \code{\dots OrThisParam} with
+\code{allowAsThisParameter}), which names the uses that would make
+\code{void} valid. The pull request also renames three message ids, in line
+with the terminology of \issue{146} and \pr{5384}: \code{invalidVoidForGeneric}
+becomes \code{invalidVoidForType}, and \code{\dots OrGeneric} becomes
+\code{\dots OrTypeArgument} in the other two. Tools that match message ids
+would see the change (\autoref{sec:limitations}).
+
+\paragraph{The option \texorpdfstring{\code{allow}}{allow}.} The option takes the shared
+\code{TypeOrValueSpecifier} format of \discussion{6017} (O3). It is checked at
+two points. A type parameter accepts \code{void} if its \emph{owner}, the
+declaration that declares it, matches a specifier
+(\code{isAllowedTypeParameter}). This lets the answer travel along forwarding
+edges: with \code{interface Box<T> \{ value: T \}} and
+\code{type Alias<T> = Box<T>}, allowing \code{Box} also accepts
+\code{Alias<void>}. A type argument is also
+accepted if the \emph{receiver} matches, that is the type of a type reference
+or heritage clause, or the callee, tag, JSX element or instantiated
+expression of a value (\code{isAllowedReceiver}). The receiver is matched by
+its type and by its symbol, including the symbol an import alias refers to.
+\code{type-utils} gains \code{symbolMatchesSpecifier} for this; its existing
+\code{typeMatchesSpecifier} works on types only.
+
+\paragraph{Documentation and tests.}
+
+The rule's documentation (\file{docs/rules/no-invalid-void-type.mdx}, 183
+lines changed) describes the type-aware decision, the \code{allow} option and
+the deprecation of \code{allowInGenericTypeArguments}. The documentation
+output snapshot and the option schema snapshot are updated to match. The rule's tests grow to 311 cases, and those of
+\code{no-unnecessary-type-arguments} to 73 (\autoref{sec:ci-tests}). A fixture
+project with a JavaScript file of JSDoc templates
+(\file{tests/fixtures/jsdoc-template}) exercises type parameters declared in
+JavaScript. Four of these tests are skipped on the native backends
+(\autoref{sec:exp-backends}).
+
+\subsection{Implementation Variants}
+\label{sec:milestones}
+The implementation developed in three phases: five milestones before the pull
+request was opened, seven corrections after its review, and later revisions, of
+which two are public and three are local experiments.
+
+\paragraph{Version numbers.}
+\phantomsection
+
+\label{sec:pr-versions}
+Three kinds of version numbers are distinguished.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[Implementation tags.] \ms{v1.0.0} to \ms{v2.0.0} are tags in the author's
+fork of typescript-eslint.
+\item[States after the review.] They have no tags and are cited by their commits:
+\forkcommit{\shaPost}{bd0fe74d3}, the last of the corrections,
+\forkcommit{\shaHead}{fc90becff}, which infers the types of fields, and \forkcommit{\shaSubmitted}{cbd1deb0a}, the submitted
+candidate and the head of the pull request when last observed. The author's notes call the first the milestone ``v2.1.0'', but no such tag exists.
+\item[Releases of this report.] Version 1.0.0 (tag \code{v1.0.0} of the report's
+repository) evaluates \sha{7e62194e0} only, version 1.1.0 adds \sha{bd0fe74d3}, and
+this version, 1.2.0, adds the later revisions. The numbers are unrelated to those of the implementation.
+\end{description}
+
+\subsubsection{Milestones before the review}
+\label{sec:milestones-before}
+
+The implementation was built in five commits on 2026-12-19, each tagged
+\code{void-analysis-v\emph{x.y.z}} in the author's fork
+(\autoref{tab:milestones}, \autoref{fig:timeline}b,
+\file{evidence/implementation/milestones.json}). Each commit has the
+baseline or the previous milestone as its only parent. The pull request
+contains the five commits unchanged, followed by the commits of
+\autoref{tab:pr-commits}. Its base on GitHub,
+\sha{923f34778}, is a later upstream commit; until \code{main} was merged
+(\autoref{sec:ci-newest}), the merge base of the head and upstream was the baseline
+\cBaseline{}. The tags exist only in the fork:
+they are the author's labels, not upstream releases.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The five milestones. Times are the commit times (UTC$-$6); diffs are
+relative to the previous milestone. The last four columns are the typed
+results of the correctness suite and the false positives (\FP) and negatives
+(\FN) among the 1,377 real-world occurrences
+(\autoref{sec:suite-results}, \autoref{sec:realworld}).}
+\label{tab:milestones}
+\begin{tabular}{@{}L{0.115}L{0.125}L{0.07}L{0.14}L{0.24}R{0.08}R{0.08}R{0.075}R{0.075}@{}}
+\toprule
+Milestone & Commit & Time & Diff & Content & Suite \TP/\FP & Suite \FN & Real \FP & Real \FN\\
+\midrule
+baseline & \sha{05c212380} & & & syntax only & 13/11 & 27 & 0 & 58\\
+\ms{v1.0.0} & \sha{6833de1ca} & 11:25 & 16 files, +1,619/$-$577 & type arguments and defaults by type information; \code{allow}; type checking required & 34/14 & 5 & 40 & 0\\
+\ms{v1.1.0} & \sha{182411da3} & 11:50 & 12 files, +1,124/$-$188 & inferred return types, conditional types, JSDoc templates & 37/11 & 2 & 40 & 0\\
+\ms{v1.2.0} & \sha{68d76d56d} & 12:30 & 11 files, +1,244/$-$289 & last required parameter; \code{void[]} and \code{[void]}; \code{allow} along forwarding & 31/0 & 8 & 0 & 0\\
+\ms{v1.3.0} & \sha{686695f3f} & 13:48 & 3 files, +402/$-$13 & program-scoped caches; deferred inference & 31/0 & 8 & 0 & 0\\
+\ms{v2.0.0} & \sha{7e62194e0} & 13:58 & 13 files, +1,014/$-$338 & type information optional; deprecated option kept & 33/0 & 8 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\texorpdfstring{\ms{v1.0.0}}{v1.0.0}: type arguments by type information.}
+
+The first milestone replaces the syntactic test of type arguments with the
+search of \autoref{sec:search}, over uses found in written types. It covers
+type references, calls, \code{new}, heritage clauses and type parameter
+defaults, and introduces \code{allow} (O1, O3). It sets
+\code{requiresTypeChecking: true}, which moves the rule from the
+\code{strict} configuration to \code{strict-type-checked-only} and adds it to
+\code{disable-type-checked}. It moves the type-parameter lookup of
+\code{no-unnecessary-type-arguments} to \file{util}. The deprecated option
+was removed from the schema at this point, so the three correctness cases
+that set it could not run (\emph{not run} in \autoref{tab:correctness}).
+
+In the correctness suite, recall rises from 0.325 to 0.872: the data
+positions of category~B are now reported. Precision is 0.708. Most of the
+14 false positives are cases whose meaningful use this milestone cannot see
+yet: inferred return types (A7), parameters (C1, C7, \dots) and \code{void}
+array elements (category~D).
+
+\paragraph{\texorpdfstring{\ms{v1.1.0}}{v1.1.0}: inferred, conditional and JSDoc types.}
+
+The second milestone adds the walk of inferred return types
+(\autoref{sec:uses-inferred}), the selection of the conditional branch that
+\code{void} takes, and type parameters declared by JSDoc \code{@template}
+tags, with a fixture project for them. It caches the uses of each type
+parameter, which removes the super-quadratic cost of \ms{v1.0.0} on
+shared declarations (\autoref{sec:hub}). Recall reaches 0.949 and precision
+0.771: the conditional types of B8 and B9 and the JSDoc case L1 are now
+reported, and the inferred return type of A7 is accepted.
+
+\paragraph{\texorpdfstring{\ms{v1.2.0}}{v1.2.0}: parameters, arrays and propagation of \texorpdfstring{\code{allow}}{allow}.}
+
+The third milestone adds the parameter rule R3 (O8): \code{void} is
+meaningful for a type parameter used as the type of the last required
+parameter. It accepts \code{void[]} and \code{[void]} in every position, as
+the baseline accepts \code{Array<void>} (O7), and it makes \code{allow}
+match the owner of a type parameter as well as the receiver, so that an
+allowed declaration's answer travels along forwarding edges.
+\code{type-utils} gains \code{symbolMatchesSpecifier} for this.
+
+The suite's false positives drop from 11 to none, and the 40 real-world false
+positives on \code{IEvent} disappear (\autoref{sec:realworld}). Recall falls
+from 0.949 to 0.795. The parameter rule also accepts six cases that R
+rejects: three direct calls at which TypeScript does not perform the omission
+(C4, C5 and C19, defect D3), a required tuple rest parameter (C6, defect D1),
+a rest parameter whose type is a type parameter (C8, a limitation of judging
+declarations), and a callback parameter at a direct call (H7). With C15 and
+H8, which \ms{v1.0.0} and \ms{v1.1.0} already missed (D2, and for C15 also
+D3), they make the eight misses (\autoref{sec:false-negatives}).
+
+\paragraph{\texorpdfstring{\ms{v1.3.0}}{v1.3.0}: caches per program.}
+
+The fourth milestone changes no result. It keeps the two caches in a
+\code{WeakMap} keyed by the \code{ts.Program}, so that all files linted with
+one program share them (\autoref{sec:caches}), and it defers the inference
+of return types until the written types do not settle the question. On
+\code{cross-file-forwarding}, the cold lint takes 86.1~ms instead of 439.5~ms
+at \ms{v1.2.0}, and on \code{trailing-with-bodies} 92.8~ms instead of
+438.5~ms (\autoref{sec:exp-b}).
+
+\paragraph{\texorpdfstring{\ms{v2.0.0}}{v2.0.0}: type information optional.}
+
+The last milestone, the head of \pr{13433} when it was reviewed, makes type information optional
+again. Without a program, type arguments and defaults are not checked and
+every other check works as in the baseline. With the deprecated option set
+to \code{false} or a list, the rule behaves as the baseline did. The rule
+returns to the \code{strict} configuration, so users of \code{strict} keep
+it whether or not they enable type information. The checker moves into its
+own module, \file{createTypeArgumentChecker.ts}. The three cases that set the
+deprecated option now run and agree with R8, which gives the typed suite
+33 true positives and no case that cannot run.
+
+\subsubsection{Corrections after the review}
+
+The five defects were found by the reviewer, hoanle0126. The corrections are
+the author's (\autoref{tab:pr-commits}). They were pushed on 2026-12-23 at
+05:08:18~UTC as a fast-forward, so the reviewed commit is still in the history.
+Between \sha{7e62194e0} and \sha{bd0fe74d3}, six files change, with 917
+additions and 72 deletions; 753 of the added lines are tests. No reviewer had
+responded to the corrections when the pull request was last observed
+(\autoref{sec:status}). \autoref{tab:pr-commits} also lists the commits that followed.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The commits of the pull request after the review. Times are UTC$-$6
+(\file{evidence/implementation/post-review-commits.json}; the whole change is in
+\file{post-review.patch} beside it) for the seven corrections;
+\file{evidence/github/raw/head-fc90becff-2026-12-23} for the later commits.}
+\label{tab:pr-commits}
+\begin{tabular}{@{}L{0.13}L{0.14}L{0.09}L{0.64}@{}}
+\toprule
+Commit & Date, time & Finding & Change\\
+\midrule
+\forkcommit{070a1c070462b47cf4b994e3442068d208214fa2}{070a1c070} & 12-20 12:29 & RV1 & keep the type arguments of \code{typeof import()} queries\\
+\forkcommit{8df967bbfa70f92b02dba4f83b06714b7bf55592}{8df967bbf} & 12-20 12:29 & RV2 & check the type arguments of \code{new} for classes with constructors\\
+\forkcommit{a792b998b675534f6b74e614ccd2857541653658}{a792b998b} & 12-20 12:29 & RV3 & treat fields initialized with functions as methods\\
+\forkcommit{0b556e09979ae60a12e73883a2581c182a7d1900}{0b556e099} & 12-20 12:30 & RV4 & visit inferred types in every position they are used in\\
+\forkcommit{83ae94a0b2eb8d5b4ece062a0e502606aa52e63f}{83ae94a0b} & 12-20 12:30 & RV5 & first attempt: a cap on the nesting depth\\
+\forkcommit{502bc05242d1c28b81391f14f55620294b7dbb06}{502bc0524} & 12-20 17:10 & RV5 & second attempt: a limit on the number of types, still recursive\\
+\forkcommit{\shaPost}{bd0fe74d3} & 12-22 22:48 & RV5 & the same limit, with a queue instead of recursion\\
+\midrule
+\forkcommit{\shaMerge}{9fc768dfe} & 12-23 00:03 & -- & merge of \code{main} (\sha{6a7b0eaaa}); the rule is unchanged\\
+\forkcommit{\shaNewest}{e7d9df92c} & 12-23 01:12 & D3 & documentation only: three examples that did not compile\\
+\forkcommit{\shaHead}{fc90becff} & 12-23 02:38 & RV3 & infer the types of initialized fields\\
+\forkcommit{\shaSubmitted}{cbd1deb0a} & 12-25 02:00 & -- & count the types for each member, at most 5,000 in all\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\phantomsection
+
+\label{sec:pr-causes}
+\autoref{tab:pr-causes} summarizes the five defects. File names are relative to
+\file{packages/eslint-plugin/src}, and line numbers are those of
+\sha{bd0fe74d3}.
+
+{\small
+\begin{longtable}{@{}L{0.06}L{0.20}L{0.37}L{0.37}@{}}
+\caption{The five defects reported by the reviewer: root cause and correction.}
+\label{tab:pr-causes}\\
+\toprule
+& Symptom at \ms{v2.0.0} & Root cause & Correction\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\emph{\autoref{tab:pr-causes}, continued}}\\
+\toprule
+& Symptom at \ms{v2.0.0} & Root cause & Correction\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RV1 & \code{no-unnecessary-type-arguments} removes \code{<string>} from \code{typeof import('./mod').make<string>} and changes the type & The guard for type queries looks at the direct parent of the type arguments. With \code{import()}, a \code{TSImportType} node lies between them and the \code{TSTypeQuery}. & The guard also covers a \code{TSImportType} directly inside a \code{TSTypeQuery}. \code{import('./mod').Box<string>} without \code{typeof} is still reported (\file{rules/no-unnecessary-type-arguments.ts}, from line 122).\\
+RV2 & \code{new Box<void>(undefined, 'a')} is not reported if \code{Box} declares a constructor & The declaration of the resolved signature is the constructor, which has no type parameters. The fallback to the class only ran without a declaration. & A constructor is treated like a missing declaration, so the class that \code{new} names is used, also for inherited constructors (\file{util/getTypeParametersForTypeArguments.ts}, line 108).\\
+RV3 & \code{Getter<void>} is reported for a class with the field \code{get = (): T => this.value} & Fields were read through their type annotation only; initializers were skipped. & A field without annotation whose initializer is an arrow function or function expression is read as a method (\file{getTypeParameterUses.ts}, lines 184 to 206).\\
+RV4 & Whether \code{void} is reported depends on the order of members & The visited set held types. The checker uses one object for \code{T | null} wherever it occurs, so the type was skipped in its second position. & The visited set holds pairs of a type and a position (\file{getTypeParameterUses.ts}, lines 340 to 370).\\
+RV5 & \code{Maximum call stack size exceeded}; the file gets no lint result & A recursive type yields a new type object at every level, so a visited set never repeats, and the walk is recursive. & A queue replaces recursion, and at most 50 types per declaration are expanded (\file{getTypeParameterUses.ts}, lines 340 to 490).\\
+\end{longtable}
+}
+
+Two points need more detail.
+
+\paragraph{RV2 and D2.} Both this study and the reviewer found this defect
+(\autoref{sec:d2}). The author's correction is not the study's prototype. The
+prototype also changes \code{no-unnecessary-type-arguments}, which shares the
+lookup. The author's correction keeps the old behavior there with an explicit
+guard, because the arguments of a constructor, rather than the defaults, may
+decide the type arguments. In \code{no-invalid-void-type} the two give the same
+results on the 97 cases.
+
+\paragraph{RV3 covers a syntactic form.} At \sha{bd0fe74d3}, only an initializer that \emph{is} an
+arrow function or function expression counts. \sha{fc90becff} removes this
+restriction (\autoref{sec:field-types}).
+
+\paragraph{Three designs for RV5.}
+
+The design of \sha{bd0fe74d3} is the author's third for RV5. \autoref{tab:pr-designs} compares the three on
+the same programs. The first follows the reviewer's comment, which names the
+missing depth cap. It ends on every program, but it gives up on finite types
+that are nested three deep, and its result depends on order, the kind of defect
+that RV4 is about. Counting types instead of depth removes both problems but
+still overflows the stack, because the walk was still recursive. The queue
+removes that.
+
+\subsubsection{Later revisions and research variants}
+\label{sec:later-revisions}
+Five later variants are evaluated. Two are published, and three are local experiments. The report
+states this wherever their results appear.
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[\forkcommit{\shaHead}{fc90becff} (public, not reviewed).] The head of the pull request
+from 2026-12-23 to 2026-12-25. It infers the types of initialized fields
+(\autoref{sec:field-types}) and is otherwise the rule of \sha{bd0fe74d3}. The commit was
+pushed on 2026-12-23; CI passed on it (\autoref{sec:ci-newest}).
+\item[Shared limit (local, not published).] A commit on top of \sha{fc90becff}, \sha{6a02639a7} in the
+author's local repository, replaces the budget of 50 types per declaration. It always
+expands the first type of each declaration and shares one limit of 1,000 among all
+further types that the search for one type parameter expands.
+\item[Selective limit (local, not published).] A second design, \sha{46521b69b}, allows 100 types per declaration.
+Further types, up to 1,000 in all, are expanded only from a declaration whose types are
+not nested more deeply than the first of them, because a type that expands without end
+yields ever more deeply nested types. When a limit is reached, the search ends. Both limits
+apply to each inferred member of a class separately. No limit covers the class as a whole,
+which matters for the cost (\autoref{sec:pr-tradeoff}).
+\item[Member limit (public, not reviewed): the submitted candidate.] A third design, \forkcommit{\shaSubmitted}{cbd1deb0a}, keeps the 50 types per
+declaration of \sha{fc90becff} but counts them for each inferred member separately. A second
+limit covers the class as a whole: the search expands at most 5,000 different types
+for all members together. When a limit is reached, the search ends and \code{void} is accepted. The commit was pushed on
+2026-12-25 and is the head of the pull request when last observed; CI passed on it (\autoref{sec:ci-newest}).
+The experiments were made with the original experimental commit, \sha{a30589dd9}. Both commits have the same parent and
+the same source tree, \code{8bfe3db74}, so all their files are identical; only the message and the dates differ
+(\file{evidence/implementation/submitted-candidate.json}). The results recorded for \sha{a30589dd9}, as build \code{fc90becff-member},
+therefore hold for \sha{cbd1deb0a}.
+\item[Selective member limit (local, not published).] The member limit with the exception of the selective
+limit, \sha{3b4194e56}: types that are not nested more deeply than the first from their declaration
+are expanded beyond the 50 as well, up to the 5,000 in all. They still count toward the 50 for the types that are nested more deeply.
+\end{description}
+The member limit was submitted to the pull request. The other three limits are experiments that are kept as alternatives for
+research. They are not part of the pull request, and they
+have not been proposed to it. The project's CI has not run on them. Their source is not published with this report either, so the
+report describes them and gives their recorded results, but these results cannot be reproduced from
+the repository (\autoref{sec:threats-reproducibility}). \autoref{tab:status-kinds} separates what is published
+from what was only tried and what is only an idea.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Status of the versions, variants and ideas in this report. None of them has been accepted or merged by the project.}
+\label{tab:status-kinds}
+\begin{tabular}{@{}L{0.22}L{0.40}L{0.38}@{}}
+\toprule
+Status & Subject & Where the source is\\
+\midrule
+Published, reviewed & \ms{v1.0.0} to \ms{v2.0.0} & \pr{13433}\\
+Published, not reviewed & \sha{bd0fe74d3}, \sha{e7d9df92c}, \sha{fc90becff}, \sha{cbd1deb0a} (member limit) & \pr{13433}\\
+Prototype & corrections of D1 to D3 (\autoref{sec:false-negatives}) & patches in this repository; not in the pull request\\
+Build for reference & \sha{fc90becff} with a limit of 5,000 instead of 50 (\autoref{sec:many-members}) & patch in this repository; not a proposal\\
+Unpublished variant & shared, selective and selective member limit & not published; results only\\
+Rejected design & ten designs (\autoref{tab:rejected-designs}) & not published; results only\\
+Idea & search by strongly connected components, class expressions and the other items of \autoref{sec:future} & none: not implemented and not measured\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Engineering Considerations}
+
+\label{sec:performance}
+
+A lint rule runs on every file of every lint, often in an editor on each
+keystroke. In addition to the caches of \autoref{sec:caches}, four aspects of the
+implementation affect its cost. 
+
+\paragraph{Deferred inference.}
+
+\phantomsection
+
+\label{sec:deferred}
+\ms{v1.1.0} walks inferred return types as soon as it meets a signature
+without a written return type. For a type parameter that the written types
+already show to be meaningful, this inference is wasted. \ms{v1.3.0} queues
+such signatures and infers their return types only if the written types of
+all declarations settle nothing. On \code{trailing-with-bodies}, 300 generic functions with
+bodies and inferred return types, whose type parameter is the type of the
+last required parameter, called with \code{void}, the cold lint takes 92.8~ms at \ms{v1.3.0} against 438.5~ms at
+\ms{v1.2.0} (56.0~ms without the rule), and the allocation during the lint
+falls from 57.0 to 22.8~MB.
+
+The prototype correction of D3 (\autoref{sec:d3}) gives some of this back. It
+no longer counts a parameter use of a function's own type parameter as
+meaningful at the function's direct calls, so for those calls the written
+types settle nothing and the bodies are inferred again: \code{v2.0.0-allfixes}
+takes 449.2~ms on \code{trailing-with-bodies}, allocates 57.4~MB and retains
+3.1~MB, against 95.7~ms, 22.8~MB and 1.0~MB for \ms{v2.0.0}. Any correction of
+D3 that changes this decision should keep the deferral in mind, for example
+by recording the parameter use and the inference result separately.
+
+\paragraph{Lazy lookups.}
+
+Two measures avoid checker calls. The receiving type parameters of a
+type argument inside a declaration are looked up only when that type argument
+contains the type parameter being analyzed (\code{visitTypeArguments}). And
+the search stops at the first accepting node, so a type parameter with a
+meaningful use costs no lookup of what it is passed to. Neither was measured
+separately.
+
+\paragraph{Re-exploration on shared hubs.}
+
+\phantomsection
+
+\label{sec:hub}
+The search caches a positive answer only along the path to the accepting node
+(\autoref{sec:search}). Nodes that a successful search reached but did not need
+stay uncached, and the next search may reach them again. The hub family of
+\file{experiments/benchmarks/scaling.mts} demonstrates this: $n$ aliases
+$S_i$ each pass their type parameter to a shared hub $H$ with $n$ dead ends and
+to a private two-step path to a return type. The breadth-first search from
+each $S_i$ visits the dead ends before the private path. 
+
+\autoref{sec:exp-f} gives the measurements. A
+search that caches the answer for every node it settles, or the
+component-wise search of \autoref{sec:complexity}, would make the cold lint
+linear as well.
+
+\paragraph{Release with the program.}
+\phantomsection
+
+\label{sec:gc}
+A cache keyed by the program must not keep the program alive.
+\code{WeakMap} keys are held weakly, but the values are not: if a value
+referred to its key, the entry would never be released. The caches hold
+\code{ts.Symbol}s, which belong to the program's checker, so it is worth
+testing that nothing in them refers back strongly in a way that matters.
+\file{experiments/scripts/memory-release.mts} creates ten programs one after
+another for each build, lints a scenario with each, drops every program, and
+records with a \code{FinalizationRegistry} which programs were collected. It
+also measures the heap after full collections. ESLint keeps a reference to
+the last linted file, so the script lints one more file without a program
+(``flush'') before the final count. \autoref{sec:gc-results} gives the
+results.

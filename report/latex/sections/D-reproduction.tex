@@ -1,0 +1,97 @@
+\section{Reproduction Instructions}
+\label{app:reproduction}
+
+\file{REPRODUCIBILITY.md} gives the full procedure, with the time each step
+took. This appendix summarizes it.
+
+\subsection{Requirements}
+
+\begin{itemize}
+\item A typescript-eslint checkout that contains the published commits of
+\autoref{tab:variants} and the five tags of the fork \cite{fork}, with its
+dependencies installed (\code{pnpm install}) and its packages built.
+\item Node.js able to run TypeScript with \code{--experimental-strip-types}
+(25.9.0 was used), Python~3 (3.12.9 was used; standard library only) and Git.
+\item TeX Live with the packages listed in \file{BUILD.md}, only to rebuild the
+figures and the PDF.
+\end{itemize}
+Two environment variables point the scripts to the checkout and to a scratch
+directory outside both repositories. The scripts read the checkout with
+\code{git archive} and \code{git show} at fixed commits and write nothing to it.
+
+\subsection{Steps}
+
+\begin{lstlisting}[style=shell, caption={Reproducing the results, from the root of the repository.}, label={lst:reproduce}]
+export TSESLINT_REPO=/path/to/typescript-eslint VOID_WORK=/path/to/scratch
+S=experiments/scripts
+RUN="node --no-warnings --experimental-strip-types"
+ALL=baseline,v1.0.0,v1.1.0,v1.2.0,v1.3.0,v2.0.0,v2.0.0-restfix,v2.0.0-ctorfix,v2.0.0-usesitefix,v2.0.0-allfixes
+
+$S/build-variants.sh                                       # published builds
+$RUN $S/correctness.mts results/raw/correctness $ALL       # Section 8.1
+python3 $S/summarize-correctness.py results/raw/correctness/cases.json \
+  results/processed/correctness-matrix.csv results/summaries/correctness.md
+$S/void-omission.sh                                        # Section 10.2
+for d in tuple-rest constructor-type-parameters use-site-omission all-corrections; do
+  experiments/regression/verify-correction.sh experiments/regression/$d
+done                                                       # Section 10.2
+for c in sources libs packages tests; do                   # Section 8.2
+  $RUN $S/realworld.mts $c $ALL results/raw/realworld/$c.json
+done
+$S/summarize-realworld.sh
+POST=baseline,v2.0.0,v2.0.0-allfixes,bd0fe74d3 P=results/raw/post-review
+$RUN $S/correctness.mts $P/correctness $POST                # Sections 8.1 to 8.4
+$RUN $S/tuple-rest.mts $P/correctness/tuple-rest.json $POST
+$RUN $S/review-symptoms.mts tsc,baseline,v2.0.0,bd0fe74d3 $P/review/review-symptoms.json
+$RUN $S/post-review-probes.mts baseline,v2.0.0,bd0fe74d3 $P/review/probes.json
+for c in sources libs packages tests; do
+  $RUN $S/realworld.mts $c $POST $P/realworld/$c.json
+done
+$RUN $S/bound-designs.mts $P/budget/designs.json            # Section 8.7
+$RUN $S/budget-boundary.mts $P/budget/boundary.json
+$S/budget-usage.sh $P/budget/usage.json                     # Section 8.2
+python3 $S/summarize-post-review.py && python3 $S/summarize-post-review-ci.py
+NEXT=v2.0.0,bd0fe74d3,fc90becff
+P=results/raw/subsequent-revisions
+$RUN $S/correctness.mts $P/correctness $NEXT                # Section 8.4
+$RUN $S/tuple-rest.mts $P/correctness/tuple-rest.json $NEXT
+$RUN $S/review-symptoms.mts tsc,$NEXT $P/review/review-symptoms.json
+$RUN $S/post-review-probes.mts $NEXT $P/review/probes.json
+for c in sources libs packages tests; do
+  $RUN $S/realworld.mts $c $NEXT $P/realworld/$c.json
+done
+$RUN $S/subsequent-revisions.mts cases $NEXT $P/cases.json
+$RUN $S/subsequent-revisions.mts depth v2.0.0,bd0fe74d3,fc90becff $P/depth.json
+$RUN --expose-gc --max-semi-space-size=512 \
+  $S/subsequent-revisions.mts cost ${NEXT#*,} $P/cost-idle.json  # Section 8.7
+python3 $S/summarize-subsequent-revisions.py
+P=results/raw/many-members
+$RUN $S/many-members.mts decide ${NEXT#*,} $P/decisions.json            # Section 8.7
+for i in 1 2 3 4 5 6; do
+  $RUN $S/many-members.mts random ${NEXT#*,} $P/random-$i.json $i 200
+done
+$RUN $S/real-class-types.mts $P/real-class-types.json
+$RUN $S/many-members.mts cost ${NEXT#*,} $P/cost.json 3 \
+  O1,O2,O3,O4,B1000.1,B1000.11,A7,A14,A15,A16,A17,A18,A19,A20,S1,S2,S3,S4
+$RUN $S/many-members.mts memory ${NEXT#*,} $P/memory.json 3 A19,A20
+python3 $S/summarize-many-members.py
+$S/run-benchmarks.sh                                       # Section 8.5 (hours)
+$S/backends.sh 3 05c212380516fd1d20a0cbbbee95b5ae09e256f3 void-analysis-v2.0.0
+python3 $S/summarize-benchmarks.py
+figures/source/build-figures.sh
+python3 scripts/make-report-tables.py
+report/build.sh                                            # PDF and Markdown
+\end{lstlisting}
+
+The member limit is built from the public commit, as \code{cbd1deb0a}; its decisions are recorded as those of \code{fc90becff-member}.
+These steps do not cover the three local variants and the ten rejected designs, whose source is not published
+(\autoref{sec:threats-reproducibility}). \file{build-variants.sh} says so and skips them. The summary and the comparison of a rerun
+then contain the published builds only.
+
+\subsection{Deterministic Results}
+
+The correctness suite, the real-world corpora, the counters, the compiler
+witnesses and the defect reproductions are deterministic for the same commits
+and dependency versions: a rerun must give the same outcomes. Times, memory and
+load averages are not. Reruns should be compared by the relations between builds
+measured together, not by absolute values.

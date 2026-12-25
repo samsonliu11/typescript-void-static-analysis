@@ -1,0 +1,7626 @@
+{
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3"
+ },
+ "limitMs": 300000,
+ "results": [
+  {
+   "id": "B49.1",
+   "set": "boundary",
+   "description": "49 fields",
+   "expect": "report",
+   "characters": 1715,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B49.2",
+   "set": "boundary",
+   "description": "49 fields, the last one a valid use",
+   "expect": "accept",
+   "characters": 1714,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B49.3",
+   "set": "boundary",
+   "description": "49 fields, the first one a valid use",
+   "expect": "accept",
+   "characters": 1714,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B49.4",
+   "set": "boundary",
+   "description": "49 fields with two types each",
+   "expect": "report",
+   "characters": 1960,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B49.5",
+   "set": "boundary",
+   "description": "49 fields that use T invalidly",
+   "expect": "report",
+   "characters": 1862,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B49.6",
+   "set": "boundary",
+   "description": "49 fields that pass T on, invalid",
+   "expect": "report",
+   "characters": 1829,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B49.7",
+   "set": "boundary",
+   "description": "49 fields that pass T on, valid",
+   "expect": "accept",
+   "characters": 2303,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B49.8",
+   "set": "boundary",
+   "description": "49 fields built on each other",
+   "expect": "report",
+   "characters": 1370,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B49.9",
+   "set": "boundary",
+   "description": "49 types in one field",
+   "expect": "report",
+   "characters": 1580,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B49.10",
+   "set": "boundary",
+   "description": "49 types in one field, the last one a valid use",
+   "expect": "accept",
+   "characters": 1579,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B49.11",
+   "set": "boundary",
+   "description": "49 methods",
+   "expect": "report",
+   "characters": 2254,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B49.12",
+   "set": "boundary",
+   "description": "49 methods, the last one a valid use",
+   "expect": "accept",
+   "characters": 2253,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B49.13",
+   "set": "boundary",
+   "description": "49 members, fields and methods in turn",
+   "expect": "report",
+   "characters": 1990,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B50.1",
+   "set": "boundary",
+   "description": "50 fields",
+   "expect": "report",
+   "characters": 1745,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B50.2",
+   "set": "boundary",
+   "description": "50 fields, the last one a valid use",
+   "expect": "accept",
+   "characters": 1744,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B50.3",
+   "set": "boundary",
+   "description": "50 fields, the first one a valid use",
+   "expect": "accept",
+   "characters": 1744,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B50.4",
+   "set": "boundary",
+   "description": "50 fields with two types each",
+   "expect": "report",
+   "characters": 1995,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B50.5",
+   "set": "boundary",
+   "description": "50 fields that use T invalidly",
+   "expect": "report",
+   "characters": 1895,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B50.6",
+   "set": "boundary",
+   "description": "50 fields that pass T on, invalid",
+   "expect": "report",
+   "characters": 1861,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B50.7",
+   "set": "boundary",
+   "description": "50 fields that pass T on, valid",
+   "expect": "accept",
+   "characters": 2345,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B50.8",
+   "set": "boundary",
+   "description": "50 fields built on each other",
+   "expect": "report",
+   "characters": 1393,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B50.9",
+   "set": "boundary",
+   "description": "50 types in one field",
+   "expect": "report",
+   "characters": 1607,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B50.10",
+   "set": "boundary",
+   "description": "50 types in one field, the last one a valid use",
+   "expect": "accept",
+   "characters": 1606,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B50.11",
+   "set": "boundary",
+   "description": "50 methods",
+   "expect": "report",
+   "characters": 2295,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B50.12",
+   "set": "boundary",
+   "description": "50 methods, the last one a valid use",
+   "expect": "accept",
+   "characters": 2294,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B50.13",
+   "set": "boundary",
+   "description": "50 members, fields and methods in turn",
+   "expect": "report",
+   "characters": 2020,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B51.1",
+   "set": "boundary",
+   "description": "51 fields",
+   "expect": "report",
+   "characters": 1775,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.2",
+   "set": "boundary",
+   "description": "51 fields, the last one a valid use",
+   "expect": "accept",
+   "characters": 1774,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.3",
+   "set": "boundary",
+   "description": "51 fields, the first one a valid use",
+   "expect": "accept",
+   "characters": 1774,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.4",
+   "set": "boundary",
+   "description": "51 fields with two types each",
+   "expect": "report",
+   "characters": 2030,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.5",
+   "set": "boundary",
+   "description": "51 fields that use T invalidly",
+   "expect": "report",
+   "characters": 1928,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.6",
+   "set": "boundary",
+   "description": "51 fields that pass T on, invalid",
+   "expect": "report",
+   "characters": 1893,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.7",
+   "set": "boundary",
+   "description": "51 fields that pass T on, valid",
+   "expect": "accept",
+   "characters": 2387,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.8",
+   "set": "boundary",
+   "description": "51 fields built on each other",
+   "expect": "report",
+   "characters": 1416,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B51.9",
+   "set": "boundary",
+   "description": "51 types in one field",
+   "expect": "report",
+   "characters": 1634,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.10",
+   "set": "boundary",
+   "description": "51 types in one field, the last one a valid use",
+   "expect": "accept",
+   "characters": 1633,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.11",
+   "set": "boundary",
+   "description": "51 methods",
+   "expect": "report",
+   "characters": 2336,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.12",
+   "set": "boundary",
+   "description": "51 methods, the last one a valid use",
+   "expect": "accept",
+   "characters": 2335,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B51.13",
+   "set": "boundary",
+   "description": "51 members, fields and methods in turn",
+   "expect": "report",
+   "characters": 2061,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.1",
+   "set": "boundary",
+   "description": "100 fields",
+   "expect": "report",
+   "characters": 3245,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.2",
+   "set": "boundary",
+   "description": "100 fields, the last one a valid use",
+   "expect": "accept",
+   "characters": 3244,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.3",
+   "set": "boundary",
+   "description": "100 fields, the first one a valid use",
+   "expect": "accept",
+   "characters": 3244,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.4",
+   "set": "boundary",
+   "description": "100 fields with two types each",
+   "expect": "report",
+   "characters": 3745,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.5",
+   "set": "boundary",
+   "description": "100 fields that use T invalidly",
+   "expect": "report",
+   "characters": 3545,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.6",
+   "set": "boundary",
+   "description": "100 fields that pass T on, invalid",
+   "expect": "report",
+   "characters": 3461,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.7",
+   "set": "boundary",
+   "description": "100 fields that pass T on, valid",
+   "expect": "accept",
+   "characters": 4445,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.8",
+   "set": "boundary",
+   "description": "100 fields built on each other",
+   "expect": "report",
+   "characters": 2543,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B100.9",
+   "set": "boundary",
+   "description": "100 types in one field",
+   "expect": "report",
+   "characters": 2957,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.10",
+   "set": "boundary",
+   "description": "100 types in one field, the last one a valid use",
+   "expect": "accept",
+   "characters": 2956,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.11",
+   "set": "boundary",
+   "description": "100 methods",
+   "expect": "report",
+   "characters": 4345,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.12",
+   "set": "boundary",
+   "description": "100 methods, the last one a valid use",
+   "expect": "accept",
+   "characters": 4344,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B100.13",
+   "set": "boundary",
+   "description": "100 members, fields and methods in turn",
+   "expect": "report",
+   "characters": 3795,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.1",
+   "set": "boundary",
+   "description": "500 fields",
+   "expect": "report",
+   "characters": 16045,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.2",
+   "set": "boundary",
+   "description": "500 fields, the last one a valid use",
+   "expect": "accept",
+   "characters": 16042,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.3",
+   "set": "boundary",
+   "description": "500 fields, the first one a valid use",
+   "expect": "accept",
+   "characters": 16042,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.4",
+   "set": "boundary",
+   "description": "500 fields with two types each",
+   "expect": "report",
+   "characters": 18545,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.5",
+   "set": "boundary",
+   "description": "500 fields that use T invalidly",
+   "expect": "report",
+   "characters": 17545,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.6",
+   "set": "boundary",
+   "description": "500 fields that pass T on, invalid",
+   "expect": "report",
+   "characters": 17061,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.7",
+   "set": "boundary",
+   "description": "500 fields that pass T on, valid",
+   "expect": "accept",
+   "characters": 22045,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.8",
+   "set": "boundary",
+   "description": "500 fields built on each other",
+   "expect": "report",
+   "characters": 12542,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B500.9",
+   "set": "boundary",
+   "description": "500 types in one field",
+   "expect": "report",
+   "characters": 14557,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.10",
+   "set": "boundary",
+   "description": "500 types in one field, the last one a valid use",
+   "expect": "accept",
+   "characters": 14554,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.11",
+   "set": "boundary",
+   "description": "500 methods",
+   "expect": "report",
+   "characters": 21545,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.12",
+   "set": "boundary",
+   "description": "500 methods, the last one a valid use",
+   "expect": "accept",
+   "characters": 21542,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B500.13",
+   "set": "boundary",
+   "description": "500 members, fields and methods in turn",
+   "expect": "report",
+   "characters": 18795,
+   "orders": 4,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.1",
+   "set": "boundary",
+   "description": "1000 fields",
+   "expect": "report",
+   "characters": 32045,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.2",
+   "set": "boundary",
+   "description": "1000 fields, the last one a valid use",
+   "expect": "accept",
+   "characters": 32042,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.3",
+   "set": "boundary",
+   "description": "1000 fields, the first one a valid use",
+   "expect": "accept",
+   "characters": 32042,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.4",
+   "set": "boundary",
+   "description": "1000 fields with two types each",
+   "expect": "report",
+   "characters": 37045,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.5",
+   "set": "boundary",
+   "description": "1000 fields that use T invalidly",
+   "expect": "report",
+   "characters": 35045,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.6",
+   "set": "boundary",
+   "description": "1000 fields that pass T on, invalid",
+   "expect": "report",
+   "characters": 34061,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.7",
+   "set": "boundary",
+   "description": "1000 fields that pass T on, valid",
+   "expect": "accept",
+   "characters": 44045,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.8",
+   "set": "boundary",
+   "description": "1000 fields built on each other",
+   "expect": "report",
+   "characters": 25042,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "B1000.9",
+   "set": "boundary",
+   "description": "1000 types in one field",
+   "expect": "report",
+   "characters": 29057,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.10",
+   "set": "boundary",
+   "description": "1000 types in one field, the last one a valid use",
+   "expect": "accept",
+   "characters": 29054,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.11",
+   "set": "boundary",
+   "description": "1000 methods",
+   "expect": "report",
+   "characters": 43045,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.12",
+   "set": "boundary",
+   "description": "1000 methods, the last one a valid use",
+   "expect": "accept",
+   "characters": 43042,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "B1000.13",
+   "set": "boundary",
+   "description": "1000 members, fields and methods in turn",
+   "expect": "report",
+   "characters": 37545,
+   "orders": 3,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T1",
+   "set": "total",
+   "description": "49 types from each of 40 declarations in one method",
+   "expect": "report",
+   "characters": 59010,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "T2",
+   "set": "total",
+   "description": "49 types from each of 50 declarations in one method",
+   "expect": "report",
+   "characters": 73980,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "T3",
+   "set": "total",
+   "description": "49 types from each of 52 declarations in one method",
+   "expect": "report",
+   "characters": 76974,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "T4",
+   "set": "total",
+   "description": "49 types from each of 110 declarations in one method",
+   "expect": "report",
+   "characters": 164800,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "T5",
+   "set": "total",
+   "description": "1000 fields of 3 types",
+   "expect": "report",
+   "characters": 36937,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T6",
+   "set": "total",
+   "description": "1600 fields of 3 types",
+   "expect": "report",
+   "characters": 60337,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T7",
+   "set": "total",
+   "description": "1700 fields of 3 types",
+   "expect": "report",
+   "characters": 64237,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T8",
+   "set": "total",
+   "description": "2500 fields of 3 types",
+   "expect": "report",
+   "characters": 95437,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T9",
+   "set": "total",
+   "description": "2400 fields of 2 types",
+   "expect": "report",
+   "characters": 79537,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T10",
+   "set": "total",
+   "description": "2600 fields of 2 types",
+   "expect": "report",
+   "characters": 86337,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T11",
+   "set": "total",
+   "description": "1000 fields and 100 methods of 2 types",
+   "expect": "report",
+   "characters": 36017,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "T12",
+   "set": "total",
+   "description": "1 field on a fan of 82 declarations",
+   "expect": "report",
+   "characters": 6500,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "T13",
+   "set": "total",
+   "description": "1 field on a fan of 85 declarations",
+   "expect": "report",
+   "characters": 6728,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "A1",
+   "set": "adversarial",
+   "description": "1 endless field",
+   "expect": "ends",
+   "characters": 207,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "A2",
+   "set": "adversarial",
+   "description": "1 endless field without T",
+   "expect": "ends",
+   "characters": 203,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "A3",
+   "set": "adversarial",
+   "description": "1 endless field after 50 finite ones",
+   "expect": "ends",
+   "characters": 1738,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "A4",
+   "set": "adversarial",
+   "description": "1 endless field and a valid use",
+   "expect": "accept",
+   "characters": 289,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "A5",
+   "set": "adversarial",
+   "description": "an endless type and a valid use in one field",
+   "expect": "accept",
+   "characters": 235,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A6",
+   "set": "adversarial",
+   "description": "100 endless fields",
+   "expect": "ends",
+   "characters": 3663,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "A7",
+   "set": "adversarial",
+   "description": "1000 endless fields",
+   "expect": "ends",
+   "characters": 36963,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "A8",
+   "set": "adversarial",
+   "description": "100 endless methods",
+   "expect": "ends",
+   "characters": 4763,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "A9",
+   "set": "adversarial",
+   "description": "100 fields on a ring of 40 declarations",
+   "expect": "ends",
+   "characters": 6366,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "stack overflow"
+    ]
+   }
+  },
+  {
+   "id": "A10",
+   "set": "adversarial",
+   "description": "100 fields on a doubling chain of 40 declarations",
+   "expect": "ends",
+   "characters": 7712,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "A11",
+   "set": "adversarial",
+   "description": "100 fields on a line of 100 declarations",
+   "expect": "report",
+   "characters": 10838,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A12",
+   "set": "adversarial",
+   "description": "300 fields on a line of 300 declarations",
+   "expect": "report",
+   "characters": 33238,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "stack overflow"
+    ]
+   }
+  },
+  {
+   "id": "A13",
+   "set": "adversarial",
+   "description": "20 fields on a fan of 50 declarations",
+   "expect": "report",
+   "characters": 4658,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A14",
+   "set": "adversarial",
+   "description": "10 fields on a fan of 100 declarations",
+   "expect": "report",
+   "characters": 8138,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A15",
+   "set": "adversarial",
+   "description": "25 fields on a fan of 100 declarations",
+   "expect": "report",
+   "characters": 8618,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A16",
+   "set": "adversarial",
+   "description": "50 fields on a fan of 100 declarations",
+   "expect": "report",
+   "characters": 9418,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A17",
+   "set": "adversarial",
+   "description": "100 fields on a fan of 25 declarations",
+   "expect": "report",
+   "characters": 5318,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A18",
+   "set": "adversarial",
+   "description": "100 fields on a fan of 50 declarations",
+   "expect": "report",
+   "characters": 7218,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A19",
+   "set": "adversarial",
+   "description": "100 fields on a fan of 100 declarations",
+   "expect": "report",
+   "characters": 11018,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A20",
+   "set": "adversarial",
+   "description": "100 methods on a fan of 100 declarations",
+   "expect": "report",
+   "characters": 12118,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A21",
+   "set": "adversarial",
+   "description": "60 fields that hold a recursive interface",
+   "expect": "report",
+   "characters": 2648,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A22",
+   "set": "adversarial",
+   "description": "60 fields that hold a recursive interface with a valid use",
+   "expect": "accept",
+   "characters": 2628,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A23",
+   "set": "adversarial",
+   "description": "60 fields that hold this",
+   "expect": "report",
+   "characters": 1817,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A24",
+   "set": "adversarial",
+   "description": "60 fields that hold a new instance of the class",
+   "expect": "report",
+   "characters": 2522,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "A25",
+   "set": "adversarial",
+   "description": "a field with a growing type argument, Store<T[]>",
+   "expect": "accept",
+   "characters": 239,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "S1",
+   "set": "shared",
+   "description": "1 member with one type from a fan of 70 declarations",
+   "expect": "report",
+   "characters": 5586,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "S2",
+   "set": "shared",
+   "description": "10 members with one type from a fan of 70 declarations",
+   "expect": "report",
+   "characters": 5820,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "S3",
+   "set": "shared",
+   "description": "100 members with one type from a fan of 70 declarations",
+   "expect": "report",
+   "characters": 8249,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "S4",
+   "set": "shared",
+   "description": "1000 members with one type from a fan of 70 declarations",
+   "expect": "report",
+   "characters": 33448,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "S5",
+   "set": "shared",
+   "description": "1 member with one type from a fan of 100 declarations",
+   "expect": "report",
+   "characters": 7866,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "S6",
+   "set": "shared",
+   "description": "10 members with one type from a fan of 100 declarations",
+   "expect": "report",
+   "characters": 8100,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "S7",
+   "set": "shared",
+   "description": "100 members with one type from a fan of 100 declarations",
+   "expect": "report",
+   "characters": 10529,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "not finished"
+    ]
+   }
+  },
+  {
+   "id": "O1",
+   "set": "ordinary",
+   "description": "300 classes with annotated members",
+   "expect": "report",
+   "characters": 29559,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "O2",
+   "set": "ordinary",
+   "description": "300 classes with 3 inferred fields and a method each",
+   "expect": "report",
+   "characters": 42020,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "O3",
+   "set": "ordinary",
+   "description": "50 fields",
+   "expect": "report",
+   "characters": 1637,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "O4",
+   "set": "ordinary",
+   "description": "50 methods",
+   "expect": "report",
+   "characters": 2187,
+   "orders": 1,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "report"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "report"
+    ],
+    "fc90becff-member-selective": [
+     "report"
+    ],
+    "design-stop-at-unknown": [
+     "report"
+    ],
+    "design-member-without-total": [
+     "report"
+    ],
+    "design-field-members-only": [
+     "report"
+    ],
+    "design-member-total-as-sum": [
+     "report"
+    ],
+    "design-member-total-1000": [
+     "report"
+    ],
+    "design-skip-endless-fields": [
+     "report"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report"
+    ],
+    "design-shared-visits": [
+     "report"
+    ],
+    "design-after-the-first": [
+     "report"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  },
+  {
+   "id": "Q1",
+   "set": "order",
+   "description": "60 types in one field, one of them a valid use",
+   "expect": "accept",
+   "characters": 1768,
+   "orders": 2,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "report"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "accept"
+    ],
+    "fc90becff-selective": [
+     "accept"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "report",
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "report",
+     "accept"
+    ],
+    "design-shared-visits": [
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "accept"
+    ]
+   }
+  },
+  {
+   "id": "Q2",
+   "set": "order",
+   "description": "60 methods built on each other",
+   "expect": "report",
+   "characters": 2293,
+   "orders": 2,
+   "compiler": [],
+   "outcomes": {
+    "bd0fe74d3": [
+     "accept"
+    ],
+    "fc90becff": [
+     "accept"
+    ],
+    "fc90becff-shared": [
+     "report"
+    ],
+    "fc90becff-selective": [
+     "report"
+    ],
+    "fc90becff-member": [
+     "accept"
+    ],
+    "fc90becff-member-selective": [
+     "accept"
+    ],
+    "design-stop-at-unknown": [
+     "accept"
+    ],
+    "design-member-without-total": [
+     "accept"
+    ],
+    "design-field-members-only": [
+     "accept"
+    ],
+    "design-member-total-as-sum": [
+     "accept"
+    ],
+    "design-member-total-1000": [
+     "accept"
+    ],
+    "design-skip-endless-fields": [
+     "accept"
+    ],
+    "design-skip-endless-fields-with-total": [
+     "accept"
+    ],
+    "design-shared-visits": [
+     "report",
+     "accept"
+    ],
+    "design-after-the-first": [
+     "accept"
+    ],
+    "design-by-printed-type": [
+     "report"
+    ]
+   }
+  }
+ ]
+}

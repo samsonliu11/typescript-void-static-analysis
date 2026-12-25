@@ -1,0 +1,50 @@
+{
+ "environment": {
+  "eslint": "10.17.0",
+  "node": "v25.9.0",
+  "parser": "8.77.0",
+  "platform": "darwin x64",
+  "typescript": "6.0.3"
+ },
+ "seed": 5,
+ "classes": 200,
+ "notCompiled": 0,
+ "toReport": 51,
+ "toAccept": 149,
+ "missed": {
+  "bd0fe74d3": 0,
+  "fc90becff": 35,
+  "fc90becff-shared": 0,
+  "fc90becff-selective": 0,
+  "fc90becff-member": 0,
+  "fc90becff-member-selective": 0,
+  "design-stop-at-unknown": 35,
+  "design-member-without-total": 0,
+  "design-field-members-only": 0,
+  "design-member-total-as-sum": 0,
+  "design-member-total-1000": 0,
+  "design-skip-endless-fields": 0,
+  "design-skip-endless-fields-with-total": 0,
+  "design-shared-visits": 0,
+  "design-after-the-first": 1,
+  "design-by-printed-type": 35
+ },
+ "falseReports": {
+  "bd0fe74d3": 14,
+  "fc90becff": 0,
+  "fc90becff-shared": 0,
+  "fc90becff-selective": 0,
+  "fc90becff-member": 0,
+  "fc90becff-member-selective": 0,
+  "design-stop-at-unknown": 0,
+  "design-member-without-total": 0,
+  "design-field-members-only": 0,
+  "design-member-total-as-sum": 0,
+  "design-member-total-1000": 0,
+  "design-skip-endless-fields": 0,
+  "design-skip-endless-fields-with-total": 0,
+  "design-shared-visits": 0,
+  "design-after-the-first": 0,
+  "design-by-printed-type": 0
+ }
+}
